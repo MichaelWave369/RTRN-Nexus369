@@ -152,21 +152,25 @@ try {
     assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'100');
     assert(await p.locator('#rtrnBackdropLightPlus').isDisabled());
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'50');
-    assert.equal(await p.locator('#stageBackgroundImage').evaluate(e=>getComputedStyle(e).filter),'brightness(1.55) contrast(0.92)');
-    assert.equal(await p.locator('#rtrnOriginalDesk').evaluate(e=>getComputedStyle(e).filter),'brightness(1.55) contrast(0.92)');
+    assert.equal(await p.locator('#stageBackgroundImage').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.4)');
+    assert.equal(await p.locator('#rtrnOriginalDesk').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.4)');
     await p.waitForFunction(base=>window.__rtrnLightingSample('scene')>base+10,neutral.scene);
     const litBackdrop=await p.evaluate(()=>({scene:window.__rtrnLightingSample('scene'),host:window.__rtrnLightingSample('host')}));
     assert(Math.abs(litBackdrop.host-neutral.host)<5,'Backdrop brightness leaves the camera pixels unchanged');
     await p.locator('#rtrnVideoLightPlus').click();
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'55');
     assert.equal(await p.locator('#rtrnVideoLightSlider').inputValue(),'55');
+    // The expanded range is already brighter at 75 than the previous maximum.
+    await p.locator('#rtrnVideoLightSlider').fill('75');
+    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'contrast(0.91) brightness(1.75)');
+    await p.waitForFunction(base=>window.__rtrnLightingSample('host')>base+55,neutral.host);
     await p.locator('#rtrnVideoLightSlider').fill('100');
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'100');
     assert(await p.locator('#rtrnVideoLightPlus').isDisabled(),'Maximum level cannot be exceeded');
-    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(1.55) contrast(0.94)');
-    assert.equal(await p.locator('#cameraCanvas').evaluate(e=>getComputedStyle(e).filter),'brightness(1.55) contrast(0.94)');
-    assert.equal(await p.locator('#rtrnRemoteGuestVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(1.55) contrast(0.94)');
-    await p.waitForFunction(base=>window.__rtrnLightingSample('host')>base+30,neutral.host);
+    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.5)');
+    assert.equal(await p.locator('#cameraCanvas').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.5)');
+    assert.equal(await p.locator('#rtrnRemoteGuestVideo').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.5)');
+    await p.waitForFunction(base=>window.__rtrnLightingSample('host')>base+100,neutral.host);
     assert(Math.abs((await p.evaluate(()=>window.__rtrnLightingSample('scene')))-litBackdrop.scene)<5,'Camera brightness leaves backdrop pixels unchanged');
     await p.locator('#rtrnStopRecordQuick').click();
     await p.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
@@ -176,24 +180,24 @@ try {
     assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'100');
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'100');
     const out=await lightContext.newPage();await out.goto(url+'?output=1');
-    assert.equal(await out.locator('#stageBackgroundImage').evaluate(e=>getComputedStyle(e).filter),'brightness(1.55) contrast(0.92)');
+    assert.equal(await out.locator('#stageBackgroundImage').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.4)');
     await p.locator('#rtrnLightReset').click();
     await out.waitForFunction(()=>getComputedStyle(document.getElementById('stageBackgroundImage')).filter==='none');
     assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'none');
     await out.close();
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'50');
     assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'50');
-    // Legacy 160% settings migrate without changing the backdrop and cap at 135%.
+    // Legacy 160% settings migrate to a compatible level within the expanded scale.
     await p.evaluate(()=>{const data=JSON.parse(localStorage.getItem('rtrn-v1')||'{}');delete data.stageVideoBrightnessLevel;delete data.stageBackdropBrightnessLevel;data.stageVideoBrightness=160;data.stageBackdropBrightness=160;localStorage.setItem('rtrn-v1',JSON.stringify(data))});
     await p.reload();await p.locator('#rtrnStageDirectorQuick').click();
-    assert.equal(await p.locator('#rtrnVideoLight').textContent(),'100');
-    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(1.55) contrast(0.94)');
-    assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'100');
+    assert.equal(await p.locator('#rtrnVideoLight').textContent(),'70');
+    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'contrast(0.93) brightness(1.6)');
+    assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'71');
     await p.locator('#rtrnVideoLightSlider').fill('1');
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'1');
     assert(await p.locator('#rtrnVideoLightMinus').isDisabled());
     assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(0.5)');
-    assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'100');
+    assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'71');
     await p.locator('#rtrnBackdropLightSlider').fill('1');
     assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'1');
     assert.equal(await p.locator('#stageBackgroundImage').evaluate(e=>getComputedStyle(e).filter),'brightness(0.75)');
@@ -205,7 +209,7 @@ try {
     await p.setViewportSize({width:390,height:844});
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Stage Director open on phone does not overflow');
     assert.deepEqual(lightErrors,[],'No Stage Director page errors');
-    console.log('Stage Director: 1–100 levels, normal 50, stronger bright-end shadow lift, 155% maximum, legacy migration, independent recording brightness, reset, output sync and phone layout passed.');
+    console.log('Stage Director: 1–100 levels, normal 50, expanded exposure and shadow lift, 240% backdrop / 250% camera maximum, legacy migration, independent recording brightness, reset, output sync and phone layout passed.');
   }finally{await lightContext.close()}
   // A dedicated context keeps the test portrait out of the main smoke-test library.
   const portraitContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
