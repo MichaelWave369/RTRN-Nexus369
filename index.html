@@ -7309,27 +7309,41 @@ refresh();
     effectsBus=audioCtx.createGain();standardProgram=audioCtx.createGain();standardMusic=audioCtx.createGain();hdProgram=audioCtx.createGain();hdMusic=audioCtx.createGain();
     hdProgram.gain.value=0;hdMusic.gain.value=0;
     standardProgram.connect(destination);hdProgram.connect(destination);standardMusic.connect(audioCtx.destination);hdMusic.connect(audioCtx.destination);
-    voiceCompressor.threshold.value=-12;voiceCompressor.knee.value=4;voiceCompressor.ratio.value=12;
-    voiceCompressor.attack.value=.003;voiceCompressor.release.value=.18;
+    applyVoiceCompression();
     voiceBus.connect(voiceMeter);voiceMeter.connect(voiceCompressor);voiceCompressor.connect(standardProgram);musicBus.connect(standardProgram);effectsBus.connect(standardProgram);musicBus.connect(standardMusic);applyMix();
   }
   // Host microphone only: guest, music and effects retain their existing routes.
   const voicePanel=document.createElement('details');
-  voicePanel.innerHTML='<summary>Voice Studio</summary><p><label>Voice preset <select id="rtrnVoicePreset"><option value="original">Original</option><option value="warm">Warm voice</option><option value="crisp">Crisp voice</option><option value="deep">Deep broadcast</option></select></label></p><p><label><input type="checkbox" id="rtrnVoiceRumble"> Reduce low-frequency rumble</label></p><p>Microphone input gain <button type="button" id="rtrnMicGainMinus" aria-label="Decrease microphone input gain">−</button> <output id="rtrnMicGainValue">100%</output> <button type="button" id="rtrnMicGainPlus" aria-label="Increase microphone input gain">+</button></p><p><label>Host microphone peak <meter id="rtrnHostMeter" min="0" max="1" low="0.15" high="0.9" optimum="0.5" value="0"></meter></label> <output id="rtrnMicPeak">Not recording</output></p><p id="rtrnMicPeakWarning" role="status"></p><button type="button" id="rtrnVoiceReset">Reset voice settings</button><p><small>Gain affects only the host microphone in recordings. Peak readings are before the recording mixer and limiter; lower gain if clipping is indicated. Browser noise suppression stays active. Music and guests are independent. Settings are saved on this device.</small></p>';
+  voicePanel.innerHTML='<summary>Voice Studio</summary><p><label>Voice preset <select id="rtrnVoicePreset"><option value="original">Original</option><option value="warm">Warm voice</option><option value="crisp">Crisp voice</option><option value="deep">Deep broadcast</option></select></label></p><p><label><input type="checkbox" id="rtrnVoiceRumble"> Reduce low-frequency rumble</label></p><p><label><input type="checkbox" id="rtrnMicAutoGain"> Automatic microphone gain</label></p><p><label><input type="checkbox" id="rtrnMicNoiseSuppression"> Background noise suppression</label></p><p><label><input type="checkbox" id="rtrnMicEchoCancellation" checked> Echo cancellation</label></p><p><label>Voice compression <select id="rtrnMicCompression"><option value="gentle">Gentle (steady voice)</option><option value="off">Off</option><option value="strong">Strong broadcast</option></select></label></p><p>Microphone input gain <button type="button" id="rtrnMicGainMinus" aria-label="Decrease microphone input gain">−</button> <output id="rtrnMicGainValue">100%</output> <button type="button" id="rtrnMicGainPlus" aria-label="Increase microphone input gain">+</button></p><p><label>Host microphone peak <meter id="rtrnHostMeter" min="0" max="1" low="0.15" high="0.9" optimum="0.5" value="0"></meter></label> <output id="rtrnMicPeak">Not recording</output></p><p id="rtrnMicPeakWarning" role="status"></p><button type="button" id="rtrnVoiceReset">Reset voice settings</button><p><small>For steadier volume, leave automatic gain and noise suppression off and use Gentle compression. Echo cancellation helps prevent speaker feedback; turn it off only with headphones. Microphone capture options apply the next time the mic is opened and depend on device support. Compression affects the voice mix; input gain affects only the host. Lower gain if the peak meter indicates overload. Keep Enhanced Audio on for peak protection. Settings are saved on this device.</small></p>';
   audioSetup.insertAdjacentElement('afterend',voicePanel);
   const voicePreset=$('rtrnVoicePreset'),voiceRumble=$('rtrnVoiceRumble'),hostMeter=$('rtrnHostMeter');
+  const micAutoGain=$('rtrnMicAutoGain'),micNoiseSuppression=$('rtrnMicNoiseSuppression'),micEchoCancellation=$('rtrnMicEchoCancellation'),micCompression=$('rtrnMicCompression');
   const micPrefsKey='rtrn-host-voice-v1',micGainValue=$('rtrnMicGainValue'),micPeak=$('rtrnMicPeak'),micPeakWarning=$('rtrnMicPeakWarning');
   const allowedVoicePresets=['original','warm','crisp','deep'];
+  const voiceCompressionProfiles={
+    gentle:{threshold:-10,knee:8,ratio:2,attack:.015,release:.25},
+    off:{threshold:0,knee:0,ratio:1,attack:.015,release:.25},
+    strong:{threshold:-12,knee:4,ratio:12,attack:.003,release:.18}
+  };
   let micInputGain=100,hostChain=null,hostMeterTimer=0,clipUntil=0;
   try{
     const saved=JSON.parse(localStorage.getItem(micPrefsKey)||'{}');
     if(allowedVoicePresets.includes(saved.preset))voicePreset.value=saved.preset;
     voiceRumble.checked=saved.rumble===true;
+    micAutoGain.checked=saved.autoGain===true;
+    micNoiseSuppression.checked=saved.noiseSuppression===true;
+    micEchoCancellation.checked=saved.echoCancellation!==false;
+    if(Object.hasOwn(voiceCompressionProfiles,saved.compression))micCompression.value=saved.compression;
     if(typeof saved.gain==='number'&&Number.isFinite(saved.gain))micInputGain=Math.min(200,Math.max(0,saved.gain));
   }catch(_){}
   function updateHostPrefs(){
-    applyHostTone();
-    try{localStorage.setItem(micPrefsKey,JSON.stringify({preset:voicePreset.value,rumble:voiceRumble.checked,gain:micInputGain}))}catch(_){}
+    applyHostTone();applyVoiceCompression();
+    try{localStorage.setItem(micPrefsKey,JSON.stringify({preset:voicePreset.value,rumble:voiceRumble.checked,gain:micInputGain,autoGain:micAutoGain.checked,noiseSuppression:micNoiseSuppression.checked,echoCancellation:micEchoCancellation.checked,compression:micCompression.value}))}catch(_){}
+  }
+  function applyVoiceCompression(){
+    if(!voiceCompressor)return;
+    const profile=voiceCompressionProfiles[micCompression.value]||voiceCompressionProfiles.gentle;
+    for(const [name,value] of Object.entries(profile))voiceCompressor[name].value=value;
   }
   function applyHostTone(){
     micGainValue.textContent=micInputGain+'%';
@@ -7346,8 +7360,9 @@ refresh();
   }
   voicePreset.addEventListener('change',updateHostPrefs);
   voiceRumble.addEventListener('change',updateHostPrefs);
+  for(const control of [micAutoGain,micNoiseSuppression,micEchoCancellation,micCompression])control.addEventListener('change',updateHostPrefs);
   for(const [id,delta] of [['rtrnMicGainMinus',-5],['rtrnMicGainPlus',5]])$(id).addEventListener('click',()=>{micInputGain=Math.min(200,Math.max(0,micInputGain+delta));updateHostPrefs()});
-  $('rtrnVoiceReset').addEventListener('click',()=>{voicePreset.value='original';voiceRumble.checked=false;micInputGain=100;updateHostPrefs()});
+  $('rtrnVoiceReset').addEventListener('click',()=>{voicePreset.value='original';voiceRumble.checked=false;micInputGain=100;micAutoGain.checked=false;micNoiseSuppression.checked=false;micEchoCancellation.checked=true;micCompression.value='gentle';updateHostPrefs()});
   applyHostTone();
   function disconnectHostChain(){
     clearInterval(hostMeterTimer);hostMeterTimer=0;hostMeter.value=0;clipUntil=0;micPeak.textContent='Not recording';micPeakWarning.textContent='';
@@ -7375,7 +7390,7 @@ refresh();
       if(micPeakWarning.textContent!==warning)micPeakWarning.textContent=warning;
     },100);
   }
-  const micConstraints=()=>({echoCancellation:true,noiseSuppression:true,...(selectedMic?{deviceId:{exact:selectedMic}}:{})});
+  const micConstraints=()=>({echoCancellation:micEchoCancellation.checked,noiseSuppression:micNoiseSuppression.checked,autoGainControl:micAutoGain.checked,...(selectedMic?{deviceId:{exact:selectedMic}}:{})});
   function wireRemoteVoice(){
     remoteVoiceSource?.disconnect();remoteVoiceSource=null;
     if(!audioCtx||!voiceGain||!remoteGuest?.getAudioTracks().length)return;

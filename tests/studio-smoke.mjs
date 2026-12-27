@@ -712,6 +712,14 @@ try {
   assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'100%','Music changes do not affect voice');
   const voiceStudio=page.locator('#rtrnAudioSetup + details > summary');
   await voiceStudio.tap();
+  assert(!await page.locator('#rtrnMicAutoGain').isChecked(),'Manual microphone gain is the default');
+  assert(!await page.locator('#rtrnMicNoiseSuppression').isChecked(),'Noise suppression is opt-in');
+  assert(await page.locator('#rtrnMicEchoCancellation').isChecked(),'Echo protection remains enabled by default');
+  assert.equal(await page.locator('#rtrnMicCompression').inputValue(),'gentle');
+  await page.locator('#rtrnMicAutoGain').check();
+  await page.locator('#rtrnMicNoiseSuppression').check();
+  await page.locator('#rtrnMicEchoCancellation').uncheck();
+  await page.locator('#rtrnMicCompression').selectOption('strong');
   await page.locator('#rtrnMicGainPlus').tap();
   await page.locator('#rtrnVoicePreset').selectOption('warm');
   await page.locator('#rtrnVoiceRumble').check();
@@ -731,7 +739,15 @@ try {
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'105%','Host gain persists');
   assert.equal(await page.locator('#rtrnVoicePreset').inputValue(),'warm');
   assert(await page.locator('#rtrnVoiceRumble').isChecked());
+  assert(await page.locator('#rtrnMicAutoGain').isChecked());
+  assert(await page.locator('#rtrnMicNoiseSuppression').isChecked());
+  assert(!await page.locator('#rtrnMicEchoCancellation').isChecked());
+  assert.equal(await page.locator('#rtrnMicCompression').inputValue(),'strong');
   await page.locator('#rtrnVoiceReset').tap();
+  assert(!await page.locator('#rtrnMicAutoGain').isChecked());
+  assert(!await page.locator('#rtrnMicNoiseSuppression').isChecked());
+  assert(await page.locator('#rtrnMicEchoCancellation').isChecked());
+  assert.equal(await page.locator('#rtrnMicCompression').inputValue(),'gentle');
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'100%');
   assert.equal(await page.locator('#rtrnVoicePreset').inputValue(),'original');
   assert(!await page.locator('#rtrnVoiceRumble').isChecked());
@@ -832,10 +848,21 @@ try {
   await page.locator('#rtrnAudioSetup summary').tap();
   assert(await page.locator('#rtrnAudioInput').isVisible());
   await page.evaluate(()=>{
+    const context=window.AudioContext||window.webkitAudioContext;
+    const createCompressor=context.prototype.createDynamicsCompressor;
+    context.prototype.createDynamicsCompressor=function(){
+      const node=createCompressor.call(this);
+      window.RTRNTestVoiceCompressor=node;
+      context.prototype.createDynamicsCompressor=createCompressor;
+      return node;
+    };
     const media=navigator.mediaDevices;
     window.RTRNTestGetUserMedia=media.getUserMedia;
     media.getUserMedia=function(constraints){
-      if(constraints.audio)return Promise.reject(new DOMException('Test microphone permission denied','NotAllowedError'));
+      if(constraints.audio){
+        window.RTRNTestMicConstraints=constraints.audio;
+        return Promise.reject(new DOMException('Test microphone permission denied','NotAllowedError'));
+      }
       return window.RTRNTestGetUserMedia.call(this,constraints);
     };
   });
@@ -843,6 +870,17 @@ try {
   await page.waitForFunction(()=>document.getElementById('rtrnAudioStatus').textContent.includes('Test microphone permission denied')&&!document.getElementById('rtrnAudioMicTest').disabled);
   assert(await page.locator('#rtrnAudioMicStop').isDisabled());
   assert.equal(await page.locator('#rtrnAudioMeter').evaluate(el=>el.value),0);
+  assert.deepEqual(await page.evaluate(()=>{const {autoGainControl,noiseSuppression,echoCancellation}=window.RTRNTestMicConstraints;return {autoGainControl,noiseSuppression,echoCancellation}}),{autoGainControl:false,noiseSuppression:false,echoCancellation:true},'Steady capture settings reach the browser');
+  await page.evaluate(()=>delete window.RTRNTestMicConstraints);
+  assert.equal(await page.evaluate(()=>window.RTRNTestVoiceCompressor.ratio.value),2,'Gentle compression reduces volume pumping');
+  await voiceStudio.tap();
+  await page.locator('#rtrnMicCompression').selectOption('off');
+  assert.equal(await page.evaluate(()=>window.RTRNTestVoiceCompressor.ratio.value),1);
+  await page.locator('#rtrnMicCompression').selectOption('strong');
+  assert.equal(await page.evaluate(()=>window.RTRNTestVoiceCompressor.ratio.value),12);
+  await page.locator('#rtrnMicCompression').selectOption('gentle');
+  await voiceStudio.tap();
+  await page.evaluate(()=>delete window.RTRNTestVoiceCompressor);
   await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.RTRNTestGetUserMedia;delete window.RTRNTestGetUserMedia;});
   await page.locator('#rtrnAudioMicTest').tap();
   await page.waitForFunction(()=>document.getElementById('rtrnAudioMeter').value>0,null,{timeout:10000});
@@ -857,12 +895,17 @@ try {
     const media=navigator.mediaDevices;
     window.RTRNTestGetUserMedia=media.getUserMedia;
     media.getUserMedia=function(constraints){
-      if(constraints.audio)return Promise.reject(new DOMException('Test recording permission denied','NotAllowedError'));
+      if(constraints.audio){
+        window.RTRNTestRecordConstraints=constraints.audio;
+        return Promise.reject(new DOMException('Test recording permission denied','NotAllowedError'));
+      }
       return window.RTRNTestGetUserMedia.call(this,constraints);
     };
   });
   await startButton.tap();
   await page.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Test recording permission denied')&&!document.getElementById('rtrnRecordQuick').disabled);
+  assert.deepEqual(await page.evaluate(()=>{const {autoGainControl,noiseSuppression,echoCancellation}=window.RTRNTestRecordConstraints;return {autoGainControl,noiseSuppression,echoCancellation}}),{autoGainControl:false,noiseSuppression:false,echoCancellation:true},'Recording uses steady capture settings');
+  await page.evaluate(()=>delete window.RTRNTestRecordConstraints);
   assert(await stopButton.isDisabled(),'Refused microphone permission does not start a recording');
   assert.match(await page.locator('#clockText').textContent(),/OFF AIR/);
   assert(await page.locator('#rtrnAudioInput').isEnabled(),'Microphone selection unlocks after recording failure');
