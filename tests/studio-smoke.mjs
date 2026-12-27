@@ -107,8 +107,14 @@ try {
   try{
     const p=await boxContext.newPage(),errors=[];
     p.on('pageerror',e=>errors.push(e.message));
+    const chooseBoxScene=async id=>{
+      const fold=p.locator('#sceneFold');
+      if(!await fold.evaluate(el=>el.open))await fold.locator(':scope > summary').click();
+      await chooseScene(p,id);
+      if(await fold.evaluate(el=>el.open))await fold.locator(':scope > summary').click();
+    };
     await p.goto(url);
-    await chooseScene(p,'medieval-round-table');
+    await chooseBoxScene('medieval-round-table');
     await chooseAllSeats(p);
     const select=p.locator('#rtrnBoxSeat'),level=p.locator('#rtrnBoxLevel');
     const plus=p.locator('#rtrnBoxPlus'),minus=p.locator('#rtrnBoxMinus'),reset=p.locator('#rtrnBoxReset');
@@ -130,15 +136,15 @@ try {
     assert(Math.abs((await rect('#cameraBox')).width-originalHost.width)<1,'Reset restores the existing scene preset');
     await select.selectOption('5');
     assert.equal(await level.textContent(),'110%','Reset one seat only');
-    await chooseScene(p,'dj-neon-nightclub');await chooseAllSeats(p);
+    await chooseBoxScene('dj-neon-nightclub');await chooseAllSeats(p);
     await select.selectOption('5');assert.equal(await level.textContent(),'100%','New scene keeps its original sizes');
-    await chooseScene(p,'medieval-round-table');await chooseAllSeats(p);
+    await chooseBoxScene('medieval-round-table');await chooseAllSeats(p);
     await select.selectOption('5');assert.equal(await level.textContent(),'110%','Scene switch restores adjustment');
-    await p.reload();await chooseScene(p,'medieval-round-table');await chooseAllSeats(p);
+    await p.reload();await chooseBoxScene('medieval-round-table');await chooseAllSeats(p);
     await select.selectOption('5');assert.equal(await level.textContent(),'110%','Adjustment survives refresh');
     await p.locator('#rtrnSeatQuick').selectOption('1');
     assert.equal(await select.locator('option').count(),1,'Only visible seats can be selected');
-    await chooseScene(p,'dance-purple');await select.selectOption('1');
+    await chooseBoxScene('dance-purple');await select.selectOption('1');
     await minus.click();assert.equal(await level.textContent(),'90%','Fixed dance layouts also resize');
     await reset.click();
     await p.setViewportSize({width:390,height:844});
