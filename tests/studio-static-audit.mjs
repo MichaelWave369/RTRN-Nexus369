@@ -46,6 +46,10 @@ assert(geometryDefinition&&costumeDefinition,'Costume geometry and names exist')
 const geometry=vm.runInNewContext('('+geometryDefinition[1]+')'),costumes=vm.runInNewContext('('+costumeDefinition[1]+')');
 assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,28,'Twenty-eight six-seat Head Shots');
 assert.equal(Object.values(geometry).filter(seats=>seats.length===5).length,16,'Existing five-seat Head Shots preserved');
+assert.equal(costumes['headshots-stadium-rock-concert'][0],'Pink keyboardist · center right','Concert host starts as the woman keyboardist');
+assert.equal(costumes['headshots-wrestling-showdown'][0],'Pink champion · left','Wrestling host starts as the woman champion');
+assert.equal(faceAssignments['headshots-stadium-rock-concert'][1],3,'Concert default face follows its physical costume');
+assert.equal(faceAssignments['headshots-wrestling-showdown'][1],0,'Wrestling default face follows its physical costume');
 for(const scene of headShots){
   assert([5,6].includes(geometry[scene].length),'Each set has five or six seats');
   assert.equal(costumes[scene].length,geometry[scene].length,'Selectable costume names match geometry');
