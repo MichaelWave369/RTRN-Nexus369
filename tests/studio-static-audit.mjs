@@ -33,6 +33,9 @@ const catalog=html.match(/const SCENE_CATEGORY_IDS=(\{[\s\S]*?\});/);
 assert(catalog,'Scene categories must exist');
 const categorized=Object.values(vm.runInNewContext('('+catalog[1]+')')).flat();
 assert.deepEqual([...categorized].sort(),[...sceneIds].sort(),'Every built-in scene must appear exactly once in the picker');
+const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
+assert.equal(headShots.length,4,'Four Head Shots costume sets');
+assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
 const artStart=html.indexOf('const ART = ')+12;
 assert(artStart>=12,'Embedded artwork must exist');
 const artEnd=html.indexOf('};',artStart)+1;
@@ -45,5 +48,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,126,'Existing scenes and the new custom-built sets must remain available');
+assert.equal(scenes.length,130,'Existing scenes and the new custom-built sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);

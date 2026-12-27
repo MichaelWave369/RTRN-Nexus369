@@ -757,6 +757,16 @@ body.output-mode #rtrnScriptDock{display:none!important}
 .rtrn-seat-light #rtrnSeatLightStatus{flex:1 1 100%;font-size:11px;margin:0;color:#e9d6f5;line-height:1.3}
 body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display:none!important}
 </style>
+<style id="rtrnHeadShots">
+/* Fixed elliptical costume openings: override portrait / standby frame styling in these scenes only. */
+#stage.rtrn-headshots :is(#cameraBox,#rtrnSecondBox,#rtrnRemoteGuestBox,#rtrnSeatPlaceholder3,#rtrnSeatPlaceholder4,#rtrnSeatPlaceholder5){
+  border:0!important;border-radius:50%!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important;aspect-ratio:auto!important;
+}
+#stage.rtrn-headshots :is(#cameraVideo,#rtrnSecondVideo,#rtrnRemoteGuestVideo,#rtrnSeatVideo3,#rtrnSeatVideo4,#rtrnSeatVideo5,.rtrn-seat-portrait,.rtrn-cozy-seat img){object-fit:cover!important;background:transparent!important}
+#stage.rtrn-headshots :is(#cameraVideo,#rtrnSecondVideo){display:block!important}
+#stage.rtrn-headshots :is(#cameraCanvas,#rtrnSecondCanvas,.rtrn-camera-standby,.rtrn-cozy-seat>span){display:none!important}
+#stage.rtrn-headshots #rtrnOriginalDesk{display:none!important}
+</style>
 </head>
 <style id="rtrn-scene-catalog-styles">
 .scene-catalog-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -1355,6 +1365,10 @@ ART.greenRoom=new URL('green-room-lounge.jpg',location.href).href;
 ART.comedyPanel=new URL('recognition-comedy-stage.jpg',location.href).href;
 ART.roseCourtyard=new URL('rose-courtyard.jpg',location.href).href;
 ART.castle=new URL('castle-after-dark.jpg',location.href).href;
+ART.headshotsSpace=new URL('headshots-space-crew.png',location.href).href;
+ART.headshotsWestern=new URL('headshots-western-posse.png',location.href).href;
+ART.headshotsRoyal=new URL('headshots-royal-court.png',location.href).href;
+ART.headshotsDisco=new URL('headshots-disco-crew.png',location.href).href;
 ART.medievalRoundTable=new URL('medieval-round-table.jpg',location.href).href;
 ART.fiveOffice=new URL('office-boardroom.jpg',location.href).href;
 ART.fiveTownHall=new URL('public-town-hall.jpg',location.href).href;
@@ -1485,6 +1499,11 @@ const projectionScreenFrame=id=>Object.values(PROJECTION_SCREENS).find(screen=>s
 const SCENES=[
 {id:'original-podcast',name:'Original Podcast Studio',desc:'Purple-and-green desk, chairs and picture frames',img:'originalPodcast',label:'ROADS TO RECOGNITION • CONVERSATION',headline:'Stories worth sharing.',group:'💜 Original Purple & Green Studios'},
 {id:'original-live',name:'Original Live Studio',desc:'Purple-and-green news desk and original decorations',img:'originalLive',label:'ROADS TO RECOGNITION • LIVE',headline:'Kindness gets the spotlight.',group:'💜 Original Purple & Green Studios'},
+
+{id:'headshots-space-crew',name:'Head Shots · Space Crew',desc:'Five colorful astronaut suits aboard a spaceship · up to five live faces',img:'headshotsSpace',label:'RTRN • HEAD SHOTS',headline:'Reporting from outer space.',group:'Head Shots'},
+{id:'headshots-western-posse',name:'Head Shots · Western Posse',desc:'Five cowboy and cowgirl costumes at the saloon · up to five live faces',img:'headshotsWestern',label:'RTRN • HEAD SHOTS',headline:'The whole posse is here.',group:'Head Shots'},
+{id:'headshots-royal-court',name:'Head Shots · Royal Court',desc:'Five medieval royal, knight and jester costumes · up to five live faces',img:'headshotsRoyal',label:'RTRN • HEAD SHOTS',headline:'A royal gathering.',group:'Head Shots'},
+{id:'headshots-disco-crew',name:'Head Shots · Disco Crew',desc:'Five glittering disco costumes beneath a mirror ball · up to five live faces',img:'headshotsDisco',label:'RTRN • HEAD SHOTS',headline:'The dance floor is open.',group:'Head Shots'},
 
 {id:'cozy-1',name:'Cozy Lounge 1 · Fireside',desc:'One oversized chair · host only · three wall frames',img:'cozy1',label:'RTRN • FIRESIDE CONVERSATION',headline:'Come in, take a seat and share your story.',group:'💜 Cozy Purple Lounge Studios'},
 {id:'cozy-2',name:'Cozy Lounge 2 · Two Chairs',desc:'Two roomy chairs beside the fireplace',img:'cozy2',label:'RTRN • FIRESIDE INTERVIEW',headline:'Two seats. One beautiful conversation.',group:'💜 Cozy Purple Lounge Studios'},
@@ -1722,10 +1741,11 @@ let outputWindow=null,stream=null,camTimer=0,lastCamDraw=0,flashTimer=null;
 const sceneList=el('sceneList');
 const sceneSearch=el('rtrnSceneSearch'),sceneFavoritesOnly=el('rtrnSceneFavoritesOnly');
 const sceneUserOpenCategories=new Set();
-const SCENE_CATEGORIES=['News Casting Studios','Five-Seat Studios','DJ Party Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes','My Custom Scenes','Other Studios'];
+const SCENE_CATEGORIES=['News Casting Studios','Five-Seat Studios','Head Shots','DJ Party Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes','My Custom Scenes','Other Studios'];
 const SCENE_CATEGORY_IDS={
  'News Casting Studios':['original-podcast','original-live','news','friday-night-sports-booth','podcast','guest'],
  'Five-Seat Studios':['medieval-round-table','office-boardroom','public-town-hall','space-mission-council','country-backwoods-meeting','garden-council-meeting','midnight-rooftop-meeting','private-jet-meeting','viking-council','secret-bunker-meeting','underwater-council','wild-west-roundtable','millionaire-yacht-meeting','enchanted-forest-council','luxury-train-meeting','redneck-garage-council','grandmas-kitchen-council','alien-earth-committee','clown-boardroom','last-five-survivors','judgment-day-council','rv-park-committee','pirate-captains-council'],
+ 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew"],
  'DJ Party Studios':['dj-neon-nightclub','dj-beach-sunset','dj-rooftop-skyline','dj-retro-disco','dj-warehouse-rave','dj-festival-mainstage','dj-space-station','dj-country-barn'],
  'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
@@ -1736,7 +1756,8 @@ const SCENE_CATEGORY_IDS={
  'Weather Studios':['thunderstorm-diner','northern-lights-campfire','summer-fishing-lake','snowy-cabin-porch','window-sunset','window-weather','window-rain','window-snow'],
  'Comedy & Animated Scenes':['petty-court','the-returns-desk','worst-job-interview','recognition-comedy-stage','comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
 };
-const isFiveSeatScene=id=>SCENE_CATEGORY_IDS['Five-Seat Studios'].includes(id)||SCENE_CATEGORY_IDS['DJ Party Studios'].includes(id);
+const isHeadShotScene=id=>SCENE_CATEGORY_IDS['Head Shots'].includes(id);
+const isFiveSeatScene=id=>isHeadShotScene(id)||SCENE_CATEGORY_IDS['Five-Seat Studios'].includes(id)||SCENE_CATEGORY_IDS['DJ Party Studios'].includes(id);
 function sceneCategory(s){
  if(s.custom)return 'My Custom Scenes';
  return SCENE_CATEGORIES.find(category=>SCENE_CATEGORY_IDS[category]?.includes(s.id))||'Other Studios';
@@ -3947,7 +3968,140 @@ refresh();
   let secondStream = null, secondFileURL = '', secondLoop = 0, tributeURL = '', secondGeneration=0, tributeGeneration=0;
   // Four-seat artwork defines each chair separately. Share the video height
   // with the extra-guest renderer so the row stays aligned at every width.
+  // Asset-specific oval apertures measured on the original 1672 × 941 artworks.
+  // Host is the middle costume; guests 1–4 are ordered left-to-right around the host.
+  const HEAD_SHOT_SEATS={
+  "headshots-space-crew": [
+    {
+      "x": 45.185,
+      "y": 16.1,
+      "size": 9.51,
+      "height": 22.742
+    },
+    {
+      "x": 5.772,
+      "y": 15.994,
+      "size": 9.51,
+      "height": 22.848
+    },
+    {
+      "x": 25.628,
+      "y": 16.1,
+      "size": 9.569,
+      "height": 22.742
+    },
+    {
+      "x": 64.803,
+      "y": 16.1,
+      "size": 9.569,
+      "height": 22.742
+    },
+    {
+      "x": 84.599,
+      "y": 16.1,
+      "size": 9.569,
+      "height": 22.742
+    }
+  ],
+  "headshots-western-posse": [
+    {
+      "x": 45.724,
+      "y": 16.844,
+      "size": 8.433,
+      "height": 20.404
+    },
+    {
+      "x": 6.31,
+      "y": 17.269,
+      "size": 8.433,
+      "height": 20.085
+    },
+    {
+      "x": 26.286,
+      "y": 18.119,
+      "size": 8.433,
+      "height": 20.191
+    },
+    {
+      "x": 64.922,
+      "y": 18.119,
+      "size": 8.493,
+      "height": 20.191
+    },
+    {
+      "x": 84.958,
+      "y": 18.119,
+      "size": 8.433,
+      "height": 20.085
+    }
+  ],
+  "headshots-royal-court": [
+    {
+      "x": 45.724,
+      "y": 17.375,
+      "size": 8.493,
+      "height": 20.935
+    },
+    {
+      "x": 6.011,
+      "y": 16.738,
+      "size": 8.612,
+      "height": 21.148
+    },
+    {
+      "x": 25.927,
+      "y": 16.631,
+      "size": 8.553,
+      "height": 21.148
+    },
+    {
+      "x": 65.341,
+      "y": 16.738,
+      "size": 8.553,
+      "height": 21.041
+    },
+    {
+      "x": 85.257,
+      "y": 16.738,
+      "size": 8.612,
+      "height": 21.148
+    }
+  ],
+  "headshots-disco-crew": [
+    {
+      "x": 45.604,
+      "y": 16.312,
+      "size": 8.493,
+      "height": 20.829
+    },
+    {
+      "x": 6.788,
+      "y": 16.631,
+      "size": 8.493,
+      "height": 20.829
+    },
+    {
+      "x": 26.166,
+      "y": 16.525,
+      "size": 8.553,
+      "height": 20.829
+    },
+    {
+      "x": 65.042,
+      "y": 16.631,
+      "size": 8.493,
+      "height": 20.723
+    },
+    {
+      "x": 84.719,
+      "y": 16.525,
+      "size": 8.433,
+      "height": 20.829
+    }
+  ]
+};
   const panelSeatPresets={
+    ...HEAD_SHOT_SEATS,
     'medieval-round-table':[{x:43.25,y:39,size:13.5},{x:4.5,y:40,size:13.5},{x:23.75,y:40,size:13.5},{x:63.25,y:40,size:13.5},{x:82.25,y:40,size:13.5}],
     'office-boardroom':[{x:43.25,y:40,size:13.5},{x:4.75,y:40,size:13.5},{x:23.85,y:40,size:13.5},{x:62.75,y:40,size:13.5},{x:82.25,y:40,size:13.5}],
     'public-town-hall':[{x:43.25,y:39,size:13.5},{x:4.75,y:39,size:13.5},{x:23.85,y:39,size:13.5},{x:62.75,y:39,size:13.5},{x:82.25,y:39,size:13.5}],
@@ -4117,7 +4271,7 @@ refresh();
   const quickBoxMin=50,quickBoxFallbackMax=1200,quickBoxLimits=new Map();
   const soloBox=n=>n===1&&activeLayout()==='solo';
   const quickBoxKey=n=>soloBox(n)?'quickSoloBoxScales':'quickBoxScales';
-  const quickBoxDefaults=n=>soloBox(n)&&!isProjection()&&!isCustom()
+  const quickBoxDefaults=n=>soloBox(n)&&!isProjection()&&!isCustom()&&!isHeadShotScene(state.scene)
     ?(isDance()?{width:110,height:125}:{width:150,height:180}):{width:100,height:100};
   const quickBoxValue=n=>{
     const v=state[quickBoxKey(n)]?.[state.scene]?.[n],base=quickBoxDefaults(n);
@@ -4129,6 +4283,12 @@ refresh();
   function clearQuickBoxSize(box){delete box.dataset.quickBoxSized}
   function applyQuickBoxSize(box,n){
     clearQuickBoxSize(box);
+    const face=HEAD_SHOT_SEATS[state.scene]?.[(n===6?2:n)-1];
+    if(face){
+      Object.assign(box.style,{left:face.x+'%',top:face.y+'%',width:face.size+'%',height:face.height+'%'});
+      quickBoxLimits.set(n,{max:{width:100,height:100},effective:{width:100,height:100}});
+      return;
+    }
     const requested=quickBoxValue(n),b=box.getBoundingClientRect(),s=stage.getBoundingClientRect();
     if(!b.width||!b.height||!s.width||!s.height){
       quickBoxLimits.set(n,{max:{width:quickBoxFallbackMax,height:quickBoxFallbackMax},effective:requested});
@@ -4167,6 +4327,13 @@ refresh();
       select.replaceChildren(...opts.map(([n,label])=>new Option(label,String(n))));
       if(opts.some(([n])=>n===previous))select.value=String(previous);
     }
+    if(isHeadShotScene(state.scene)){
+      select.disabled=false;$('rtrnBoxAxis').disabled=true;
+      $('rtrnBoxDimensionLabel').textContent='Head fit';$('rtrnBoxLevel').textContent='Fixed';
+      $('rtrnBoxLevel').title='Face openings are fitted to the costumes. Use camera zoom and position for framing.';
+      for(const id of ['rtrnBoxMinus','rtrnBoxPlus','rtrnBoxMax','rtrnBoxReset'])$(id).disabled=true;
+      return;
+    }
     const n=Number(select.value),requested=quickBoxValue(n),limit=quickBoxLimits.get(n)||{max:{width:quickBoxFallbackMax,height:quickBoxFallbackMax},effective:requested};
     const axis=boxAxis(),axes=boxAxes(),{width,height}=limit.effective;
     select.disabled=$('rtrnBoxAxis').disabled=!opts.length;
@@ -4178,6 +4345,7 @@ refresh();
     $('rtrnBoxReset').disabled=!opts.length||sameBoxSize(requested,quickBoxDefaults(n));
   }
   function changeQuickBoxSize(delta){
+    if(isHeadShotScene(state.scene))return;
     const n=Number($('rtrnBoxSeat').value);
     if(!quickBoxOptions().some(([seat])=>seat===n))return;
     const requested=quickBoxValue(n),limit=quickBoxLimits.get(n)||{max:{width:quickBoxFallbackMax,height:quickBoxFallbackMax},effective:requested};
@@ -4360,7 +4528,8 @@ refresh();
   }
   function paintHostLayers() {
     for(const box of [firstBox,secondBox,remoteBox])clearQuickBoxSize(box);
-    const original=isOriginal(),cutout=state.cameraMode==='cutout'; const seat=sceneSeatConf(),layout=activeLayout();
+    const original=isOriginal(),headshot=isHeadShotScene(state.scene),cutout=state.cameraMode==='cutout'&&!headshot; const seat=sceneSeatConf(),layout=activeLayout();
+    stage.classList.toggle('rtrn-headshots',headshot);
     stage.classList.toggle('rtrn-cozy',/^cozy-/.test(state.scene));
     stage.classList.toggle('rtrn-dance',isDance());
     stage.classList.toggle('rtrn-drive-in',state.scene==='drive-in-movie');
@@ -4533,14 +4702,14 @@ refresh();
   });
   const controlled=['oneX','oneY','oneSize','twoX','twoY','twoSize','tributeX','tributeY','tributeSize','tributeName'];
   function syncControls(){
-    for(const key of controlled){const control=$('rtrn'+key[0].toUpperCase()+key.slice(1));control.value=sceneSeatConf()[key];if(/^(one|two)/.test(key))control.disabled=isDance()||isProjection();}
+    for(const key of controlled){const control=$('rtrn'+key[0].toUpperCase()+key.slice(1));control.value=sceneSeatConf()[key];if(/^(one|two)/.test(key))control.disabled=isDance()||isProjection()||isHeadShotScene(state.scene);}
     $('rtrnShowTribute').checked=!!conf.showTribute;
     $('rtrnLayout').value=activeLayout();
   }
   for(const key of controlled){
     $('rtrn'+key[0].toUpperCase()+key.slice(1)).addEventListener('input',e=>{
       const value=e.target.type==='range'?Number(e.target.value):e.target.value;
-      if((isDance()||isProjection())&&/^(one|two)/.test(key)){syncControls();return}if(hasSceneSeats()&&/^(one|two)/.test(key)){(cozySaved[state.scene]??={})[key]=value;saveCozy()} else {conf[key]=value;save()}
+      if((isDance()||isProjection()||isHeadShotScene(state.scene))&&/^(one|two)/.test(key)){syncControls();return}if(hasSceneSeats()&&/^(one|two)/.test(key)){(cozySaved[state.scene]??={})[key]=value;saveCozy()} else {conf[key]=value;save()}
       paintHostLayers();
     });
   }
@@ -4715,15 +4884,17 @@ refresh();
       ctx.restore();
     }catch(_){ctx.restore()}
   }
+  function clipHeadShot(b){ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,0,0,Math.PI*2);ctx.clip()}
   function drawHost(box,video,keyed,mirror){
     if(getComputedStyle(box).display==='none'||box.hidden)return;
-    const b=relativeBox(box),isKey=state.cameraMode==='cutout';
-    const portrait=box.querySelector('.rtrn-seat-portrait');if(portrait&&!portrait.hidden&&portrait.complete&&portrait.naturalWidth){drawCover(portrait,b.x,b.y,b.w,b.h);ctx.strokeStyle='#d8b674';ctx.lineWidth=8;ctx.strokeRect(b.x+4,b.y+4,b.w-8,b.h-8);ctx.strokeStyle='#f6df9f';ctx.lineWidth=2;ctx.strokeRect(b.x+8,b.y+8,b.w-16,b.h-16);return;}
+    const b=relativeBox(box),headshot=isHeadShotScene(state.scene),isKey=state.cameraMode==='cutout'&&!headshot;
+    const portrait=box.querySelector('.rtrn-seat-portrait');if(portrait&&!portrait.hidden&&portrait.complete&&portrait.naturalWidth){if(headshot){ctx.save();clipHeadShot(b);drawCover(portrait,b.x,b.y,b.w,b.h);ctx.restore();return;}drawCover(portrait,b.x,b.y,b.w,b.h);ctx.strokeStyle='#d8b674';ctx.lineWidth=8;ctx.strokeRect(b.x+4,b.y+4,b.w-8,b.h-8);ctx.strokeStyle='#f6df9f';ctx.lineWidth=2;ctx.strokeRect(b.x+8,b.y+8,b.w-16,b.h-16);return;}
     const source=isKey?keyed:video;
     if(isKey&&(!keyed.width||!keyed.height))return;
     if(!isKey&&video.readyState<2)return;
     ctx.save();
-    if(!isKey){
+    if(headshot)clipHeadShot(b);
+    else if(!isKey){
       ctx.fillStyle='#171221';ctx.fillRect(b.x-3,b.y-3,b.w+6,b.h+6);
       ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();
     }
@@ -4734,7 +4905,7 @@ refresh();
     if(rtrnStageLightSupported)ctx.filter=rtrnStageLightFilter('video',box===firstBox?1:2);
     try{if(isDance()){const sw=source.videoWidth||source.width,sh=source.videoHeight||source.height;if(sw&&sh){const scale=b.h/sh,w=sw*scale,h=b.h;ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();ctx.drawImage(source,b.x+(b.w-w)/2,b.y,w,h);}}else drawCover(source,b.x,b.y,b.w,b.h)}catch(_){}
     ctx.restore();
-    if(!isKey){ctx.strokeStyle='#efc88b';ctx.lineWidth=4;ctx.strokeRect(b.x,b.y,b.w,b.h)}
+    if(!isKey&&!headshot){ctx.strokeStyle='#efc88b';ctx.lineWidth=4;ctx.strokeRect(b.x,b.y,b.w,b.h)}
   }
   function title(text,x,y,size,color='#fff',weight=700,maxWidth=1170){
     if(!text)return;ctx.font=`${weight} ${size}px system-ui,sans-serif`;
@@ -4789,7 +4960,14 @@ refresh();
     if(visibleSeatCount()>=3){
       for(const id of ['rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5']){
         const wrap=$(id),pic=wrap?.querySelector('img'),video=wrap?.querySelector('video');if(!wrap||wrap.hidden)continue;
-        const b=relativeBox(wrap);ctx.fillStyle='#352648';ctx.fillRect(b.x,b.y,b.w,b.h);
+        const b=relativeBox(wrap);
+        if(isHeadShotScene(state.scene)){
+          ctx.save();clipHeadShot(b);
+          if(video&&!video.hidden&&video.readyState>=2)drawLitCover(video,b.x,b.y,b.w,b.h,'video',Number(id.slice(-1)));
+          else if(pic&&!pic.hidden&&pic.complete&&pic.naturalWidth)drawCover(pic,b.x,b.y,b.w,b.h);
+          ctx.restore();continue;
+        }
+        ctx.fillStyle='#352648';ctx.fillRect(b.x,b.y,b.w,b.h);
         if(video&&!video.hidden&&video.readyState>=2)drawLitCover(video,b.x,b.y,b.w,b.h,'video',Number(id.slice(-1)));
         else if(pic&&!pic.hidden&&pic.complete&&pic.naturalWidth)drawCover(pic,b.x,b.y,b.w,b.h);
         else title('GUEST VIDEO',b.x+4,b.y+b.h/2,18,'#ffffff',750,b.w-8);
@@ -4798,8 +4976,8 @@ refresh();
     }
     if(remoteGuest&&!remoteBox.hidden&&remoteVideo.readyState>=2){
       const b=relativeBox(remoteBox);
-      drawLitCover(remoteVideo,b.x,b.y,b.w,b.h,'video',2);
-      ctx.strokeStyle='#e9c583';ctx.lineWidth=3;ctx.strokeRect(b.x,b.y,b.w,b.h);
+      if(isHeadShotScene(state.scene)){ctx.save();clipHeadShot(b);drawLitCover(remoteVideo,b.x,b.y,b.w,b.h,'video',2);ctx.restore();}
+      else{drawLitCover(remoteVideo,b.x,b.y,b.w,b.h,'video',2);ctx.strokeStyle='#e9c583';ctx.lineWidth=3;ctx.strokeRect(b.x,b.y,b.w,b.h);}
     }
     if(state.mark){
       const compactLoft=state.scene==='rainy-record-loft';
@@ -5573,7 +5751,7 @@ refresh();
       const custom=window.RTRNCustomSeatGeometry?.(item.n);if(custom)Object.assign(item.wrap.style,{left:custom.x+'%',top:custom.y+'%',width:custom.size+'%',height:custom.height+'%'});
       window.RTRNClearSeatOverlays?.(item.wrap,pos.y);
       window.RTRNApplySeatBoxSize?.(item.wrap,item.n);
-      for(const [key,suffix] of [['x','X'],['y','Y'],['size','Size']]){const input=$('rtrnSeat'+suffix+item.n);input.value=pos[key];input.disabled=Object.hasOwn(PROJECTION_SCREENS,state.scene);}
+      for(const [key,suffix] of [['x','X'],['y','Y'],['size','Size']]){const input=$('rtrnSeat'+suffix+item.n);input.value=pos[key];input.disabled=Object.hasOwn(PROJECTION_SCREENS,state.scene)||isHeadShotScene(state.scene);}
      if(!active(item)&&(item.stream||item.url))stopSeat(item);
      updateSeat(item);
    }
