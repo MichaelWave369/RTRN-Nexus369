@@ -1375,6 +1375,11 @@ ART.headshotsDisco=new URL('headshots-disco-crew.png',location.href).href;
 ART.headshotsBBQ=new URL('headshots-backyard-bbq.png',location.href).href;
 ART.headshotsBoardwalk=new URL('headshots-beach-boardwalk.png',location.href).href;
 ART.headshotsScooters=new URL('headshots-scooter-grand-prix.png',location.href).href;
+ART.headshotsBeachGlam=new URL('headshots-beach-glam.png',location.href).href;
+ART.headshotsMuscleBeach=new URL('headshots-muscle-beach.png',location.href).href;
+ART.headshotsBackwoods=new URL('headshots-backwoods-comedy.png',location.href).href;
+ART.headshotsVampires=new URL('headshots-gothic-vampires.png',location.href).href;
+ART.headshotsFashionDolls=new URL('headshots-glam-fashion-dolls.png',location.href).href;
 ART.medievalRoundTable=new URL('medieval-round-table.jpg',location.href).href;
 ART.fiveOffice=new URL('office-boardroom.jpg',location.href).href;
 ART.fiveTownHall=new URL('public-town-hall.jpg',location.href).href;
@@ -1514,6 +1519,12 @@ const SCENES=[
 {id:'headshots-backyard-bbq',name:'Head Shots · Backyard BBQ',desc:'Five varied body types in a backyard cookout · up to five live faces',img:'headshotsBBQ',label:'RTRN • HEAD SHOTS',headline:'The grill is fired up.',group:'Head Shots'},
 {id:'headshots-beach-boardwalk',name:'Head Shots · Beach Boardwalk',desc:'Five different beach vacation outfits and body shapes · up to five live faces',img:'headshotsBoardwalk',label:'RTRN • HEAD SHOTS',headline:'Vacation mode is on.',group:'Head Shots'},
 {id:'headshots-scooter-grand-prix',name:'Head Shots · Senior Scooter Grand Prix',desc:'Five older adult racers on colorful electric mobility scooters · up to five live faces',img:'headshotsScooters',label:'RTRN • HEAD SHOTS',headline:'Ready, set, scoot!',group:'Head Shots'},
+
+{id:'headshots-beach-glam',name:'Head Shots · Beach Glam',desc:'Five glamorous adult beachwear bodies at a tropical resort · up to five live faces',img:'headshotsBeachGlam',label:'RTRN • HEAD SHOTS',headline:'Soak up the sunshine.',group:'Head Shots'},
+{id:'headshots-muscle-beach',name:'Head Shots · Muscle Beach',desc:'Five strong athletes and muscular bodies at an outdoor gym · up to five live faces',img:'headshotsMuscleBeach',label:'RTRN • HEAD SHOTS',headline:'Flex time!',group:'Head Shots'},
+{id:'headshots-backwoods-comedy',name:'Head Shots · Backwoods Comedy Crew',desc:'Five original hill-country comedy costumes on a rustic porch · up to five live faces',img:'headshotsBackwoods',label:'RTRN • HEAD SHOTS',headline:'Country comedy is in session.',group:'Head Shots'},
+{id:'headshots-gothic-vampires',name:'Head Shots · Gothic Vampires',desc:'Five dramatic regal vampire costumes in a moonlit Gothic castle · up to five live faces',img:'headshotsVampires',label:'RTRN • HEAD SHOTS',headline:'Welcome to the night.',group:'Head Shots'},
+{id:'headshots-glam-fashion-dolls',name:'Head Shots · Glam Fashion Dolls',desc:'Five original glamorous doll bodies in colorful runway fashions · up to five live faces',img:'headshotsFashionDolls',label:'RTRN • HEAD SHOTS',headline:'Time to shine!',group:'Head Shots'},
 
 {id:'cozy-1',name:'Cozy Lounge 1 · Fireside',desc:'One oversized chair · host only · three wall frames',img:'cozy1',label:'RTRN • FIRESIDE CONVERSATION',headline:'Come in, take a seat and share your story.',group:'💜 Cozy Purple Lounge Studios'},
 {id:'cozy-2',name:'Cozy Lounge 2 · Two Chairs',desc:'Two roomy chairs beside the fireplace',img:'cozy2',label:'RTRN • FIRESIDE INTERVIEW',headline:'Two seats. One beautiful conversation.',group:'💜 Cozy Purple Lounge Studios'},
@@ -1755,7 +1766,7 @@ const SCENE_CATEGORIES=['News Casting Studios','Five-Seat Studios','Head Shots',
 const SCENE_CATEGORY_IDS={
  'News Casting Studios':['original-podcast','original-live','news','friday-night-sports-booth','podcast','guest'],
  'Five-Seat Studios':['medieval-round-table','office-boardroom','public-town-hall','space-mission-council','country-backwoods-meeting','garden-council-meeting','midnight-rooftop-meeting','private-jet-meeting','viking-council','secret-bunker-meeting','underwater-council','wild-west-roundtable','millionaire-yacht-meeting','enchanted-forest-council','luxury-train-meeting','redneck-garage-council','grandmas-kitchen-council','alien-earth-committee','clown-boardroom','last-five-survivors','judgment-day-council','rv-park-committee','pirate-captains-council'],
- 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew","headshots-backyard-bbq","headshots-beach-boardwalk","headshots-scooter-grand-prix"],
+ 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew","headshots-backyard-bbq","headshots-beach-boardwalk","headshots-scooter-grand-prix","headshots-beach-glam","headshots-muscle-beach","headshots-backwoods-comedy","headshots-gothic-vampires","headshots-glam-fashion-dolls"],
  'DJ Party Studios':['dj-neon-nightclub','dj-beach-sunset','dj-rooftop-skyline','dj-retro-disco','dj-warehouse-rave','dj-festival-mainstage','dj-space-station','dj-country-barn'],
  'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
@@ -4204,6 +4215,166 @@ refresh();
       "size": 5.921,
       "height": 13.603
     }
+  ],
+  "headshots-beach-glam": [
+    {
+      "x": 47.039,
+      "y": 11.743,
+      "size": 6.16,
+      "height": 16.259
+    },
+    {
+      "x": 9.36,
+      "y": 11.955,
+      "size": 6.28,
+      "height": 16.472
+    },
+    {
+      "x": 28.379,
+      "y": 7.173,
+      "size": 6.519,
+      "height": 16.578
+    },
+    {
+      "x": 65.042,
+      "y": 6.642,
+      "size": 6.28,
+      "height": 16.259
+    },
+    {
+      "x": 85.676,
+      "y": 13.124,
+      "size": 6.22,
+      "height": 16.259
+    }
+  ],
+  "headshots-muscle-beach": [
+    {
+      "x": 45.185,
+      "y": 9.83,
+      "size": 6.041,
+      "height": 15.303
+    },
+    {
+      "x": 8.822,
+      "y": 14.293,
+      "size": 5.921,
+      "height": 15.09
+    },
+    {
+      "x": 23.056,
+      "y": 12.487,
+      "size": 5.801,
+      "height": 14.878
+    },
+    {
+      "x": 67.135,
+      "y": 18.119,
+      "size": 5.562,
+      "height": 13.921
+    },
+    {
+      "x": 83.463,
+      "y": 11.424,
+      "size": 5.921,
+      "height": 14.878
+    }
+  ],
+  "headshots-backwoods-comedy": [
+    {
+      "x": 45.724,
+      "y": 15.675,
+      "size": 7.117,
+      "height": 17.853
+    },
+    {
+      "x": 10.975,
+      "y": 21.413,
+      "size": 6.639,
+      "height": 16.684
+    },
+    {
+      "x": 27.004,
+      "y": 17.694,
+      "size": 6.459,
+      "height": 16.153
+    },
+    {
+      "x": 65.461,
+      "y": 21.626,
+      "size": 6.459,
+      "height": 15.197
+    },
+    {
+      "x": 82.984,
+      "y": 20.882,
+      "size": 6.818,
+      "height": 17.322
+    }
+  ],
+  "headshots-gothic-vampires": [
+    {
+      "x": 45.903,
+      "y": 11.318,
+      "size": 8.254,
+      "height": 21.679
+    },
+    {
+      "x": 7.925,
+      "y": 13.018,
+      "size": 7.775,
+      "height": 20.191
+    },
+    {
+      "x": 26.824,
+      "y": 10.786,
+      "size": 7.656,
+      "height": 20.298
+    },
+    {
+      "x": 65.102,
+      "y": 10.361,
+      "size": 7.656,
+      "height": 20.191
+    },
+    {
+      "x": 84.36,
+      "y": 13.656,
+      "size": 7.835,
+      "height": 20.085
+    }
+  ],
+  "headshots-glam-fashion-dolls": [
+    {
+      "x": 46.74,
+      "y": 12.062,
+      "size": 7.117,
+      "height": 19.235
+    },
+    {
+      "x": 8.403,
+      "y": 12.062,
+      "size": 7.177,
+      "height": 19.341
+    },
+    {
+      "x": 27.781,
+      "y": 12.168,
+      "size": 7.057,
+      "height": 19.129
+    },
+    {
+      "x": 66.477,
+      "y": 12.38,
+      "size": 6.998,
+      "height": 18.916
+    },
+    {
+      "x": 84.36,
+      "y": 13.124,
+      "size": 6.998,
+      "height": 18.597
+    }
   ]
 };
   const HEAD_SHOT_COSTUMES={
@@ -4255,6 +4426,41 @@ refresh();
     "Red scooter · left",
     "Blue scooter · right",
     "Yellow scooter · far right"
+  ],
+  "headshots-beach-glam": [
+    "Purple resort glam · center",
+    "Red swimsuit · far left",
+    "Linen shirt & trunks · left",
+    "Blue board shorts · right",
+    "Gold resort outfit · far right"
+  ],
+  "headshots-muscle-beach": [
+    "Blue bodybuilder · center",
+    "Fitness athlete · far left",
+    "Black gym outfit · left",
+    "Purple fitness athlete · right",
+    "Red bodybuilder · far right"
+  ],
+  "headshots-backwoods-comedy": [
+    "Denim overalls · center",
+    "Gingham & overalls · far left",
+    "Plaid & suspenders · left",
+    "Country dress · right",
+    "Fishing hat · far right"
+  ],
+  "headshots-gothic-vampires": [
+    "Purple vampire queen · center",
+    "Crimson gown · far left",
+    "Black velvet vampire · left",
+    "Brocade vampire · right",
+    "Midnight-blue gown · far right"
+  ],
+  "headshots-glam-fashion-dolls": [
+    "Fuchsia ballgown · center",
+    "Pink party dress · far left",
+    "Turquoise jumpsuit · left",
+    "Lavender suit · right",
+    "Gold cocktail dress · far right"
   ]
 };
   function headShotHostSlot(){const n=state.headShotHostSlots?.[state.scene];return Number.isInteger(n)&&n>=1&&n<=5?n:1;}
