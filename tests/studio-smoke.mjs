@@ -392,7 +392,13 @@ try {
       assert.equal(actual[1].visible,duo,'Guest follows Solo/Guest selector');
       for(const [i,key] of ['one','two'].entries()){
         if(i===1&&!duo)continue;
-        const box=actual[i],wanted=[expected[key+'X'],expected[key+'Y'],expected[key+'Size'],expected[key+'Height']];
+        const box=actual[i],baseWidth=expected[key+'Size'],baseHeight=expected[key+'Height'];
+        // Standard seated studios intentionally enlarge the host in Solo mode.
+        // In duo, both frames must return to the exact fitted counter/car positions.
+        const wanted=duo?[expected[key+'X'],expected[key+'Y'],baseWidth,baseHeight]:[
+          Math.max(0,expected.oneX-baseWidth*.25),Math.max(0,expected.oneY-baseHeight*.4),
+          baseWidth*1.5,baseHeight*1.8
+        ];
         for(const [j,k] of ['x','y','w','h'].entries())assert(Math.abs(box[k]-wanted[j])<1.2,'Fitted food camera geometry '+key+' '+k+' '+JSON.stringify(box));
       }
       if(duo)assert(actual[0].x+actual[0].w<actual[1].x,'Food cameras are separate');
@@ -411,7 +417,7 @@ try {
       await page.setViewportSize({width:1440,height:900});
     }
     assert.deepEqual(foodErrors,[],'No Fast Food runtime errors');
-    console.log('Ten new Fast Food sets: artwork, fitted two-seat placements, Solo/Guest and phone layout passed.');
+    console.log('Ten new Fast Food sets: artwork, fitted two-seat placements, larger Solo host, restored Guest and phone layout passed.');
   }finally{await foodContext.close();}
 
   // Head Shots: all measured face openings keep their aspect and placement in Solo and on phones.
