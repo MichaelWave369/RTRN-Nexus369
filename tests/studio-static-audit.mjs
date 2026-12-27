@@ -33,6 +33,21 @@ const catalog=html.match(/const SCENE_CATEGORY_IDS=(\{[\s\S]*?\});/);
 assert(catalog,'Scene categories must exist');
 const categorized=Object.values(vm.runInNewContext('('+catalog[1]+')')).flat();
 assert.deepEqual([...categorized].sort(),[...sceneIds].sort(),'Every built-in scene must appear exactly once in the picker');
+const fastFood=vm.runInNewContext('('+catalog[1]+')')['Fast Food'];
+assert.equal(fastFood.length,18,'Eight existing and ten new Fast Food scenes');
+const fastFoodDefinition=html.match(/const NEW_FAST_FOOD_PRESETS=(\{[\s\S]*?\});/);
+assert(fastFoodDefinition,'New food camera presets must exist');
+const fastFoodPresets=vm.runInNewContext('('+fastFoodDefinition[1]+')');
+assert.equal(Object.keys(fastFoodPresets).length,10,'All new food scenes have custom two-seat geometry');
+for(const [id,preset] of Object.entries(fastFoodPresets)){
+  assert(fastFood.includes(id),'New food set is in the right category: '+id);
+  for(const seat of ['one','two']){
+    const x=preset[seat+'X'],y=preset[seat+'Y'],w=preset[seat+'Size'],h=preset[seat+'Height'];
+    assert([x,y,w,h].every(Number.isFinite)&&x>=0&&y>=4&&w>=9&&h>0&&x+w<=100&&y+h<82,'Food camera box stays within the stage: '+id+'/'+seat);
+  }
+  assert(preset.oneX+preset.oneSize<preset.twoX,'Food camera seats do not overlap: '+id);
+}
+
 const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
 assert.equal(headShots.length,44,'Forty-four Head Shots costume sets');
 assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
@@ -75,5 +90,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,170,'Existing scenes and the new custom-built sets must remain available');
+assert.equal(scenes.length,180,'Existing scenes and the new custom-built sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);
