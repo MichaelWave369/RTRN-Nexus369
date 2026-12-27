@@ -36,6 +36,15 @@ assert.deepEqual([...categorized].sort(),[...sceneIds].sort(),'Every built-in sc
 const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
 assert.equal(headShots.length,12,'Twelve Head Shots costume sets');
 assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
+const faceDefinition=html.match(/const HEAD_SHOT_DEFAULT_FACES=(\{[\s\S]*?\});/);
+assert(faceDefinition,'Default costume faces must exist');
+const faceAssignments=vm.runInNewContext('('+faceDefinition[1]+')');
+assert.deepEqual(Object.keys(faceAssignments).sort(),[...headShots].sort(),'All existing Head Shots sets have default faces');
+for(const [scene,[atlas,...faces]] of Object.entries(faceAssignments)){
+  assert(['adult','senior','specialty'].includes(atlas),'Unknown face atlas for '+scene);
+  assert.equal(faces.length,5,'Five defaults per set');
+  assert(faces.every(n=>Number.isInteger(n)&&n>=0&&n<10),'Invalid portrait index for '+scene);
+}
 const artStart=html.indexOf('const ART = ')+12;
 assert(artStart>=12,'Embedded artwork must exist');
 const artEnd=html.indexOf('};',artStart)+1;
