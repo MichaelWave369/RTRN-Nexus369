@@ -102,6 +102,53 @@ async function checkQuickControls(p){
   }
 }
 try {
+  // Quick video-box sizing is independent of zoom, per-seat, and per-scene.
+  const boxContext=await browser.newContext({viewport:{width:1440,height:900}});
+  try{
+    const p=await boxContext.newPage(),errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.goto(url);
+    await chooseScene(p,'medieval-round-table');
+    await chooseAllSeats(p);
+    const select=p.locator('#rtrnBoxSeat'),level=p.locator('#rtrnBoxLevel');
+    const plus=p.locator('#rtrnBoxPlus'),minus=p.locator('#rtrnBoxMinus'),reset=p.locator('#rtrnBoxReset');
+    const rect=async id=>await p.locator(id).boundingBox();
+    const originalHost=await rect('#cameraBox'),originalGuest=await rect('#rtrnSeatPlaceholder5');
+    assert(originalHost&&originalGuest,'Both host and fourth guest boxes are visible');
+    assert.equal(await select.locator('option').count(),5);
+    const originalZoom=await p.locator('#rtrnCameraZoomLevel').textContent();
+    await select.selectOption('5');await plus.click();
+    assert.equal(await level.textContent(),'110%');
+    const enlarged=await rect('#rtrnSeatPlaceholder5');
+    assert(enlarged.width>originalGuest.width*1.08&&enlarged.height>originalGuest.height*1.08,'Resize the guest frame in both directions');
+    assert(Math.abs((await rect('#cameraBox')).width-originalHost.width)<1,'Other seats retain their sizes');
+    await select.selectOption('1');await minus.click();
+    assert.equal(await level.textContent(),'90%');
+    assert((await rect('#cameraBox')).width<originalHost.width*.92,'Host frame shrinks');
+    assert.equal(await p.locator('#rtrnCameraZoomLevel').textContent(),originalZoom,'Video frame size does not change camera zoom');
+    await reset.click();assert.equal(await level.textContent(),'100%');
+    assert(Math.abs((await rect('#cameraBox')).width-originalHost.width)<1,'Reset restores the existing scene preset');
+    await select.selectOption('5');
+    assert.equal(await level.textContent(),'110%','Reset one seat only');
+    await chooseScene(p,'dj-neon-nightclub');await chooseAllSeats(p);
+    await select.selectOption('5');assert.equal(await level.textContent(),'100%','New scene keeps its original sizes');
+    await chooseScene(p,'medieval-round-table');await chooseAllSeats(p);
+    await select.selectOption('5');assert.equal(await level.textContent(),'110%','Scene switch restores adjustment');
+    await p.reload();await chooseScene(p,'medieval-round-table');await chooseAllSeats(p);
+    await select.selectOption('5');assert.equal(await level.textContent(),'110%','Adjustment survives refresh');
+    await p.locator('#rtrnSeatQuick').selectOption('1');
+    assert.equal(await select.locator('option').count(),1,'Only visible seats can be selected');
+    await chooseScene(p,'dance-purple');await select.selectOption('1');
+    await minus.click();assert.equal(await level.textContent(),'90%','Fixed dance layouts also resize');
+    await reset.click();
+    await p.setViewportSize({width:390,height:844});
+    for(const control of [select,plus,minus,reset]){
+      const b=await control.boundingBox();assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=391,'Phone resize controls fit with usable touch targets');
+    }
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Phone layout does not overflow');
+    assert.deepEqual(errors,[],'No box sizing page errors');
+    console.log('Quick video box size: five seats, independent geometry, zoom independence, reset, scene persistence, fixed layouts and phone controls passed.');
+  }finally{await boxContext.close();}
   // Stage Director has its own disposable context and uses a synthetic solid camera frame.
   const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
   try{
