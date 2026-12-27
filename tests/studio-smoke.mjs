@@ -274,6 +274,11 @@ try {
     assert(Math.abs((await p.evaluate(()=>window.__rtrnLightingSample('scene')))-litBackdrop.scene)<5,'Camera brightness leaves backdrop pixels unchanged');
     // The quick seat editor must affect only its selected seat in preview and the actual recorder canvas.
     const seatLight=p.locator('#rtrnSeatLightSelect'),seatSlider=p.locator('#rtrnSeatLightSlider'),seatResult=p.locator('#rtrnSeatLightLevel');
+    const seatFold=p.locator('#rtrnSeatLightFold'),seatSummary=seatFold.locator(':scope > summary');
+    assert(!await seatLight.isVisible(),'Brightness starts collapsed to keep camera controls compact');
+    assert(await seatSummary.isVisible(),'Brightness section remains within reach');
+    await seatSummary.click();assert(await seatLight.isVisible());
+
     await seatLight.selectOption('2');await seatSlider.fill('1');
     assert.equal(await p.locator('#rtrnSecondVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(0.5)');
     assert.equal(await p.locator('#rtrnRemoteGuestVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(0.5)');
@@ -324,6 +329,9 @@ try {
     // All five seat controls are independent, survive a scene change/reload, and sync to clean output.
     const filters=['#cameraVideo','#rtrnSecondVideo','#rtrnSeatVideo3','#rtrnSeatVideo4','#rtrnSeatVideo5'];
     const quick=p.locator('#rtrnSeatLightSelect');
+    assert(!await quick.isVisible(),'Brightness remains collapsed on a fresh load');
+    await seatSummary.click();assert(await quick.isVisible());
+
     assert.equal(await quick.locator('option').count(),5);
     for(const [seat,level] of [[1,60],[2,70],[3,80],[4,90],[5,100]]){
       await quick.selectOption(String(seat));
@@ -336,18 +344,29 @@ try {
     await p.evaluate(()=>pickScene('medieval-round-table'));await chooseAllSeats(p);await checkFilters(p);
     await p.locator('#rtrnBackdropLightPlus').click();await checkFilters(p);
     await p.reload();await checkFilters(p);
+    assert(!await quick.isVisible(),'A reload keeps the compact section closed');
+    await seatSummary.click();assert(await quick.isVisible());
+
     const seatOutput=await lightContext.newPage();await seatOutput.goto(url+'?output=1');await checkFilters(seatOutput);
     await quick.selectOption('5');assert.equal(await p.locator('#rtrnSeatLightLevel').textContent(),'100');
     assert(await p.locator('#rtrnSeatLightPlus').isDisabled());
     await p.locator('#rtrnSeatLightReset').click();
     await seatOutput.waitForFunction(()=>getComputedStyle(document.getElementById('rtrnSeatVideo5')).filter==='none');
     for(let i=0;i<4;i++)assert.equal(await p.locator(filters[i]).evaluate(e=>getComputedStyle(e).filter),expected[i]);
-    assert(!await seatOutput.locator('.rtrn-seat-light').isVisible(),'Seat lighting control stays out of broadcast');
+    assert(!await seatOutput.locator('#rtrnSeatLightFold').isVisible(),'Seat lighting control stays out of broadcast');
     await seatOutput.close();
     for(const control of ['#rtrnSeatLightSelect','#rtrnSeatLightMinus','#rtrnSeatLightPlus','#rtrnSeatLightReset']){
       const box=await p.locator(control).boundingBox();assert(box&&box.height>=44&&box.x>=0&&box.x+box.width<=391,'Touch control fits phone');
     }
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Seat lighting fits phone');
+    await seatSummary.click();
+    assert(!await quick.isVisible(),'Closing the brightness section hides all seat controls');
+    assert(await seatSummary.isVisible());
+    await seatSummary.click();
+    assert.equal(await quick.inputValue(),'5','Closing the panel does not change the selected seat');
+    assert.equal(await p.locator('#rtrnSeatLightLevel').textContent(),'50','Closing the panel does not reset brightness');
+    await seatSummary.click();
+
 
     assert.deepEqual(lightErrors,[],'No Stage Director page errors');
     console.log('Stage Director: 1–100 levels, normal 50, expanded exposure and shadow lift, 240% backdrop / 250% camera maximum, legacy migration, independent recording brightness, reset, output sync and phone layout passed.');
