@@ -144,16 +144,38 @@ try {
     await select.selectOption('5');assert.equal(await level.textContent(),'110%','Adjustment survives refresh');
     await p.locator('#rtrnSeatQuick').selectOption('1');
     assert.equal(await select.locator('option').count(),1,'Only visible seats can be selected');
+    const solo=await rect('#cameraBox');
+    assert(solo.width>originalHost.width*1.4&&solo.height>originalHost.height*1.4,'Solo is larger and taller than the group preset');
+    const axis=p.locator('#rtrnBoxAxis'),max=p.locator('#rtrnBoxMax');
+    await axis.selectOption('height');await max.click();
+    const tall=await rect('#cameraBox');
+    assert(tall.height>solo.height&&Math.abs(tall.width-solo.width)<1,'Height Max grows only height');
+    assert(await max.isDisabled(),'Height reaches the actual stage limit');
+    const stageBounds=await rect('#stage');
+    assert(tall.y>=stageBounds.y-1&&tall.y+tall.height<=stageBounds.y+stageBounds.height+1,'Maximum box remains in the stage');
+    await minus.click();
+    const shorter=await rect('#cameraBox');assert(shorter.height<tall.height&&Math.abs(shorter.width-tall.width)<1,'Height minus allows adjustment down from Max');
+    await axis.selectOption('width');await plus.click();
+    const wider=await rect('#cameraBox');assert(wider.width>shorter.width&&Math.abs(wider.height-shorter.height)<1,'Width changes without changing height');
+    await reset.click();const resetSolo=await rect('#cameraBox');
+    assert(Math.abs(resetSolo.width-solo.width)<1&&Math.abs(resetSolo.height-solo.height)<1,'Reset restores larger Solo framing');
+    await axis.selectOption('both');await chooseAllSeats(p);
+    assert(Math.abs((await rect('#cameraBox')).width-originalHost.width)<1,'Solo edits do not affect a group layout');
+    await select.selectOption('5');assert.equal(await level.textContent(),'110%','Guest adjustment still saved');
+    await chooseBoxScene('news');await chooseAllSeats(p);
+    const newsGroup=await rect('#cameraBox');await p.locator('#rtrnSeatQuick').selectOption('1');
+    assert((await rect('#cameraBox')).width>newsGroup.width,'News no longer shrinks in Solo');
     await chooseBoxScene('dance-purple');await select.selectOption('1');
-    await minus.click();assert.equal(await level.textContent(),'90%','Fixed dance layouts also resize');
+    await axis.selectOption('width');const danceBefore=await rect('#cameraBox');
+    await minus.click();assert((await rect('#cameraBox')).width<danceBefore.width,'Fixed dance layouts also resize');
     await reset.click();
     await p.setViewportSize({width:390,height:844});
-    for(const control of [select,plus,minus,reset]){
+    for(const control of [select,axis,plus,minus,max,reset]){
       const b=await control.boundingBox();assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=391,'Phone resize controls fit with usable touch targets');
     }
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Phone layout does not overflow');
     assert.deepEqual(errors,[],'No box sizing page errors');
-    console.log('Quick video box size: five seats, independent geometry, zoom independence, reset, scene persistence, fixed layouts and phone controls passed.');
+    console.log('Quick video box size: five seats, larger Solo, separate width and height, maximum size, group isolation, reset, scene persistence and phone controls passed.');
   }finally{await boxContext.close();}
   // Stage Director has its own disposable context and uses a synthetic solid camera frame.
   const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
