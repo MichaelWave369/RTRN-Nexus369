@@ -377,6 +377,14 @@ try {
     const p=await headContext.newPage(),errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.addInitScript(()=>{
+      // A rendered canvas frame appears before MediaRecorder has encoded a chunk.
+      // Track actual video data to avoid stopping before the encoder has started.
+      window.__headShotEncodedBytes=0;
+      const start=MediaRecorder.prototype.start;
+      MediaRecorder.prototype.start=function(...args){
+        this.addEventListener('dataavailable',event=>{window.__headShotEncodedBytes+=event.data?.size||0});
+        return start.apply(this,args);
+      };
       const capture=HTMLCanvasElement.prototype.captureStream;
       HTMLCanvasElement.prototype.captureStream=function(...args){
         if(this.width>=1280&&this.height>=720)window.__headShotRecorder=this;
@@ -433,8 +441,11 @@ try {
     });
     await p.locator('#rtrnRecordQuick').click();
     await p.waitForFunction(()=>window.__headShotSample?.(),null,{timeout:15000});
+    await p.waitForFunction(()=>window.__headShotEncodedBytes>0,null,{timeout:15000});
     await p.locator('#rtrnStopRecordQuick').click();
-    await p.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
+    await p.waitForFunction(()=>/Show saved in this browser|Could not save to the browser library|No video was captured|Could not finish the recording/.test(document.getElementById('rtrnSaveFeedback').textContent),null,{timeout:20000});
+    const headShotSave=await p.locator('#rtrnSaveFeedback').textContent();
+    assert(headShotSave.includes('Show saved in this browser'),'Head Shots recording save: '+headShotSave);
     await p.evaluate(()=>{clearInterval(window.__headShotFixture.timer);window.__headShotFixture.stream.getTracks().forEach(t=>t.stop())});
     await p.evaluate(()=>pickScene('medieval-round-table'));await chooseAllSeats(p);
     assert(!(await p.locator('#stage').evaluate(el=>el.classList.contains('rtrn-headshots'))),'Regular scenes restore rectangular video boxes');
