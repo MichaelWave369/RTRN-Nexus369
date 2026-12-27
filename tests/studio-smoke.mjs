@@ -272,6 +272,19 @@ try {
     assert.equal(await p.locator('#rtrnRemoteGuestVideo').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.5)');
     await p.waitForFunction(base=>window.__rtrnLightingSample('host')>base+100,neutral.host);
     assert(Math.abs((await p.evaluate(()=>window.__rtrnLightingSample('scene')))-litBackdrop.scene)<5,'Camera brightness leaves backdrop pixels unchanged');
+    // The quick seat editor must affect only its selected seat in preview and the actual recorder canvas.
+    const seatLight=p.locator('#rtrnSeatLightSelect'),seatSlider=p.locator('#rtrnSeatLightSlider'),seatResult=p.locator('#rtrnSeatLightLevel');
+    await seatLight.selectOption('2');await seatSlider.fill('1');
+    assert.equal(await p.locator('#rtrnSecondVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(0.5)');
+    assert.equal(await p.locator('#rtrnRemoteGuestVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(0.5)');
+    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.5)');
+    await seatLight.selectOption('1');assert.equal(await seatResult.textContent(),'100');
+    await p.locator('#rtrnSeatLightReset').click();assert.equal(await seatResult.textContent(),'50');
+    await p.waitForFunction(base=>Math.abs(window.__rtrnLightingSample('host')-base)<5,neutral.host);
+    assert.equal(await p.locator('#rtrnSecondVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(0.5)');
+    await p.locator('#rtrnVideoLightMinus').click();await p.locator('#rtrnVideoLightPlus').click();
+    assert.equal(await p.locator('#rtrnSecondVideo').evaluate(e=>getComputedStyle(e).filter),'contrast(0.82) brightness(2.5)','All-seat control resets individual overrides');
+
     await p.locator('#rtrnStopRecordQuick').click();
     await p.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
     await p.evaluate(()=>{clearInterval(window.__rtrnLightingFixture?.timer);window.__rtrnLightingFixture?.stream.getTracks().forEach(t=>t.stop())});
@@ -308,6 +321,34 @@ try {
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'50');
     await p.setViewportSize({width:390,height:844});
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Stage Director open on phone does not overflow');
+    // All five seat controls are independent, survive a scene change/reload, and sync to clean output.
+    const filters=['#cameraVideo','#rtrnSecondVideo','#rtrnSeatVideo3','#rtrnSeatVideo4','#rtrnSeatVideo5'];
+    const quick=p.locator('#rtrnSeatLightSelect');
+    assert.equal(await quick.locator('option').count(),5);
+    for(const [seat,level] of [[1,60],[2,70],[3,80],[4,90],[5,100]]){
+      await quick.selectOption(String(seat));
+      await p.locator('#rtrnSeatLightSlider').fill(String(level));
+      assert.equal(await p.locator('#rtrnSeatLightLevel').textContent(),String(level));
+    }
+    const expected=['contrast(0.96) brightness(1.3)','contrast(0.93) brightness(1.6)','contrast(0.89) brightness(1.9)','contrast(0.86) brightness(2.2)','contrast(0.82) brightness(2.5)'];
+    const checkFilters=async page=>{for(let i=0;i<5;i++)assert.equal(await page.locator(filters[i]).evaluate(e=>getComputedStyle(e).filter),expected[i],'Individual filter seat '+(i+1));};
+    await checkFilters(p);
+    await p.evaluate(()=>pickScene('medieval-round-table'));await chooseAllSeats(p);await checkFilters(p);
+    await p.locator('#rtrnBackdropLightPlus').click();await checkFilters(p);
+    await p.reload();await checkFilters(p);
+    const seatOutput=await lightContext.newPage();await seatOutput.goto(url+'?output=1');await checkFilters(seatOutput);
+    await quick.selectOption('5');assert.equal(await p.locator('#rtrnSeatLightLevel').textContent(),'100');
+    assert(await p.locator('#rtrnSeatLightPlus').isDisabled());
+    await p.locator('#rtrnSeatLightReset').click();
+    await seatOutput.waitForFunction(()=>getComputedStyle(document.getElementById('rtrnSeatVideo5')).filter==='none');
+    for(let i=0;i<4;i++)assert.equal(await p.locator(filters[i]).evaluate(e=>getComputedStyle(e).filter),expected[i]);
+    assert(!await seatOutput.locator('.rtrn-seat-light').isVisible(),'Seat lighting control stays out of broadcast');
+    await seatOutput.close();
+    for(const control of ['#rtrnSeatLightSelect','#rtrnSeatLightMinus','#rtrnSeatLightPlus','#rtrnSeatLightReset']){
+      const box=await p.locator(control).boundingBox();assert(box&&box.height>=44&&box.x>=0&&box.x+box.width<=391,'Touch control fits phone');
+    }
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Seat lighting fits phone');
+
     assert.deepEqual(lightErrors,[],'No Stage Director page errors');
     console.log('Stage Director: 1–100 levels, normal 50, expanded exposure and shadow lift, 240% backdrop / 250% camera maximum, legacy migration, independent recording brightness, reset, output sync and phone layout passed.');
   }finally{await lightContext.close()}
