@@ -758,6 +758,9 @@ body.output-mode #rtrnScriptDock{display:none!important}
 body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display:none!important}
 </style>
 <style id="rtrnHeadShots">
+.rtrn-headshot-host[hidden]{display:none!important}
+.rtrn-quick-audio .rtrn-headshot-host{display:flex;flex:0 1 246px;flex-wrap:wrap;align-items:center;gap:4px;margin:0;min-width:0;max-width:100%;color:#f3ddf6;font-size:12px;font-weight:700}
+.rtrn-quick-audio .rtrn-headshot-host select{flex:1 1 145px;min-width:0;max-width:100%;min-height:44px;font-size:12px;padding:5px 7px}
 /* Fixed elliptical costume openings: override portrait / standby frame styling in these scenes only. */
 #stage.rtrn-headshots :is(#cameraBox,#rtrnSecondBox,#rtrnRemoteGuestBox,#rtrnSeatPlaceholder3,#rtrnSeatPlaceholder4,#rtrnSeatPlaceholder5){
   border:0!important;border-radius:50%!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important;aspect-ratio:auto!important;
@@ -833,7 +836,7 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
 <div class="camera-box" id="cameraBox"><video autoplay="" id="cameraVideo" muted="" playsinline=""></video><canvas id="cameraCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnHostPortrait" alt="Host portrait" hidden><div class="rtrn-camera-standby" id="rtrnHostSeatStandby"><span>🎥</span><strong>HOST CAMERA</strong><small>Press Start camera</small></div></div>
 <div class="camera-box" hidden="" id="rtrnSecondBox"><video autoplay="" id="rtrnSecondVideo" muted="" playsinline=""></video><canvas id="rtrnSecondCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnSecondPortrait" alt="Guest portrait" hidden><div class="rtrn-camera-standby" id="rtrnSecondSeatStandby"><span>🎥</span><strong>SECOND PERSON</strong><small>Start second camera or select video</small></div></div>
 <div id="rtrnRemoteGuestBox" aria-label="Live phone guest" hidden><video id="rtrnRemoteGuestVideo" autoplay muted playsinline></video></div><audio id="rtrnRemoteGuestAudio" autoplay></audio><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder3"><video autoplay playsinline muted hidden id="rtrnSeatVideo3"></video><img alt="Guest 2 photo" hidden="" id="rtrnSeatPhoto3"/><span>🎥<small>GUEST 2 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder4"><video autoplay playsinline muted hidden id="rtrnSeatVideo4"></video><img alt="Guest 3 photo" hidden="" id="rtrnSeatPhoto4"/><span>🎥<small>GUEST 3 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden id="rtrnSeatPlaceholder5"><video autoplay playsinline muted hidden id="rtrnSeatVideo5"></video><img alt="Guest 4 photo" hidden id="rtrnSeatPhoto5"/><span>🎥<small>GUEST 4 VIDEO</small></span></div><div aria-hidden="true" class="rtrn-original-desk" id="rtrnOriginalDesk"></div>
-<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><div class="rtrn-control-strip"><div class="rtrn-action-pairs" aria-label="Recording, camera and music shortcuts"><div class="rtrn-action-pair" role="group" aria-label="Recording"><button class="btn btn-primary" id="rtrnRecordQuick" type="button" aria-label="Start recording" title="Start recording">● Start rec</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" aria-label="Stop and save recording" title="Stop and save recording" disabled>■ Stop &amp; save</button></div><div class="rtrn-action-pair" role="group" aria-label="Camera"><button class="btn btn-green" id="rtrnCameraQuick" type="button" aria-label="Start camera" title="Start camera">📷 Start cam</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" aria-label="Stop camera" title="Stop camera" disabled>■ Stop cam</button></div><div class="rtrn-seat-picker" role="group" aria-label="Choose number of video seats"><button class="btn" id="rtrnSeatDown" type="button" aria-label="Fewer seats" title="Fewer seats">↓</button><select id="rtrnSeatQuick" aria-label="Number of video seats" title="Choose 1–5 seats (depending on scene)"><option value="0" hidden disabled>Photo only</option><option value="1">Solo (1)</option><option value="2">2 seats</option><option value="3">3 seats</option><option value="4">4 seats</option><option value="5">5 seats</option></select><button class="btn" id="rtrnSeatUp" type="button" aria-label="More seats" title="More seats">↑</button></div><div class="rtrn-action-pair" role="group" aria-label="Music"><button class="btn" id="rtrnMusicQuick" type="button" aria-label="Play music" title="Play music">▶ Play music</button><button class="btn" id="rtrnStopMusicQuick" type="button" aria-label="Stop music" title="Stop music">■ Stop music</button></div></div><div class="rtrn-quick-audio" role="group" aria-label="Quick microphone, volume and camera framing controls"><button class="btn" id="rtrnMicQuick" type="button" aria-pressed="false">🎙 Stop mic</button><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><div class="rtrn-mix-channel rtrn-camera-zoom" role="group" aria-label="Host camera zoom"><span class="rtrn-mix-label" aria-hidden="true">Zoom</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnCameraZoomMinus" aria-label="Zoom host camera out">−</button><output id="rtrnCameraZoomLevel" aria-live="polite">100%</output><button class="btn" type="button" id="rtrnCameraZoomPlus" aria-label="Zoom host camera in">+</button></div></div><div class="rtrn-box-size" role="group" aria-label="Quick video box size" title="Resize the entire video box, not the picture inside it"><select id="rtrnBoxSeat" aria-label="Video box to resize" title="Select host or guest"><option value="1">Host</option></select><select id="rtrnBoxAxis" aria-label="Video box dimension" title="Adjust both dimensions, width only, or height only"><option value="both">Both</option><option value="width">Width</option><option value="height">Height</option></select><div class="rtrn-box-step"><button type="button" class="btn" id="rtrnBoxMinus" aria-label="Make selected video box smaller">−</button><div class="rtrn-box-readout"><span id="rtrnBoxDimensionLabel">Box size</span><output id="rtrnBoxLevel" aria-live="polite">100%</output></div><button type="button" class="btn" id="rtrnBoxPlus" aria-label="Make selected video box bigger">+</button></div><button type="button" class="btn" id="rtrnBoxMax" aria-label="Maximum selected video box dimension" title="Make the selected dimension as large as the stage permits">Max</button><button type="button" class="btn" id="rtrnBoxReset" aria-label="Reset selected video box size" title="Reset this box to the default size for the current scene and seating mode">↺</button></div><details class="rtrn-seat-light-fold" id="rtrnSeatLightFold"><summary>☀ Camera Brightness</summary><div class="rtrn-seat-light" role="group" aria-label="Individual camera seat brightness">
+<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><div class="rtrn-control-strip"><div class="rtrn-action-pairs" aria-label="Recording, camera and music shortcuts"><div class="rtrn-action-pair" role="group" aria-label="Recording"><button class="btn btn-primary" id="rtrnRecordQuick" type="button" aria-label="Start recording" title="Start recording">● Start rec</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" aria-label="Stop and save recording" title="Stop and save recording" disabled>■ Stop &amp; save</button></div><div class="rtrn-action-pair" role="group" aria-label="Camera"><button class="btn btn-green" id="rtrnCameraQuick" type="button" aria-label="Start camera" title="Start camera">📷 Start cam</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" aria-label="Stop camera" title="Stop camera" disabled>■ Stop cam</button></div><div class="rtrn-seat-picker" role="group" aria-label="Choose number of video seats"><button class="btn" id="rtrnSeatDown" type="button" aria-label="Fewer seats" title="Fewer seats">↓</button><select id="rtrnSeatQuick" aria-label="Number of video seats" title="Choose 1–5 seats (depending on scene)"><option value="0" hidden disabled>Photo only</option><option value="1">Solo (1)</option><option value="2">2 seats</option><option value="3">3 seats</option><option value="4">4 seats</option><option value="5">5 seats</option></select><button class="btn" id="rtrnSeatUp" type="button" aria-label="More seats" title="More seats">↑</button></div><div class="rtrn-action-pair" role="group" aria-label="Music"><button class="btn" id="rtrnMusicQuick" type="button" aria-label="Play music" title="Play music">▶ Play music</button><button class="btn" id="rtrnStopMusicQuick" type="button" aria-label="Stop music" title="Stop music">■ Stop music</button></div></div><div class="rtrn-quick-audio" role="group" aria-label="Quick microphone, volume and camera framing controls"><button class="btn" id="rtrnMicQuick" type="button" aria-pressed="false">🎙 Stop mic</button><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><div class="rtrn-mix-channel rtrn-camera-zoom" role="group" aria-label="Host camera zoom"><span class="rtrn-mix-label" aria-hidden="true">Zoom</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnCameraZoomMinus" aria-label="Zoom host camera out">−</button><output id="rtrnCameraZoomLevel" aria-live="polite">100%</output><button class="btn" type="button" id="rtrnCameraZoomPlus" aria-label="Zoom host camera in">+</button></div></div><div class="rtrn-box-size" role="group" aria-label="Quick video box size" title="Resize the entire video box, not the picture inside it"><select id="rtrnBoxSeat" aria-label="Video box to resize" title="Select host or guest"><option value="1">Host</option></select><select id="rtrnBoxAxis" aria-label="Video box dimension" title="Adjust both dimensions, width only, or height only"><option value="both">Both</option><option value="width">Width</option><option value="height">Height</option></select><div class="rtrn-box-step"><button type="button" class="btn" id="rtrnBoxMinus" aria-label="Make selected video box smaller">−</button><div class="rtrn-box-readout"><span id="rtrnBoxDimensionLabel">Box size</span><output id="rtrnBoxLevel" aria-live="polite">100%</output></div><button type="button" class="btn" id="rtrnBoxPlus" aria-label="Make selected video box bigger">+</button></div><button type="button" class="btn" id="rtrnBoxMax" aria-label="Maximum selected video box dimension" title="Make the selected dimension as large as the stage permits">Max</button><button type="button" class="btn" id="rtrnBoxReset" aria-label="Reset selected video box size" title="Reset this box to the default size for the current scene and seating mode">↺</button></div><label class="rtrn-headshot-host" id="rtrnHeadShotCostumeControl" hidden><span>Host costume</span><select id="rtrnHeadShotCostume" aria-label="Choose your Head Shots costume" title="Place your camera in any costume, even in Solo"><option value="1">Center costume</option></select></label><details class="rtrn-seat-light-fold" id="rtrnSeatLightFold"><summary>☀ Camera Brightness</summary><div class="rtrn-seat-light" role="group" aria-label="Individual camera seat brightness">
 <select id="rtrnSeatLightSelect" aria-label="Choose video seat to brighten" title="Choose the camera or video seat, including seats not currently visible"><option value="1">Seat 1 · Host</option><option value="2">Seat 2 · Guest 1</option><option value="3">Seat 3 · Guest 2</option><option value="4">Seat 4 · Guest 3</option><option value="5">Seat 5 · Guest 4</option></select>
 <div class="rtrn-seat-light-step"><button class="btn" id="rtrnSeatLightMinus" type="button" aria-label="Decrease selected seat brightness">−</button><div class="rtrn-seat-light-readout"><span>Brightness</span><output id="rtrnSeatLightLevel" for="rtrnSeatLightSlider" aria-live="polite">50</output></div><button class="btn" id="rtrnSeatLightPlus" type="button" aria-label="Increase selected seat brightness">+</button></div><input id="rtrnSeatLightSlider" type="range" min="1" max="100" step="1" value="50" aria-label="Selected seat brightness level 1 to 100"><button class="btn" id="rtrnSeatLightReset" type="button" title="Reset only the selected seat to normal brightness (50)" aria-label="Reset selected seat brightness to normal">↺</button><p id="rtrnSeatLightStatus" role="status">50 = normal · 100 = brightest · video only</p></div></details><div class="rtrn-mix-channel rtrn-camera-position" role="group" aria-label="Host camera position"><span class="rtrn-mix-label">Position <output id="rtrnCameraPositionLevel" aria-live="polite">0%, 0%</output></span><div class="rtrn-camera-position-buttons"><button class="btn" type="button" id="rtrnCameraLeft" aria-label="Move host camera left">←</button><button class="btn" type="button" id="rtrnCameraRight" aria-label="Move host camera right">→</button><button class="btn" type="button" id="rtrnCameraUp" aria-label="Move host camera up">↑</button><button class="btn" type="button" id="rtrnCameraDown" aria-label="Move host camera down">↓</button><button class="btn" type="button" id="rtrnCameraReset" aria-label="Reset host camera position and zoom" title="Reset position and zoom">↺</button></div></div><div role="group" aria-label="Show controls" class="rtrn-quickbar">
 <button class="btn" id="rtrnInviteQuick" type="button" aria-controls="rtrnLiveGuestTools" aria-expanded="false">📨 Invite guest</button>
@@ -1369,6 +1372,9 @@ ART.headshotsSpace=new URL('headshots-space-crew.png',location.href).href;
 ART.headshotsWestern=new URL('headshots-western-posse.png',location.href).href;
 ART.headshotsRoyal=new URL('headshots-royal-court.png',location.href).href;
 ART.headshotsDisco=new URL('headshots-disco-crew.png',location.href).href;
+ART.headshotsBBQ=new URL('headshots-backyard-bbq.png',location.href).href;
+ART.headshotsBoardwalk=new URL('headshots-beach-boardwalk.png',location.href).href;
+ART.headshotsScooters=new URL('headshots-scooter-grand-prix.png',location.href).href;
 ART.medievalRoundTable=new URL('medieval-round-table.jpg',location.href).href;
 ART.fiveOffice=new URL('office-boardroom.jpg',location.href).href;
 ART.fiveTownHall=new URL('public-town-hall.jpg',location.href).href;
@@ -1505,6 +1511,10 @@ const SCENES=[
 {id:'headshots-royal-court',name:'Head Shots · Royal Court',desc:'Five medieval royal, knight and jester costumes · up to five live faces',img:'headshotsRoyal',label:'RTRN • HEAD SHOTS',headline:'A royal gathering.',group:'Head Shots'},
 {id:'headshots-disco-crew',name:'Head Shots · Disco Crew',desc:'Five glittering disco costumes beneath a mirror ball · up to five live faces',img:'headshotsDisco',label:'RTRN • HEAD SHOTS',headline:'The dance floor is open.',group:'Head Shots'},
 
+{id:'headshots-backyard-bbq',name:'Head Shots · Backyard BBQ',desc:'Five varied body types in a backyard cookout · up to five live faces',img:'headshotsBBQ',label:'RTRN • HEAD SHOTS',headline:'The grill is fired up.',group:'Head Shots'},
+{id:'headshots-beach-boardwalk',name:'Head Shots · Beach Boardwalk',desc:'Five different beach vacation outfits and body shapes · up to five live faces',img:'headshotsBoardwalk',label:'RTRN • HEAD SHOTS',headline:'Vacation mode is on.',group:'Head Shots'},
+{id:'headshots-scooter-grand-prix',name:'Head Shots · Senior Scooter Grand Prix',desc:'Five older adult racers on colorful electric mobility scooters · up to five live faces',img:'headshotsScooters',label:'RTRN • HEAD SHOTS',headline:'Ready, set, scoot!',group:'Head Shots'},
+
 {id:'cozy-1',name:'Cozy Lounge 1 · Fireside',desc:'One oversized chair · host only · three wall frames',img:'cozy1',label:'RTRN • FIRESIDE CONVERSATION',headline:'Come in, take a seat and share your story.',group:'💜 Cozy Purple Lounge Studios'},
 {id:'cozy-2',name:'Cozy Lounge 2 · Two Chairs',desc:'Two roomy chairs beside the fireplace',img:'cozy2',label:'RTRN • FIRESIDE INTERVIEW',headline:'Two seats. One beautiful conversation.',group:'💜 Cozy Purple Lounge Studios'},
 {id:'cozy-3',name:'Cozy Lounge 3 · Three Sofa Seats',desc:'Host and two guests on the big purple sofa',img:'cozy3',label:'RTRN • COZY COUCH CHAT',headline:'Stories from the heart.',group:'💜 Cozy Purple Lounge Studios'},
@@ -1630,7 +1640,7 @@ const SCENES=[
 {"id":"dance-midnight-swing-club","name":"Dance Floor 15 · Midnight Swing Club","desc":"Art Deco speakeasy with brass and candlelight · solo or two full-body dancers · green screen supported","img":"danceSwing","label":"RTRN • MIDNIGHT SWING CLUB","headline":"Swing into the night.","group":"💃 Dance Floor Studios","fictional":false},
 {"id":"dance-zero-gravity-party","name":"Dance Floor 16 · Zero-Gravity Dance Party","desc":"Moon base dance floor with an alien DJ · solo or two full-body dancers · green screen supported","img":"danceZeroGravity","label":"RTRN • ZERO-GRAVITY DANCE PARTY","headline":"This beat has no gravity.","group":"💃 Dance Floor Studios","fictional":false}
 ];
-const defaults={studioName:'',studioShort:'',catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:'',stageBackdropBrightness:100,stageBackdropBrightnessLevel:null,stageVideoBrightness:100,stageVideoBrightnessLevel:null,stageSeatBrightnessLevels:{}};
+const defaults={studioName:'',studioShort:'',catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:'',stageBackdropBrightness:100,stageBackdropBrightnessLevel:null,stageVideoBrightness:100,stageVideoBrightnessLevel:null,stageSeatBrightnessLevels:{},headShotHostSlots:{}};
 const el=id=>document.getElementById(id);
 const RTRN_DEFAULT_STUDIO_NAME='Roads to Recognition Network';
 function rtrnCleanBrand(value,max){return typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,max):'';}
@@ -1745,7 +1755,7 @@ const SCENE_CATEGORIES=['News Casting Studios','Five-Seat Studios','Head Shots',
 const SCENE_CATEGORY_IDS={
  'News Casting Studios':['original-podcast','original-live','news','friday-night-sports-booth','podcast','guest'],
  'Five-Seat Studios':['medieval-round-table','office-boardroom','public-town-hall','space-mission-council','country-backwoods-meeting','garden-council-meeting','midnight-rooftop-meeting','private-jet-meeting','viking-council','secret-bunker-meeting','underwater-council','wild-west-roundtable','millionaire-yacht-meeting','enchanted-forest-council','luxury-train-meeting','redneck-garage-council','grandmas-kitchen-council','alien-earth-committee','clown-boardroom','last-five-survivors','judgment-day-council','rv-park-committee','pirate-captains-council'],
- 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew"],
+ 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew","headshots-backyard-bbq","headshots-beach-boardwalk","headshots-scooter-grand-prix"],
  'DJ Party Studios':['dj-neon-nightclub','dj-beach-sunset','dj-rooftop-skyline','dj-retro-disco','dj-warehouse-rave','dj-festival-mainstage','dj-space-station','dj-country-barn'],
  'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
@@ -4098,8 +4108,156 @@ refresh();
       "size": 8.433,
       "height": 20.829
     }
+  ],
+  "headshots-backyard-bbq": [
+    {
+      "x": 46.98,
+      "y": 11.318,
+      "size": 6.459,
+      "height": 18.385
+    },
+    {
+      "x": 8.283,
+      "y": 13.231,
+      "size": 6.639,
+      "height": 19.129
+    },
+    {
+      "x": 26.585,
+      "y": 7.279,
+      "size": 6.34,
+      "height": 18.278
+    },
+    {
+      "x": 65.999,
+      "y": 13.762,
+      "size": 6.639,
+      "height": 19.022
+    },
+    {
+      "x": 84.36,
+      "y": 12.699,
+      "size": 6.639,
+      "height": 19.129
+    }
+  ],
+  "headshots-beach-boardwalk": [
+    {
+      "x": 46.262,
+      "y": 12.912,
+      "size": 6.878,
+      "height": 17.322
+    },
+    {
+      "x": 7.267,
+      "y": 12.38,
+      "size": 6.579,
+      "height": 17.428
+    },
+    {
+      "x": 26.884,
+      "y": 14.612,
+      "size": 6.4,
+      "height": 17.003
+    },
+    {
+      "x": 65.58,
+      "y": 14.293,
+      "size": 6.579,
+      "height": 17.535
+    },
+    {
+      "x": 85.855,
+      "y": 14.506,
+      "size": 6.34,
+      "height": 17.216
+    }
+  ],
+  "headshots-scooter-grand-prix": [
+    {
+      "x": 47.219,
+      "y": 17.694,
+      "size": 5.981,
+      "height": 13.284
+    },
+    {
+      "x": 8.164,
+      "y": 15.781,
+      "size": 6.1,
+      "height": 14.24
+    },
+    {
+      "x": 27.721,
+      "y": 17.056,
+      "size": 5.921,
+      "height": 13.496
+    },
+    {
+      "x": 66.717,
+      "y": 16.738,
+      "size": 6.041,
+      "height": 13.815
+    },
+    {
+      "x": 85.736,
+      "y": 16.312,
+      "size": 5.921,
+      "height": 13.603
+    }
   ]
 };
+  const HEAD_SHOT_COSTUMES={
+  "headshots-space-crew": [
+    "Blue astronaut · center",
+    "Red astronaut · far left",
+    "Yellow astronaut · left",
+    "Pink astronaut · right",
+    "Green astronaut · far right"
+  ],
+  "headshots-western-posse": [
+    "Sheriff · center",
+    "Bandana cowboy · far left",
+    "Cowgirl · left",
+    "Plaid cowboy · right",
+    "Bowtie cowboy · far right"
+  ],
+  "headshots-royal-court": [
+    "Jester · center",
+    "Purple royal · far left",
+    "Knight · left",
+    "Gold royal · right",
+    "Red royal · far right"
+  ],
+  "headshots-disco-crew": [
+    "Gold disco suit · center",
+    "Silver suit · far left",
+    "Orange outfit · left",
+    "Blue suit · right",
+    "Purple suit · far right"
+  ],
+  "headshots-backyard-bbq": [
+    "BBQ chef · center",
+    "Floral dress · far left",
+    "Tall apron cook · left",
+    "Patterned blouse · right",
+    "Hawaiian shirt · far right"
+  ],
+  "headshots-beach-boardwalk": [
+    "Tropical shirt · center",
+    "Slim surfer · far left",
+    "Sunhat & cover-up · left",
+    "Sundress · right",
+    "Retro beach outfit · far right"
+  ],
+  "headshots-scooter-grand-prix": [
+    "Purple racer · center",
+    "Pink scooter · far left",
+    "Red scooter · left",
+    "Blue scooter · right",
+    "Yellow scooter · far right"
+  ]
+};
+  function headShotHostSlot(){const n=state.headShotHostSlots?.[state.scene];return Number.isInteger(n)&&n>=1&&n<=5?n:1;}
   const panelSeatPresets={
     ...HEAD_SHOT_SEATS,
     'medieval-round-table':[{x:43.25,y:39,size:13.5},{x:4.5,y:40,size:13.5},{x:23.75,y:40,size:13.5},{x:63.25,y:40,size:13.5},{x:82.25,y:40,size:13.5}],
@@ -4283,7 +4441,9 @@ refresh();
   function clearQuickBoxSize(box){delete box.dataset.quickBoxSized}
   function applyQuickBoxSize(box,n){
     clearQuickBoxSize(box);
-    const face=HEAD_SHOT_SEATS[state.scene]?.[(n===6?2:n)-1];
+    // Swap the host's chosen costume with that guest's original slot; no camera or photo source changes.
+    const slot=n===6?2:n,hostSlot=headShotHostSlot(),costumeSlot=slot===1?hostSlot:slot===hostSlot?1:slot;
+    const face=HEAD_SHOT_SEATS[state.scene]?.[costumeSlot-1];
     if(face){
       Object.assign(box.style,{left:face.x+'%',top:face.y+'%',width:face.size+'%',height:face.height+'%'});
       quickBoxLimits.set(n,{max:{width:100,height:100},effective:{width:100,height:100}});
@@ -4327,6 +4487,16 @@ refresh();
       select.replaceChildren(...opts.map(([n,label])=>new Option(label,String(n))));
       if(opts.some(([n])=>n===previous))select.value=String(previous);
     }
+    const costumeControl=$('rtrnHeadShotCostumeControl'),costumeSelect=$('rtrnHeadShotCostume');
+    const costumes=HEAD_SHOT_COSTUMES[state.scene];
+    costumeControl.hidden=!costumes;
+    if(costumes){
+      if(costumeSelect.dataset.scene!==state.scene){
+        costumeSelect.replaceChildren(...[2,3,1,4,5].map(n=>new Option(costumes[n-1],String(n))));
+        costumeSelect.dataset.scene=state.scene;
+      }
+      costumeSelect.value=String(headShotHostSlot());
+    }
     if(isHeadShotScene(state.scene)){
       select.disabled=false;$('rtrnBoxAxis').disabled=true;
       $('rtrnBoxDimensionLabel').textContent='Head fit';$('rtrnBoxLevel').textContent='Fixed';
@@ -4356,6 +4526,12 @@ refresh();
     setState({[key]:{...state[key],[state.scene]:perScene}});
     window.RTRNDrawExtraSeats?.();syncQuickBoxControls();
   }
+  $('rtrnHeadShotCostume').addEventListener('change',event=>{
+    const n=Number(event.target.value);
+    if(!isHeadShotScene(state.scene)||!Number.isInteger(n)||n<1||n>5)return;
+    setState({headShotHostSlots:{...state.headShotHostSlots,[state.scene]:n}});
+    paintHostLayers();window.RTRNDrawExtraSeats?.();
+  });
   $('rtrnBoxSeat').addEventListener('change',syncQuickBoxControls);
   $('rtrnBoxAxis').addEventListener('change',syncQuickBoxControls);
   $('rtrnBoxMinus').addEventListener('click',()=>changeQuickBoxSize(-10));
