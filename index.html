@@ -1399,6 +1399,10 @@ ART.headshotsAlienCrew=new URL('headshots-alien-crew.png',location.href).href;
 ART.headshotsNativeHeritage=new URL('headshots-native-heritage.png',location.href).href;
 ART.headshotsSeniorUnderwearRunway=new URL('headshots-senior-underwear-runway.png',location.href).href;
 ART.headshotsSeniorLaundryDay=new URL('headshots-senior-laundry-day.png',location.href).href;
+ART.headshotsLimoPoolParty=new URL('headshots-limo-pool-party.png',location.href).href;
+ART.headshotsChickenBand=new URL('headshots-chicken-band.png',location.href).href;
+ART.headshotsToiletThroneMeeting=new URL('headshots-toilet-throne-meeting.png',location.href).href;
+ART.headshotsDinoDanceParty=new URL('headshots-dino-dance-party.png',location.href).href;
 ART.headshotsFacesAlien=new URL('headshots-faces-alien.png',location.href).href;
 ART.headshotsFacesAdult=new URL('headshots-faces-adult.png',location.href).href;
 ART.headshotsFacesSenior=new URL('headshots-faces-senior.png',location.href).href;
@@ -1559,6 +1563,10 @@ const SCENES=[
 {id:'headshots-native-heritage',name:'Head Shots · Native American Heritage Gathering',desc:'Six friends celebrating community and contemporary Native American heritage · up to six live faces',img:'headshotsNativeHeritage',label:'RTRN • HEAD SHOTS',headline:'Celebrating community and heritage',group:'Head Shots'},
 {id:'headshots-senior-underwear-runway',name:'Head Shots · Senior Underwear Runway',desc:'Six fabulous seniors strutting in classic boxers, bloomers, slippers and suspenders · up to six live faces',img:'headshotsSeniorUnderwearRunway',label:'RTRN • HEAD SHOTS',headline:'Vintage fashion never gets old!',group:'Head Shots'},
 {id:'headshots-senior-laundry-day',name:'Head Shots · Grandma & Grandpa Laundry Day',desc:'Six cheerful seniors posing in goofy vintage underwear, socks and slippers beside the clothesline · up to six live faces',img:'headshotsSeniorLaundryDay',label:'RTRN • HEAD SHOTS',headline:'Laundry day just got hilarious!',group:'Head Shots'},
+{id:'headshots-limo-pool-party',name:'Head Shots · Limo Pool Party',desc:'Six partygoers soaking in a stretch limousine converted to a tropical pool · up to six live faces',img:'headshotsLimoPoolParty',label:'RTRN • HEAD SHOTS',headline:'Splash in style!',group:'Head Shots'},
+{id:'headshots-chicken-band',name:'Head Shots · Chicken Rock Band',desc:'Six fabulous feathered musicians rocking a barnyard concert · up to six live faces',img:'headshotsChickenBand',label:'RTRN • HEAD SHOTS',headline:'Rock around the cluck!',group:'Head Shots'},
+{id:'headshots-toilet-throne-meeting',name:'Head Shots · Toilet Throne Board Meeting',desc:'Six fully dressed business executives holding an important meeting on porcelain thrones · up to six live faces',img:'headshotsToiletThroneMeeting',label:'RTRN • HEAD SHOTS',headline:'Business is going down the drain!',group:'Head Shots'},
+{id:'headshots-dino-dance-party',name:'Head Shots · Dinosaur Dance Party',desc:'Six enormous colorful inflatable dinosaur costumes hitting the disco dance floor · up to six live faces',img:'headshotsDinoDanceParty',label:'RTRN • HEAD SHOTS',headline:'Jurassic dance break!',group:'Head Shots'},
 
 {id:'cozy-1',name:'Cozy Lounge 1 · Fireside',desc:'One oversized chair · host only · three wall frames',img:'cozy1',label:'RTRN • FIRESIDE CONVERSATION',headline:'Come in, take a seat and share your story.',group:'💜 Cozy Purple Lounge Studios'},
 {id:'cozy-2',name:'Cozy Lounge 2 · Two Chairs',desc:'Two roomy chairs beside the fireplace',img:'cozy2',label:'RTRN • FIRESIDE INTERVIEW',headline:'Two seats. One beautiful conversation.',group:'💜 Cozy Purple Lounge Studios'},
@@ -1811,7 +1819,7 @@ const SCENE_CATEGORIES=['News Casting Studios','Five-Seat Studios','Head Shots',
 const SCENE_CATEGORY_IDS={
  'News Casting Studios':['original-podcast','original-live','news','friday-night-sports-booth','podcast','guest'],
  'Five-Seat Studios':['medieval-round-table','office-boardroom','public-town-hall','space-mission-council','country-backwoods-meeting','garden-council-meeting','midnight-rooftop-meeting','private-jet-meeting','viking-council','secret-bunker-meeting','underwater-council','wild-west-roundtable','millionaire-yacht-meeting','enchanted-forest-council','luxury-train-meeting','redneck-garage-council','grandmas-kitchen-council','alien-earth-committee','clown-boardroom','last-five-survivors','judgment-day-council','rv-park-committee','pirate-captains-council'],
- 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew","headshots-backyard-bbq","headshots-beach-boardwalk","headshots-scooter-grand-prix","headshots-beach-glam","headshots-muscle-beach","headshots-backwoods-comedy","headshots-gothic-vampires","headshots-glam-fashion-dolls","headshots-skydiving","headshots-whitewater-rafting","headshots-motocross","headshots-roller-coaster","headshots-horseback-riding","headshots-bicycle-riders","headshots-hippie-festival","headshots-alien-crew","headshots-native-heritage","headshots-senior-underwear-runway","headshots-senior-laundry-day"],
+ 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew","headshots-backyard-bbq","headshots-beach-boardwalk","headshots-scooter-grand-prix","headshots-beach-glam","headshots-muscle-beach","headshots-backwoods-comedy","headshots-gothic-vampires","headshots-glam-fashion-dolls","headshots-skydiving","headshots-whitewater-rafting","headshots-motocross","headshots-roller-coaster","headshots-horseback-riding","headshots-bicycle-riders","headshots-hippie-festival","headshots-alien-crew","headshots-native-heritage","headshots-senior-underwear-runway","headshots-senior-laundry-day","headshots-limo-pool-party","headshots-chicken-band","headshots-toilet-throne-meeting","headshots-dino-dance-party"],
  'DJ Party Studios':['dj-neon-nightclub','dj-beach-sunset','dj-rooftop-skyline','dj-retro-disco','dj-warehouse-rave','dj-festival-mainstage','dj-space-station','dj-country-barn'],
  'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
@@ -4814,6 +4822,158 @@ refresh();
       "size": 4.904,
       "height": 12.859
     }
+  ],
+  "headshots-limo-pool-party": [
+    {
+      "x": 41.148,
+      "y": 27.099,
+      "size": 5.024,
+      "height": 11.265
+    },
+    {
+      "x": 10.586,
+      "y": 24.548,
+      "size": 5.323,
+      "height": 12.54
+    },
+    {
+      "x": 26.675,
+      "y": 25.93,
+      "size": 5.024,
+      "height": 12.115
+    },
+    {
+      "x": 56.22,
+      "y": 26.036,
+      "size": 5.024,
+      "height": 12.115
+    },
+    {
+      "x": 70.036,
+      "y": 26.142,
+      "size": 5.084,
+      "height": 11.902
+    },
+    {
+      "x": 84.928,
+      "y": 25.717,
+      "size": 5.024,
+      "height": 12.009
+    }
+  ],
+  "headshots-chicken-band": [
+    {
+      "x": 37.022,
+      "y": 23.061,
+      "size": 5.084,
+      "height": 12.221
+    },
+    {
+      "x": 7.955,
+      "y": 23.061,
+      "size": 5.263,
+      "height": 12.221
+    },
+    {
+      "x": 22.787,
+      "y": 27.099,
+      "size": 4.725,
+      "height": 10.627
+    },
+    {
+      "x": 55.801,
+      "y": 25.186,
+      "size": 4.785,
+      "height": 11.371
+    },
+    {
+      "x": 72.727,
+      "y": 26.567,
+      "size": 4.725,
+      "height": 10.733
+    },
+    {
+      "x": 88.038,
+      "y": 24.336,
+      "size": 5.203,
+      "height": 12.221
+    }
+  ],
+  "headshots-toilet-throne-meeting": [
+    {
+      "x": 38.696,
+      "y": 17.322,
+      "size": 5.801,
+      "height": 15.515
+    },
+    {
+      "x": 6.4,
+      "y": 17.109,
+      "size": 5.861,
+      "height": 15.515
+    },
+    {
+      "x": 24.222,
+      "y": 19.554,
+      "size": 4.904,
+      "height": 13.284
+    },
+    {
+      "x": 55.443,
+      "y": 19.022,
+      "size": 5.323,
+      "height": 14.559
+    },
+    {
+      "x": 70.993,
+      "y": 17.96,
+      "size": 5.742,
+      "height": 15.197
+    },
+    {
+      "x": 88.218,
+      "y": 18.385,
+      "size": 5.144,
+      "height": 14.24
+    }
+  ],
+  "headshots-dino-dance-party": [
+    {
+      "x": 37.56,
+      "y": 20.829,
+      "size": 5.502,
+      "height": 13.284
+    },
+    {
+      "x": 6.34,
+      "y": 20.616,
+      "size": 5.383,
+      "height": 13.284
+    },
+    {
+      "x": 23.146,
+      "y": 23.486,
+      "size": 5.263,
+      "height": 12.752
+    },
+    {
+      "x": 54.187,
+      "y": 22.848,
+      "size": 5.443,
+      "height": 12.221
+    },
+    {
+      "x": 70.933,
+      "y": 23.167,
+      "size": 5.801,
+      "height": 13.709
+    },
+    {
+      "x": 86.782,
+      "y": 21.679,
+      "size": 5.144,
+      "height": 12.646
+    }
   ]
 };
   const HEAD_SHOT_COSTUMES={
@@ -4984,6 +5144,38 @@ refresh();
     "Pink cardigan · center right",
     "Dog-print boxers · right",
     "Yellow cardigan · far right"
+  ],
+  "headshots-limo-pool-party": [
+    "Pool captain · center left",
+    "Hawaiian shirt · far left",
+    "Pink swimsuit · left",
+    "Yellow swimsuit · center right",
+    "Blue rash guard · right",
+    "Flamingo float · far right"
+  ],
+  "headshots-chicken-band": [
+    "Bass chicken · center left",
+    "Guitar chicken · far left",
+    "Tambourine chick · left",
+    "Drummer chicken · center right",
+    "Keyboard chick · right",
+    "Accordion chicken · far right"
+  ],
+  "headshots-toilet-throne-meeting": [
+    "Plaid suit · center left",
+    "Duck tie · far left",
+    "Pink suit · left",
+    "Blue blazer · center right",
+    "Diamond tie · right",
+    "Lime blazer · far right"
+  ],
+  "headshots-dino-dance-party": [
+    "Orange dinosaur · center left",
+    "Green dinosaur · far left",
+    "Purple dinosaur · left",
+    "Pink dinosaur · center right",
+    "Blue dinosaur · right",
+    "Yellow dinosaur · far right"
   ]
 };
   function headShotHostSlot(){const n=state.headShotHostSlots?.[state.scene],count=HEAD_SHOT_SEATS[state.scene]?.length||0;return Number.isInteger(n)&&n>=1&&n<=count?n:1;}
@@ -5013,7 +5205,11 @@ refresh();
     'headshots-alien-crew':['alien',5,8,2,7,1,3],
     'headshots-native-heritage':['adult',8,9,4,3,7,0],
     'headshots-senior-underwear-runway':['senior',8,5,0,3,9,4],
-    'headshots-senior-laundry-day':['senior',5,8,3,0,9,4]
+    'headshots-senior-laundry-day':['senior',5,8,3,0,9,4],
+    'headshots-limo-pool-party':['adult',7,9,0,4,5,3],
+    'headshots-chicken-band':['adult',7,5,0,9,4,8],
+    'headshots-toilet-throne-meeting':['adult',7,5,0,3,9,4],
+    'headshots-dino-dance-party':['adult',7,5,0,3,8,9]
   };
   const HEAD_SHOT_ATLASES={
     adult:{url:ART.headshotsFacesAdult,crop:[.18,.10,.64,.67]},

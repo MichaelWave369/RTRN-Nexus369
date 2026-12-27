@@ -34,7 +34,7 @@ assert(catalog,'Scene categories must exist');
 const categorized=Object.values(vm.runInNewContext('('+catalog[1]+')')).flat();
 assert.deepEqual([...categorized].sort(),[...sceneIds].sort(),'Every built-in scene must appear exactly once in the picker');
 const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
-assert.equal(headShots.length,23,'Twenty-three Head Shots costume sets');
+assert.equal(headShots.length,27,'Twenty-seven Head Shots costume sets');
 assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
 const faceDefinition=html.match(/const HEAD_SHOT_DEFAULT_FACES=(\{[\s\S]*?\});/);
 assert(faceDefinition,'Default costume faces must exist');
@@ -44,7 +44,7 @@ const geometryDefinition=html.match(/const HEAD_SHOT_SEATS=(\{[\s\S]*?\});/);
 const costumeDefinition=html.match(/const HEAD_SHOT_COSTUMES=(\{[\s\S]*?\});/);
 assert(geometryDefinition&&costumeDefinition,'Costume geometry and names exist');
 const geometry=vm.runInNewContext('('+geometryDefinition[1]+')'),costumes=vm.runInNewContext('('+costumeDefinition[1]+')');
-assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,7,'Seven six-seat Head Shots');
+assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,11,'Eleven six-seat Head Shots');
 assert.equal(Object.values(geometry).filter(seats=>seats.length===5).length,16,'Existing five-seat Head Shots preserved');
 for(const scene of headShots){
   assert([5,6].includes(geometry[scene].length),'Each set has five or six seats');
@@ -67,5 +67,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,149,'Existing scenes and the new custom-built sets must remain available');
+assert.equal(scenes.length,153,'Existing scenes and the new custom-built sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);
