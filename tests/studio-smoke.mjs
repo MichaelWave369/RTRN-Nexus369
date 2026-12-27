@@ -176,6 +176,31 @@ try {
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Phone layout does not overflow');
     assert.deepEqual(errors,[],'No box sizing page errors');
     console.log('Quick video box size: five seats, larger Solo, separate width and height, maximum size, group isolation, reset, scene persistence and phone controls passed.');
+    // The script remains beside the live controls, never inside the broadcast.
+    const dock=p.locator('#rtrnScriptDock'),toggle=p.locator('#prompterButton'),panel=p.locator('#telepanel'),notes=p.locator('#scriptText');
+    assert(await dock.evaluate(el=>el.parentElement.classList.contains('rtrn-record-top')&&el.previousElementSibling.classList.contains('rtrn-control-strip')));
+    for(const [width,height] of [[390,844],[1440,900]]){
+      await p.setViewportSize({width,height});
+      const strip=await p.locator('.rtrn-control-strip').boundingBox(),bounds=await dock.boundingBox(),volume=await p.locator('.rtrn-box-size').boundingBox();
+      assert(strip&&bounds&&volume&&bounds.y>=strip.y+strip.height-1&&bounds.y-strip.y-strip.height<=10,'Script dock is directly below the compact controls');
+      assert(bounds.y>=volume.y+volume.height-1,'Script remains under the video-box controls');
+      assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+      await toggle.click();assert(await panel.isVisible());assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+      const field=await notes.boundingBox();
+      assert(field&&field.height>=100&&field.height<=215&&field.x>=0&&field.x+field.width<=width+1,'Compact editor fits desktop and phone');
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Open script does not overflow');
+      await notes.fill('Private RTRN rehearsal cue');
+      assert(await p.locator('#rtrnPasteScript').isVisible()&&await p.locator('#rtrnSaveScript').isVisible(),'Script editing tools remain available');
+      await p.evaluate(()=>document.body.classList.add('output-mode'));
+      assert(!(await dock.isVisible()),'Private script is excluded from clean broadcast output');
+      await p.evaluate(()=>document.body.classList.remove('output-mode'));
+      await p.locator('#closeScript').click();
+      assert(!(await panel.isVisible()));assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    }
+    await p.reload();await toggle.click();assert.equal(await notes.inputValue(),'Private RTRN rehearsal cue','Notes still autosave after docking');
+    await p.locator('#closeScript').click();
+    assert.deepEqual(errors,[],'No docked script page errors');
+    console.log('Docked script: proximity, compact size, autosave, privacy and phone/desktop checks passed.');
   }finally{await boxContext.close();}
   // Stage Director has its own disposable context and uses a synthetic solid camera frame.
   const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
