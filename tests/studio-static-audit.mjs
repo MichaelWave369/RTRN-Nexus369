@@ -34,7 +34,7 @@ assert(catalog,'Scene categories must exist');
 const categorized=Object.values(vm.runInNewContext('('+catalog[1]+')')).flat();
 assert.deepEqual([...categorized].sort(),[...sceneIds].sort(),'Every built-in scene must appear exactly once in the picker');
 const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
-assert.equal(headShots.length,29,'Twenty-nine Head Shots costume sets');
+assert.equal(headShots.length,44,'Forty-four Head Shots costume sets');
 assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
 const faceDefinition=html.match(/const HEAD_SHOT_DEFAULT_FACES=(\{[\s\S]*?\});/);
 assert(faceDefinition,'Default costume faces must exist');
@@ -44,11 +44,15 @@ const geometryDefinition=html.match(/const HEAD_SHOT_SEATS=(\{[\s\S]*?\});/);
 const costumeDefinition=html.match(/const HEAD_SHOT_COSTUMES=(\{[\s\S]*?\});/);
 assert(geometryDefinition&&costumeDefinition,'Costume geometry and names exist');
 const geometry=vm.runInNewContext('('+geometryDefinition[1]+')'),costumes=vm.runInNewContext('('+costumeDefinition[1]+')');
-assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,13,'Thirteen six-seat Head Shots');
+assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,28,'Twenty-eight six-seat Head Shots');
 assert.equal(Object.values(geometry).filter(seats=>seats.length===5).length,16,'Existing five-seat Head Shots preserved');
 for(const scene of headShots){
   assert([5,6].includes(geometry[scene].length),'Each set has five or six seats');
   assert.equal(costumes[scene].length,geometry[scene].length,'Selectable costume names match geometry');
+  for(const f of geometry[scene]){
+    assert([f.x,f.y,f.size,f.height].every(Number.isFinite),'Face geometry must be finite: '+scene);
+    assert(f.x>=0&&f.y>=0&&f.size>0&&f.height>0&&f.x+f.size<=100&&f.y+f.height<=100,'Face geometry fits the canvas: '+scene);
+  }
 }
 for(const [scene,[atlas,...faces]] of Object.entries(faceAssignments)){
   assert(['adult','senior','specialty','alien'].includes(atlas),'Unknown face atlas for '+scene);
@@ -67,5 +71,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,155,'Existing scenes and the new custom-built sets must remain available');
+assert.equal(scenes.length,170,'Existing scenes and the new custom-built sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);
