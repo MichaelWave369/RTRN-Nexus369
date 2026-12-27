@@ -723,7 +723,21 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 .rtrn-stage-director .rtrn-light-slider{width:125px;max-width:100%;height:28px;min-height:28px;padding:0;accent-color:#f6cb86;margin:0}
 .rtrn-stage-director .rtrn-light-step output{font-size:12px;font-weight:800;min-width:40px;text-align:center;color:#fff1cf;font-variant-numeric:tabular-nums}
 .rtrn-stage-director .mini{flex:1 1 160px;margin:0;color:#e9d6f5}
-</style></head>
+</style><style id="rtrnDockedScriptStyles">
+/* Dock the private show plan immediately beneath the camera and audio strip. */
+#rtrnScriptDock{grid-column:1/-1;min-width:0;max-width:100%;display:grid;justify-items:start;gap:4px}
+#rtrnScriptDock #prompterButton{min-height:44px;padding:5px 10px;font-size:12px;max-width:100%}
+#rtrnScriptDock #telepanel{margin:0;padding:9px;box-sizing:border-box;width:100%;min-width:0;max-width:100%;border-radius:10px}
+#rtrnScriptDock .telehead{margin-bottom:4px;gap:6px;flex-wrap:wrap;align-items:center}
+#rtrnScriptDock .telehead h3{font-size:14px}
+#rtrnScriptDock #scriptText{box-sizing:border-box;width:100%;height:clamp(130px,20vh,210px);min-height:100px;max-height:65vh;resize:vertical;line-height:1.5;font-size:16px}
+#rtrnScriptDock .rtrn-script-tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:4px;margin:6px 0}
+#rtrnScriptDock .rtrn-script-tools .btn,#rtrnScriptDock #closeScript{min-height:44px;font-size:12px;padding:4px 6px}
+#rtrnScriptDock .rtrn-script-status{padding:6px;margin:4px 0}
+#rtrnScriptDock .mini{margin:4px 0;overflow-wrap:anywhere}
+body.output-mode #rtrnScriptDock{display:none!important}
+</style>
+</head>
 <style id="rtrn-scene-catalog-styles">
 .scene-catalog-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .scene-catalog-search{flex:1 1 230px;margin:0}.scene-catalog-search input{min-height:44px}
@@ -798,6 +812,24 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 <button class="btn" id="rtrnBleepQuick" type="button">🔇 Bleep words</button>
 <span aria-live="polite" id="rtrnQuickStatus" role="status">Ready to record.</span>
 </div></div></div>
+<section id="rtrnScriptDock" aria-label="Private script plan under quick controls">
+<button class="btn" id="prompterButton" type="button" aria-controls="telepanel" aria-expanded="false">📝 Show Script / Plan</button>
+<div aria-label="Private show script and plan editor" class="telepanel hidden" id="telepanel">
+<div class="telehead rtrn-script-head"><div><h3>📝 Show Script &amp; Broadcast Plan</h3><p class="mini" style="margin:5px 0 0">Private notes and cues — never shown on the broadcast.</p></div><button class="btn" id="closeScript" type="button">Close ▲</button></div>
+<label for="scriptText">Your show script (autosaved in this browser)</label>
+<textarea id="scriptText" placeholder="Paste your show plan here or type what you'll say on air..." rows="6" spellcheck="true"></textarea>
+<div aria-label="Script editing tools" class="rtrn-script-tools">
+<button class="btn btn-primary" id="rtrnPasteScript" type="button">📋 Paste</button>
+<button class="btn btn-green" id="rtrnCopyScript" type="button">📄 Copy</button>
+<button class="btn" id="rtrnOpenScript" type="button">📂 Open .txt</button>
+<button class="btn" id="rtrnSaveScript" type="button">⬇ Download .txt</button>
+<button class="btn" id="sampleScript" type="button">🗓 Show plan template</button>
+</div>
+<input accept=".txt,text/plain" hidden="" id="rtrnOpenScriptFile" type="file"/>
+<div aria-live="polite" class="rtrn-script-status" id="rtrnScriptStatus" role="status">Your notes save on this device as you type. For an extra backup, download a .txt file.</div>
+<p class="mini">Tip: press <strong>Ctrl + V</strong> (or long-press and Paste on a phone) if your browser blocks the Paste button. You can also select and copy any passage with your keyboard. Verify true stories before broadcasting; label comedy as fiction.</p>
+</div>
+</section>
 
 <div id="rtrnStageDirector" class="rtrn-stage-director" hidden aria-label="Stage Director brightness">
 <div class="rtrn-light-control" role="group" aria-label="Backdrop brightness"><span>Backdrop brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnBackdropLightMinus" aria-label="Decrease backdrop brightness">−</button><output id="rtrnBackdropLight" for="rtrnBackdropLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnBackdropLightPlus" aria-label="Increase backdrop brightness">+</button></div><input class="rtrn-light-slider" id="rtrnBackdropLightSlider" aria-label="Backdrop brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
@@ -809,7 +841,7 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
   <span class="rtrn-production-channel"><span id="rtrnProductionMic" data-state="idle">Mic standby</span><meter id="rtrnProductionMicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Host microphone input peak"></meter></span>
   <span class="rtrn-production-channel"><span id="rtrnProductionMusic" data-state="off">Music off</span><meter id="rtrnProductionMusicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Music bus peak before automatic ducking"></meter></span>
   <span id="rtrnProductionSave" data-state="idle" role="status">Not saved yet</span>
-</section><details id="rtrnRecoveryPanel" class="rtrn-audio-setup" style="grid-column:1/-1"><summary>🛡 Recording recovery · <span id="rtrnRecoveryCount">Checking…</span></summary><p class="mini" id="rtrnRecoveryStatus" role="status">Local checkpoints are attempted while recording.</p><p class="mini" id="rtrnRecoveryStorage" role="status"></p><p class="mini">After an interruption, reopen this studio in the same browser, wait at least one minute, and refresh. Recovered files may be incomplete or unplayable. Close other recording tabs before managing checkpoints.</p><label for="rtrnRecoverySelect">Unfinished recordings</label><select id="rtrnRecoverySelect"><option value="">Checking…</option></select><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="rtrnRecoveryRefresh">Refresh</button><button type="button" class="btn" id="rtrnRecoveryDownload">Download recovery</button><button type="button" class="btn" id="rtrnRecoveryDiscard">Delete checkpoints</button></div></details></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnPreviewQuick" class="btn" type="button" hidden aria-expanded="false" aria-controls="rtrnQuickPreviewPanel">▶ Preview show</button><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><section id="rtrnQuickPreviewPanel" hidden aria-label="Finished show preview" style="grid-column:1/-1;min-width:0;margin:8px 0"><video id="rtrnQuickPreviewVideo" controls playsinline preload="metadata" style="display:block;width:100%;max-height:55vh;background:#100e1c;border-radius:10px"></video><p id="rtrnQuickPreviewStatus" class="mini" role="status">Press play to review your finished show. Pause studio music for clear playback.</p></section><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div>
+</section><details id="rtrnRecoveryPanel" class="rtrn-audio-setup" style="grid-column:1/-1"><summary>🛡 Recording recovery · <span id="rtrnRecoveryCount">Checking…</span></summary><p class="mini" id="rtrnRecoveryStatus" role="status">Local checkpoints are attempted while recording.</p><p class="mini" id="rtrnRecoveryStorage" role="status"></p><p class="mini">After an interruption, reopen this studio in the same browser, wait at least one minute, and refresh. Recovered files may be incomplete or unplayable. Close other recording tabs before managing checkpoints.</p><label for="rtrnRecoverySelect">Unfinished recordings</label><select id="rtrnRecoverySelect"><option value="">Checking…</option></select><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="rtrnRecoveryRefresh">Refresh</button><button type="button" class="btn" id="rtrnRecoveryDownload">Download recovery</button><button type="button" class="btn" id="rtrnRecoveryDiscard">Delete checkpoints</button></div></details></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnPreviewQuick" class="btn" type="button" hidden aria-expanded="false" aria-controls="rtrnQuickPreviewPanel">▶ Preview show</button><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><section id="rtrnQuickPreviewPanel" hidden aria-label="Finished show preview" style="grid-column:1/-1;min-width:0;margin:8px 0"><video id="rtrnQuickPreviewVideo" controls playsinline preload="metadata" style="display:block;width:100%;max-height:55vh;background:#100e1c;border-radius:10px"></video><p id="rtrnQuickPreviewStatus" class="mini" role="status">Press play to review your finished show. Pause studio music for clear playback.</p></section><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div>
 <section id="rtrnLiveGuestTools" class="rtrn-v6-inline" aria-label="Live guest invitation" hidden>
 <strong>Invite one phone guest to this scene</strong>
 <p class="mini">Create a room, then copy the invite and send it privately. Your guest opens it in their browser and allows their camera and mic. Keep this tab open.</p>
@@ -985,21 +1017,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <div class="status-live" id="effectStatus" role="status">Ready for your first reaction!</div>
 </div></details></div>
 <div class="help"><div class="hint"><strong>🎥 Using your camera</strong><p>Click Enable camera, allow access, then choose a framed camera box or a green-screen cutout. The cutout works best with an actual green background and even lighting.</p></div><div class="hint"><strong>📺 Streaming with OBS</strong><p>Pop out the clean stage and capture that window using OBS Window Capture. This studio does not broadcast to Facebook or YouTube by itself.</p></div></div>
-<div aria-label="Private show script and plan editor" class="telepanel hidden" id="telepanel">
-<div class="telehead rtrn-script-head"><div><h3>📝 Show Script &amp; Broadcast Plan</h3><p class="mini" style="margin:5px 0 0">Your private notes for introductions, real stories, music cues, jokes, and kindness challenges. They are NOT shown on the broadcast screen.</p></div><button class="btn" id="closeScript" type="button">Close ▲</button></div>
-<label for="scriptText">Your show script — type or paste here (autosaved in this browser)</label>
-<textarea id="scriptText" placeholder="Paste your show plan here or type what you'll say on air..." rows="12" spellcheck="true"></textarea>
-<div aria-label="Script editing tools" class="rtrn-script-tools">
-<button class="btn btn-primary" id="rtrnPasteScript" type="button">📋 Paste</button>
-<button class="btn btn-green" id="rtrnCopyScript" type="button">📄 Copy</button>
-<button class="btn" id="rtrnOpenScript" type="button">📂 Open .txt</button>
-<button class="btn" id="rtrnSaveScript" type="button">⬇ Download .txt</button>
-<button class="btn" id="sampleScript" type="button">🗓 Show plan template</button>
-</div>
-<input accept=".txt,text/plain" hidden="" id="rtrnOpenScriptFile" type="file"/>
-<div aria-live="polite" class="rtrn-script-status" id="rtrnScriptStatus" role="status">Your notes save on this device as you type. For an extra backup, download a .txt file.</div>
-<p class="mini">Tip: press <strong>Ctrl + V</strong> (or long-press and Paste on a phone) if your browser blocks the Paste button. You can also select and copy any passage with your keyboard. Verify true stories before broadcasting; label comedy as fiction.</p>
-</div>
+
 </main>
 <aside class="rightpanel" id="rtrnWorkspaces">
 <nav aria-label="Studio tools: separate sections" class="rtrn-area-nav">
@@ -1800,7 +1818,12 @@ function launchBirds(broadcast=true,forced=null){
  }
  return birdActive;
 }
-function showPrompter(){el('telepanel').classList.toggle('hidden')}
+function showPrompter(){
+ const panel=el('telepanel'),button=el('prompterButton');
+ const isHidden=panel.classList.toggle('hidden');
+ button.setAttribute('aria-expanded',String(!isHidden));
+ if(isHidden&&panel.contains(document.activeElement))button.focus({preventScroll:true});
+}
 function handleFullscreen(){document.body.classList.toggle('output-mode');if(document.body.classList.contains('output-mode')){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{})}}
 var cameraPending=false;
 const cameraQualitySelect=el('rtrnCameraQuality');
