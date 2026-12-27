@@ -35,7 +35,7 @@ const danceAssets = [
   ['dance-zero-gravity-party','dance-zero-gravity-party.jpg']
 ];
 const vintageAssets=new Map();
-for(const filename of ['headshots-space-crew.png','headshots-western-posse.png','headshots-royal-court.png','headshots-disco-crew.png','headshots-backyard-bbq.png','headshots-beach-boardwalk.png','headshots-scooter-grand-prix.png','headshots-beach-glam.png','headshots-muscle-beach.png','headshots-backwoods-comedy.png','headshots-gothic-vampires.png','headshots-glam-fashion-dolls.png','headshots-skydiving.png','headshots-whitewater-rafting.png','headshots-motocross.png','headshots-roller-coaster.png','headshots-faces-adult.png','headshots-faces-senior.png','headshots-faces-specialty.png','drive-in-movie.jpg','times-square.jpg','freeway-billboard.jpg', 'freeway-message-board.jpg','movie-theater.jpg','vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','medieval-round-table.jpg','office-boardroom.jpg','public-town-hall.jpg','space-mission-council.jpg','country-backwoods-meeting.jpg','garden-council-meeting.jpg','midnight-rooftop-meeting.jpg','private-jet-meeting.jpg','viking-council.jpg','secret-bunker-meeting.jpg','underwater-council.jpg','wild-west-roundtable.jpg','millionaire-yacht-meeting.jpg','enchanted-forest-council.jpg','luxury-train-meeting.jpg','redneck-garage-council.jpg','grandmas-kitchen-council.jpg','alien-earth-committee.jpg','clown-boardroom.jpg','last-five-survivors.jpg','judgment-day-council.jpg','rv-park-committee.jpg','pirate-captains-council.jpg','dj-neon-nightclub.jpg','dj-beach-sunset.jpg','dj-rooftop-skyline.jpg','dj-retro-disco.jpg','dj-warehouse-rave.jpg','dj-festival-mainstage.jpg','dj-space-station.jpg','dj-country-barn.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','mount-shasta-lemurian-cave.jpg','lemurian-crystal-city.jpg','friday-night-sports-booth.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','thunderstorm-diner.jpg','northern-lights-campfire.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','turn-four-speedway.jpg','bark-speedway.jpg','petty-court.jpg','the-returns-desk.jpg','worst-job-interview.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','midnight-drive-thru.jpg','novas-fry-truck.jpg','twilight-taco-stand.jpg','retro-ice-cream-parlor.jpg','sidewalk-hot-dog-stand.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+for(const filename of ['headshots-space-crew.png','headshots-western-posse.png','headshots-royal-court.png','headshots-disco-crew.png','headshots-backyard-bbq.png','headshots-beach-boardwalk.png','headshots-scooter-grand-prix.png','headshots-beach-glam.png','headshots-muscle-beach.png','headshots-backwoods-comedy.png','headshots-gothic-vampires.png','headshots-glam-fashion-dolls.png','headshots-skydiving.png','headshots-whitewater-rafting.png','headshots-motocross.png','headshots-roller-coaster.png','headshots-horseback-riding.png','headshots-bicycle-riders.png','headshots-hippie-festival.png','headshots-alien-crew.png','headshots-native-heritage.png','headshots-faces-alien.png','headshots-faces-adult.png','headshots-faces-senior.png','headshots-faces-specialty.png','drive-in-movie.jpg','times-square.jpg','freeway-billboard.jpg', 'freeway-message-board.jpg','movie-theater.jpg','vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','medieval-round-table.jpg','office-boardroom.jpg','public-town-hall.jpg','space-mission-council.jpg','country-backwoods-meeting.jpg','garden-council-meeting.jpg','midnight-rooftop-meeting.jpg','private-jet-meeting.jpg','viking-council.jpg','secret-bunker-meeting.jpg','underwater-council.jpg','wild-west-roundtable.jpg','millionaire-yacht-meeting.jpg','enchanted-forest-council.jpg','luxury-train-meeting.jpg','redneck-garage-council.jpg','grandmas-kitchen-council.jpg','alien-earth-committee.jpg','clown-boardroom.jpg','last-five-survivors.jpg','judgment-day-council.jpg','rv-park-committee.jpg','pirate-captains-council.jpg','dj-neon-nightclub.jpg','dj-beach-sunset.jpg','dj-rooftop-skyline.jpg','dj-retro-disco.jpg','dj-warehouse-rave.jpg','dj-festival-mainstage.jpg','dj-space-station.jpg','dj-country-barn.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','mount-shasta-lemurian-cave.jpg','lemurian-crystal-city.jpg','friday-night-sports-booth.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','thunderstorm-diner.jpg','northern-lights-campfire.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','turn-four-speedway.jpg','bark-speedway.jpg','petty-court.jpg','the-returns-desk.jpg','worst-job-interview.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','midnight-drive-thru.jpg','novas-fry-truck.jpg','twilight-taco-stand.jpg','retro-ice-cream-parlor.jpg','sidewalk-hot-dog-stand.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const guestScript = await readFile(new URL('../rtrn-live-guest.js', import.meta.url));
 const bundledCrowdAssets=new Map();
 for(const name of ['laugh','aww','clap','cheer-concert'])bundledCrowdAssets.set('/sounds/'+name+'.mp3',await readFile(new URL('../sounds/'+name+'.mp3',import.meta.url)));
@@ -326,20 +326,20 @@ try {
     assert.equal(await p.locator('#rtrnVideoLight').textContent(),'50');
     await p.setViewportSize({width:390,height:844});
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Stage Director open on phone does not overflow');
-    // All five seat controls are independent, survive a scene change/reload, and sync to clean output.
-    const filters=['#cameraVideo','#rtrnSecondVideo','#rtrnSeatVideo3','#rtrnSeatVideo4','#rtrnSeatVideo5'];
+    // All six seat controls are independent, survive a scene change/reload, and sync to clean output.
+    const filters=['#cameraVideo','#rtrnSecondVideo','#rtrnSeatVideo3','#rtrnSeatVideo4','#rtrnSeatVideo5','#rtrnSeatVideo6'];
     const quick=p.locator('#rtrnSeatLightSelect');
     assert(!await quick.isVisible(),'Brightness remains collapsed on a fresh load');
     await seatSummary.click();assert(await quick.isVisible());
 
-    assert.equal(await quick.locator('option').count(),5);
-    for(const [seat,level] of [[1,60],[2,70],[3,80],[4,90],[5,100]]){
+    assert.equal(await quick.locator('option').count(),6);
+    for(const [seat,level] of [[1,60],[2,70],[3,80],[4,90],[5,100],[6,55]]){
       await quick.selectOption(String(seat));
       await p.locator('#rtrnSeatLightSlider').fill(String(level));
       assert.equal(await p.locator('#rtrnSeatLightLevel').textContent(),String(level));
     }
-    const expected=['contrast(0.96) brightness(1.3)','contrast(0.93) brightness(1.6)','contrast(0.89) brightness(1.9)','contrast(0.86) brightness(2.2)','contrast(0.82) brightness(2.5)'];
-    const checkFilters=async page=>{for(let i=0;i<5;i++)assert.equal(await page.locator(filters[i]).evaluate(e=>getComputedStyle(e).filter),expected[i],'Individual filter seat '+(i+1));};
+    const expected=['contrast(0.96) brightness(1.3)','contrast(0.93) brightness(1.6)','contrast(0.89) brightness(1.9)','contrast(0.86) brightness(2.2)','contrast(0.82) brightness(2.5)','contrast(0.98) brightness(1.15)'];
+    const checkFilters=async page=>{for(let i=0;i<6;i++)assert.equal(await page.locator(filters[i]).evaluate(e=>getComputedStyle(e).filter),expected[i],'Individual filter seat '+(i+1));};
     await checkFilters(p);
     await p.evaluate(()=>pickScene('medieval-round-table'));await chooseAllSeats(p);await checkFilters(p);
     await p.locator('#rtrnBackdropLightPlus').click();await checkFilters(p);
@@ -352,7 +352,7 @@ try {
     assert(await p.locator('#rtrnSeatLightPlus').isDisabled());
     await p.locator('#rtrnSeatLightReset').click();
     await seatOutput.waitForFunction(()=>getComputedStyle(document.getElementById('rtrnSeatVideo5')).filter==='none');
-    for(let i=0;i<4;i++)assert.equal(await p.locator(filters[i]).evaluate(e=>getComputedStyle(e).filter),expected[i]);
+    for(const i of [0,1,2,3,5])assert.equal(await p.locator(filters[i]).evaluate(e=>getComputedStyle(e).filter),expected[i]);
     assert(!await seatOutput.locator('#rtrnSeatLightFold').isVisible(),'Seat lighting control stays out of broadcast');
     await seatOutput.close();
     for(const control of ['#rtrnSeatLightSelect','#rtrnSeatLightMinus','#rtrnSeatLightPlus','#rtrnSeatLightReset']){
@@ -393,8 +393,8 @@ try {
     });
     await p.goto(url);
     await p.locator('#rtrnRecordQuick').waitFor({state:'visible'});
-    const expected={"headshots-space-crew":[{"x":45.185,"y":16.1,"size":9.51,"height":22.742},{"x":5.772,"y":15.994,"size":9.51,"height":22.848},{"x":25.628,"y":16.1,"size":9.569,"height":22.742},{"x":64.803,"y":16.1,"size":9.569,"height":22.742},{"x":84.599,"y":16.1,"size":9.569,"height":22.742}],"headshots-western-posse":[{"x":45.724,"y":16.844,"size":8.433,"height":20.404},{"x":6.31,"y":17.269,"size":8.433,"height":20.085},{"x":26.286,"y":18.119,"size":8.433,"height":20.191},{"x":64.922,"y":18.119,"size":8.493,"height":20.191},{"x":84.958,"y":18.119,"size":8.433,"height":20.085}],"headshots-royal-court":[{"x":45.724,"y":17.375,"size":8.493,"height":20.935},{"x":6.011,"y":16.738,"size":8.612,"height":21.148},{"x":25.927,"y":16.631,"size":8.553,"height":21.148},{"x":65.341,"y":16.738,"size":8.553,"height":21.041},{"x":85.257,"y":16.738,"size":8.612,"height":21.148}],"headshots-disco-crew":[{"x":45.604,"y":16.312,"size":8.493,"height":20.829},{"x":6.788,"y":16.631,"size":8.493,"height":20.829},{"x":26.166,"y":16.525,"size":8.553,"height":20.829},{"x":65.042,"y":16.631,"size":8.493,"height":20.723},{"x":84.719,"y":16.525,"size":8.433,"height":20.829}],"headshots-backyard-bbq":[{"x":46.98,"y":11.318,"size":6.459,"height":18.385},{"x":8.283,"y":13.231,"size":6.639,"height":19.129},{"x":26.585,"y":7.279,"size":6.34,"height":18.278},{"x":65.999,"y":13.762,"size":6.639,"height":19.022},{"x":84.36,"y":12.699,"size":6.639,"height":19.129}],"headshots-beach-boardwalk":[{"x":46.262,"y":12.912,"size":6.878,"height":17.322},{"x":7.267,"y":12.38,"size":6.579,"height":17.428},{"x":26.884,"y":14.612,"size":6.4,"height":17.003},{"x":65.58,"y":14.293,"size":6.579,"height":17.535},{"x":85.855,"y":14.506,"size":6.34,"height":17.216}],"headshots-scooter-grand-prix":[{"x":47.219,"y":17.694,"size":5.981,"height":13.284},{"x":8.164,"y":15.781,"size":6.1,"height":14.24},{"x":27.721,"y":17.056,"size":5.921,"height":13.496},{"x":66.717,"y":16.738,"size":6.041,"height":13.815},{"x":85.736,"y":16.312,"size":5.921,"height":13.603}],"headshots-beach-glam":[{"x":47.039,"y":11.743,"size":6.16,"height":16.259},{"x":9.36,"y":11.955,"size":6.28,"height":16.472},{"x":28.379,"y":7.173,"size":6.519,"height":16.578},{"x":65.042,"y":6.642,"size":6.28,"height":16.259},{"x":85.676,"y":13.124,"size":6.22,"height":16.259}],"headshots-muscle-beach":[{"x":45.185,"y":9.83,"size":6.041,"height":15.303},{"x":8.822,"y":14.293,"size":5.921,"height":15.09},{"x":23.056,"y":12.487,"size":5.801,"height":14.878},{"x":67.135,"y":18.119,"size":5.562,"height":13.921},{"x":83.463,"y":11.424,"size":5.921,"height":14.878}],"headshots-backwoods-comedy":[{"x":45.724,"y":15.675,"size":7.117,"height":17.853},{"x":10.975,"y":21.413,"size":6.639,"height":16.684},{"x":27.004,"y":17.694,"size":6.459,"height":16.153},{"x":65.461,"y":21.626,"size":6.459,"height":15.197},{"x":82.984,"y":20.882,"size":6.818,"height":17.322}],"headshots-gothic-vampires":[{"x":45.903,"y":11.318,"size":8.254,"height":21.679},{"x":7.925,"y":13.018,"size":7.775,"height":20.191},{"x":26.824,"y":10.786,"size":7.656,"height":20.298},{"x":65.102,"y":10.361,"size":7.656,"height":20.191},{"x":84.36,"y":13.656,"size":7.835,"height":20.085}],"headshots-glam-fashion-dolls":[{"x":46.74,"y":12.062,"size":7.117,"height":19.235},{"x":8.403,"y":12.062,"size":7.177,"height":19.341},{"x":27.781,"y":12.168,"size":7.057,"height":19.129},{"x":66.477,"y":12.38,"size":6.998,"height":18.916},{"x":84.36,"y":13.124,"size":6.998,"height":18.597}],"headshots-skydiving":[{"x":46.172,"y":14.665,"size":8.074,"height":23.167},{"x":8.792,"y":11.902,"size":8.014,"height":23.273},{"x":27.632,"y":16.791,"size":7.835,"height":22.635},{"x":68.481,"y":15.197,"size":7.955,"height":23.061},{"x":86.244,"y":13.071,"size":8.014,"height":23.379}],"headshots-whitewater-rafting":[{"x":46.172,"y":13.815,"size":8.134,"height":21.785},{"x":6.699,"y":11.158,"size":7.955,"height":21.36},{"x":26.974,"y":14.24,"size":8.014,"height":21.36},{"x":66.328,"y":16.472,"size":7.955,"height":20.723},{"x":84.51,"y":13.496,"size":7.656,"height":20.51}],"headshots-motocross":[{"x":46.83,"y":8.183,"size":6.34,"height":16.047},{"x":8.732,"y":9.883,"size":6.4,"height":15.834},{"x":27.632,"y":9.139,"size":6.041,"height":14.984},{"x":66.328,"y":8.714,"size":6.28,"height":15.834},{"x":85.945,"y":8.927,"size":6.22,"height":15.622}],"headshots-roller-coaster":[{"x":46.531,"y":24.336,"size":7.117,"height":19.447},{"x":10.586,"y":22.529,"size":7.117,"height":19.766},{"x":29.067,"y":26.355,"size":6.639,"height":18.704},{"x":67.225,"y":26.993,"size":6.459,"height":17.853},{"x":84.39,"y":23.698,"size":6.878,"height":18.81}]};
-    const ids=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5'];
+    const expected={"headshots-space-crew":[{"x":45.185,"y":16.1,"size":9.51,"height":22.742},{"x":5.772,"y":15.994,"size":9.51,"height":22.848},{"x":25.628,"y":16.1,"size":9.569,"height":22.742},{"x":64.803,"y":16.1,"size":9.569,"height":22.742},{"x":84.599,"y":16.1,"size":9.569,"height":22.742}],"headshots-western-posse":[{"x":45.724,"y":16.844,"size":8.433,"height":20.404},{"x":6.31,"y":17.269,"size":8.433,"height":20.085},{"x":26.286,"y":18.119,"size":8.433,"height":20.191},{"x":64.922,"y":18.119,"size":8.493,"height":20.191},{"x":84.958,"y":18.119,"size":8.433,"height":20.085}],"headshots-royal-court":[{"x":45.724,"y":17.375,"size":8.493,"height":20.935},{"x":6.011,"y":16.738,"size":8.612,"height":21.148},{"x":25.927,"y":16.631,"size":8.553,"height":21.148},{"x":65.341,"y":16.738,"size":8.553,"height":21.041},{"x":85.257,"y":16.738,"size":8.612,"height":21.148}],"headshots-disco-crew":[{"x":45.604,"y":16.312,"size":8.493,"height":20.829},{"x":6.788,"y":16.631,"size":8.493,"height":20.829},{"x":26.166,"y":16.525,"size":8.553,"height":20.829},{"x":65.042,"y":16.631,"size":8.493,"height":20.723},{"x":84.719,"y":16.525,"size":8.433,"height":20.829}],"headshots-backyard-bbq":[{"x":46.98,"y":11.318,"size":6.459,"height":18.385},{"x":8.283,"y":13.231,"size":6.639,"height":19.129},{"x":26.585,"y":7.279,"size":6.34,"height":18.278},{"x":65.999,"y":13.762,"size":6.639,"height":19.022},{"x":84.36,"y":12.699,"size":6.639,"height":19.129}],"headshots-beach-boardwalk":[{"x":46.262,"y":12.912,"size":6.878,"height":17.322},{"x":7.267,"y":12.38,"size":6.579,"height":17.428},{"x":26.884,"y":14.612,"size":6.4,"height":17.003},{"x":65.58,"y":14.293,"size":6.579,"height":17.535},{"x":85.855,"y":14.506,"size":6.34,"height":17.216}],"headshots-scooter-grand-prix":[{"x":47.219,"y":17.694,"size":5.981,"height":13.284},{"x":8.164,"y":15.781,"size":6.1,"height":14.24},{"x":27.721,"y":17.056,"size":5.921,"height":13.496},{"x":66.717,"y":16.738,"size":6.041,"height":13.815},{"x":85.736,"y":16.312,"size":5.921,"height":13.603}],"headshots-beach-glam":[{"x":47.039,"y":11.743,"size":6.16,"height":16.259},{"x":9.36,"y":11.955,"size":6.28,"height":16.472},{"x":28.379,"y":7.173,"size":6.519,"height":16.578},{"x":65.042,"y":6.642,"size":6.28,"height":16.259},{"x":85.676,"y":13.124,"size":6.22,"height":16.259}],"headshots-muscle-beach":[{"x":45.185,"y":9.83,"size":6.041,"height":15.303},{"x":8.822,"y":14.293,"size":5.921,"height":15.09},{"x":23.056,"y":12.487,"size":5.801,"height":14.878},{"x":67.135,"y":18.119,"size":5.562,"height":13.921},{"x":83.463,"y":11.424,"size":5.921,"height":14.878}],"headshots-backwoods-comedy":[{"x":45.724,"y":15.675,"size":7.117,"height":17.853},{"x":10.975,"y":21.413,"size":6.639,"height":16.684},{"x":27.004,"y":17.694,"size":6.459,"height":16.153},{"x":65.461,"y":21.626,"size":6.459,"height":15.197},{"x":82.984,"y":20.882,"size":6.818,"height":17.322}],"headshots-gothic-vampires":[{"x":45.903,"y":11.318,"size":8.254,"height":21.679},{"x":7.925,"y":13.018,"size":7.775,"height":20.191},{"x":26.824,"y":10.786,"size":7.656,"height":20.298},{"x":65.102,"y":10.361,"size":7.656,"height":20.191},{"x":84.36,"y":13.656,"size":7.835,"height":20.085}],"headshots-glam-fashion-dolls":[{"x":46.74,"y":12.062,"size":7.117,"height":19.235},{"x":8.403,"y":12.062,"size":7.177,"height":19.341},{"x":27.781,"y":12.168,"size":7.057,"height":19.129},{"x":66.477,"y":12.38,"size":6.998,"height":18.916},{"x":84.36,"y":13.124,"size":6.998,"height":18.597}],"headshots-skydiving":[{"x":46.172,"y":14.665,"size":8.074,"height":23.167},{"x":8.792,"y":11.902,"size":8.014,"height":23.273},{"x":27.632,"y":16.791,"size":7.835,"height":22.635},{"x":68.481,"y":15.197,"size":7.955,"height":23.061},{"x":86.244,"y":13.071,"size":8.014,"height":23.379}],"headshots-whitewater-rafting":[{"x":46.172,"y":13.815,"size":8.134,"height":21.785},{"x":6.699,"y":11.158,"size":7.955,"height":21.36},{"x":26.974,"y":14.24,"size":8.014,"height":21.36},{"x":66.328,"y":16.472,"size":7.955,"height":20.723},{"x":84.51,"y":13.496,"size":7.656,"height":20.51}],"headshots-motocross":[{"x":46.83,"y":8.183,"size":6.34,"height":16.047},{"x":8.732,"y":9.883,"size":6.4,"height":15.834},{"x":27.632,"y":9.139,"size":6.041,"height":14.984},{"x":66.328,"y":8.714,"size":6.28,"height":15.834},{"x":85.945,"y":8.927,"size":6.22,"height":15.622}],"headshots-roller-coaster":[{"x":46.531,"y":24.336,"size":7.117,"height":19.447},{"x":10.586,"y":22.529,"size":7.117,"height":19.766},{"x":29.067,"y":26.355,"size":6.639,"height":18.704},{"x":67.225,"y":26.993,"size":6.459,"height":17.853},{"x":84.39,"y":23.698,"size":6.878,"height":18.81}],"headshots-horseback-riding":[{"x":39.234,"y":15.515,"size":4.545,"height":11.158},{"x":6.758,"y":15.09,"size":4.545,"height":11.371},{"x":22.667,"y":14.346,"size":4.545,"height":11.265},{"x":54.964,"y":15.303,"size":4.605,"height":10.308},{"x":71.651,"y":17.003,"size":4.486,"height":10.946},{"x":88.636,"y":14.559,"size":4.605,"height":11.158}],"headshots-bicycle-riders":[{"x":40.072,"y":9.671,"size":5.024,"height":13.496},{"x":6.758,"y":9.989,"size":5.203,"height":13.709},{"x":24.222,"y":10.946,"size":5.024,"height":13.39},{"x":56.34,"y":11.158,"size":4.964,"height":13.39},{"x":71.471,"y":10.946,"size":5.144,"height":13.603},{"x":88.218,"y":11.158,"size":5.024,"height":13.39}],"headshots-hippie-festival":[{"x":36.423,"y":13.603,"size":6.16,"height":16.684},{"x":7.177,"y":13.071,"size":6.519,"height":17.322},{"x":22.129,"y":17.641,"size":6.22,"height":16.684},{"x":54.067,"y":18.172,"size":6.1,"height":16.472},{"x":70.754,"y":15.94,"size":6.16,"height":16.791},{"x":87.739,"y":15.409,"size":6.459,"height":17.003}],"headshots-alien-crew":[{"x":39.055,"y":21.679,"size":6.758,"height":17.216},{"x":6.699,"y":20.829,"size":6.818,"height":17.322},{"x":23.026,"y":21.998,"size":6.699,"height":17.216},{"x":54.545,"y":23.167,"size":6.639,"height":16.472},{"x":71.053,"y":21.998,"size":6.579,"height":16.153},{"x":87.38,"y":21.573,"size":6.699,"height":16.684}],"headshots-native-heritage":[{"x":37.799,"y":11.796,"size":6.758,"height":17.109},{"x":6.16,"y":11.477,"size":7.057,"height":17.535},{"x":22.787,"y":16.684,"size":6.519,"height":16.472},{"x":53.888,"y":15.622,"size":6.459,"height":16.366},{"x":70.215,"y":11.796,"size":6.639,"height":16.366},{"x":85.885,"y":14.984,"size":6.639,"height":16.472}]};
+    const ids=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5','rtrnSeatPlaceholder6'];
     assert.deepEqual(await p.locator('#sceneList .scene-category[data-category="Head Shots"] [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),Object.keys(expected));
     async function checkFaces(scene,solo=false,host=1){
       const actual=await p.evaluate(ids=>{
@@ -403,13 +403,14 @@ try {
           return {x:(box.left-stage.left)/stage.width*100,y:(box.top-stage.top)/stage.height*100,size:box.width/stage.width*100,height:box.height/stage.height*100,radius:style.borderRadius,visible:!!box.width&&!!box.height&&style.display!=='none'};
         });
       },ids);
-      for(let n=0;n<(solo?1:5);n++){
+      const count=solo?1:expected[scene].length;
+      for(let n=0;n<count;n++){
         assert(actual[n].visible,scene+' seat '+(n+1)+' is visible');
         assert.equal(actual[n].radius,'50%',scene+' seat '+(n+1)+' is oval');
         const slot=n===0?host-1:n===host-1?0:n;
         for(const key of ['x','y','size','height'])assert(Math.abs(actual[n][key]-expected[scene][slot][key])<0.7,scene+' seat '+(n+1)+' '+key+' is fitted to the costume');
       }
-      if(solo)assert(actual.slice(1).every(seat=>!seat.visible),'Solo hides all other camera boxes');
+      assert(actual.slice(count).every(seat=>!seat.visible),'Camera boxes beyond the selected seat count are hidden');
     }
     async function checkDefaultFacePixels(scene,filled=true,excludeSlot=0){
       await p.waitForFunction(({geo,filled,excludeSlot})=>{
@@ -418,7 +419,8 @@ try {
         const ctx=layer.getContext('2d');
         return geo.every((f,i)=>{
           const alpha=ctx.getImageData(Math.round((f.x+f.size/2)*12.8),Math.round((f.y+f.height/2)*7.2),1,1).data[3];
-          return i+1===excludeSlot||!filled?alpha===0:alpha>240;
+          const excluded=Array.isArray(excludeSlot)?excludeSlot:[excludeSlot];
+          return excluded.includes(i+1)||!filled?alpha===0:alpha>240;
         });
       },{geo:expected[scene],filled,excludeSlot});
     }
@@ -432,22 +434,26 @@ try {
       assert(await p.locator('#rtrnBoxMax').isDisabled());
       const costume=p.locator('#rtrnHeadShotCostume');
       assert(await costume.isVisible(),'Host costume selector is available in Head Shots');
-      assert.equal(await costume.locator('option').count(),5,'All five costume bodies can be selected');
+      const count=expected[scene].length,last=String(count);
+      assert.equal(await costume.locator('option').count(),count,'All costume bodies can be selected');
+      assert.equal(await p.locator('#rtrnSeatQuick').inputValue(),last,'Scene allows its full costume count');
+      assert(await p.locator('#rtrnSeatUp').isDisabled(),'Plus stops at the scene capacity');
       await costume.selectOption('3');await checkFaces(scene,false,3);
       await p.locator('#rtrnSeatQuick').selectOption('1');await checkFaces(scene,true,3);
-      await costume.selectOption('5');await checkFaces(scene,true,5);await checkDefaultFacePixels(scene);
-      await chooseAllSeats(p);await checkFaces(scene,false,5);
-      await p.setViewportSize({width:390,height:844});await checkFaces(scene,false,5);
+      await costume.selectOption(last);await checkFaces(scene,true,count);await checkDefaultFacePixels(scene);
+      await chooseAllSeats(p);await checkFaces(scene,false,count);
+      await p.setViewportSize({width:390,height:844});await checkFaces(scene,false,count);
       await costume.selectOption('1');await checkFaces(scene);
       await p.setViewportSize({width:1440,height:900});
     }
-    await p.evaluate(()=>pickScene('headshots-space-crew'));
+    const recordScene='headshots-horseback-riding';
+    await p.evaluate(id=>pickScene(id),recordScene);await chooseAllSeats(p);
     await p.waitForFunction(()=>document.getElementById('stageBackgroundImage').complete&&document.getElementById('stageBackgroundImage').naturalWidth>0);
     const autoFaces=p.locator('#rtrnHeadShotAutoFaces');
     assert(await autoFaces.isChecked(),'Auto Faces is enabled by default');
-    await autoFaces.uncheck();await checkDefaultFacePixels('headshots-space-crew',false);
+    await autoFaces.uncheck();await checkDefaultFacePixels(recordScene,false);
     assert(await p.locator('#rtrnHeadShotFaceLayer').isHidden(),'Auto Faces can be disabled');
-    await autoFaces.check();await checkDefaultFacePixels('headshots-space-crew');
+    await autoFaces.check();await checkDefaultFacePixels(recordScene);
     // An uploaded portrait must supersede the filler; removing it restores that costume.
     const facePng=await p.evaluate(()=>{
       const c=document.createElement('canvas');c.width=120;c.height=180;
@@ -456,12 +462,16 @@ try {
     });
     await p.locator('#rtrnHostPortraitFile').setInputFiles({name:'host-face.png',mimeType:'image/png',buffer:Buffer.from(facePng,'base64')});
     await p.waitForFunction(()=>{const img=document.getElementById('rtrnHostPortrait');return !img.hidden&&img.complete&&img.naturalWidth>0});
-    await checkDefaultFacePixels('headshots-space-crew',true,1);
+    await checkDefaultFacePixels(recordScene,true,1);
     await p.locator('#rtrnClearPrimaryPortraits').evaluate(el=>el.click());
-    await checkDefaultFacePixels('headshots-space-crew');
+    await checkDefaultFacePixels(recordScene);
     await p.locator('#rtrnCameraQuick').click();
     await p.waitForFunction(()=>document.getElementById('cameraVideo').readyState>=2);
-    await checkDefaultFacePixels('headshots-space-crew',true,1);
+    await checkDefaultFacePixels(recordScene,true,1);
+    assert(await p.locator('#rtrnGuestTools6').evaluate(el=>!el.hidden),'Sixth seat has source controls');
+    await p.locator('#rtrnSeatFile6').setInputFiles({name:'sixth-guest.png',mimeType:'image/png',buffer:Buffer.from(facePng,'base64')});
+    await p.waitForFunction(()=>{const img=document.getElementById('rtrnSeatPhoto6');return !img.hidden&&img.complete&&img.naturalWidth>0});
+    await checkDefaultFacePixels(recordScene,true,[1,6]);
     await p.evaluate(async()=>{
       const c=document.createElement('canvas');c.width=320;c.height=240;
       const context=c.getContext('2d');context.fillStyle='#00ff00';context.fillRect(0,0,c.width,c.height);
@@ -477,7 +487,9 @@ try {
         const expected=document.getElementById('rtrnHeadShotFaceLayer').getContext('2d').getImageData(Math.round(x*1280),Math.round(y*720),1,1).data;
         const recorded=ctx.getImageData(Math.round(x*canvas.width),Math.round(y*canvas.height),1,1).data;
         const sameFiller=expected[3]>240&&[0,1,2].reduce((sum,i)=>sum+Math.abs(expected[i]-recorded[i]),0)<45;
-        return sameFiller&&inside[1]>200&&inside[0]<40&&inside[2]<40&&!(corner[1]>200&&corner[0]<40&&corner[2]<40);
+        const sixth=document.getElementById('rtrnSeatPlaceholder6').getBoundingClientRect();
+        const sixthPixel=ctx.getImageData(Math.round((sixth.left-stage.left+sixth.width/2)*canvas.width/stage.width),Math.round((sixth.top-stage.top+sixth.height/2)*canvas.height/stage.height),1,1).data;
+        return sixthPixel[0]>200&&sixthPixel[1]<40&&sixthPixel[2]<40&&sameFiller&&inside[1]>200&&inside[0]<40&&inside[2]<40&&!(corner[1]>200&&corner[0]<40&&corner[2]<40);
       };
     });
     await p.locator('#rtrnRecordQuick').click();
@@ -489,7 +501,9 @@ try {
     assert(headShotSave.includes('Show saved in this browser'),'Head Shots recording save: '+headShotSave);
     await p.evaluate(()=>{clearInterval(window.__headShotFixture.timer);window.__headShotFixture.stream.getTracks().forEach(t=>t.stop())});
     await p.locator('#rtrnCameraStopQuick').click();
-    await checkDefaultFacePixels('headshots-space-crew');
+    await checkDefaultFacePixels(recordScene,true,6);
+    await p.locator('#rtrnClearSeatPhotos').evaluate(el=>el.click());
+    await checkDefaultFacePixels(recordScene);
     await p.evaluate(()=>pickScene('medieval-round-table'));await chooseAllSeats(p);
     assert(!(await p.locator('#stage').evaluate(el=>el.classList.contains('rtrn-headshots'))),'Regular scenes restore rectangular video boxes');
     assert(!await p.locator('#rtrnBoxMax').isDisabled(),'Regular scene box resizing remains available');
@@ -497,7 +511,7 @@ try {
     assert(!await autoFaces.isVisible(),'Regular scenes hide Auto Faces');
     await p.locator('#rtrnHeadShotFaceLayer').waitFor({state:'hidden'});
     assert.deepEqual(errors,[],'No Head Shots runtime errors');
-    console.log('Head Shots: sixteen costume sets, interchangeable host costumes, five oval seats, Solo, phone layout, auto faces, photo/camera priority and recording mask passed.');
+    console.log('Head Shots: twenty-one costume sets, interchangeable host costumes, five and six oval seats, Solo, phone layout, auto faces, photo/camera priority and recording mask passed.');
   }finally{await headContext.close();}
 
   // A dedicated context keeps the test portrait out of the main smoke-test library.
@@ -1734,22 +1748,22 @@ try {
   await desktop.reload();
   await desktop.waitForFunction(()=>{const img=document.querySelector('#tablePortraits [data-frame-id="cozy4-table-left"] img');return img?.complete&&img.naturalWidth>0});
   await desktop.locator('#sceneFold > summary').click();
-  await desktop.locator('#newSceneFiles').setInputFiles({name:'five-seat-test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2sAAAAASUVORK5CYII=','base64')});
+  await desktop.locator('#newSceneFiles').setInputFiles({name:'six-seat-test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2sAAAAASUVORK5CYII=','base64')});
   await desktop.locator('#addCustomScenes').click();
   const custom=desktop.locator('[data-scene^="custom-scene-"]').first();
   await chooseScene(desktop,await custom.getAttribute('data-scene'));
   await desktop.locator('#rtrnBroadcastTab').click();
   await desktop.locator('#rtrnSeatsFold > summary').click();
-  const seatIds=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5'];
-  for(const n of [1,2,3,4,5]){
+  const seatIds=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5','rtrnSeatPlaceholder6'];
+  for(const n of [1,2,3,4,5,6]){
     await desktop.locator('#rtrnCustomSeatCount').selectOption(String(n));
     await desktop.waitForFunction(({seatIds,n})=>seatIds.filter(id=>{const el=document.getElementById(id);return !el.hidden&&getComputedStyle(el).display!=='none'}).length===n,{seatIds,n});
   }
   // The uploaded-scene placement editor moves the actual video seats.
   await desktop.locator('#rtrnPlaceSeatBoxes').click();
   await desktop.locator('#rtrnPlacementDialog').waitFor({state:'visible'});
-  assert.equal(await desktop.locator('#rtrnPlacementBoxes [data-placement-seat]').count(),5);
-  await desktop.locator('#rtrnPlacementSeat').selectOption('5');
+  assert.equal(await desktop.locator('#rtrnPlacementBoxes [data-placement-seat]').count(),6);
+  await desktop.locator('#rtrnPlacementSeat').selectOption('6');
   for(const [id,value] of [['rtrnPlacementWidth','20'],['rtrnPlacementHeight','25']]){
     await desktop.locator('#'+id).evaluate((input,v)=>{input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))},value);
   }
@@ -1757,8 +1771,8 @@ try {
   await desktop.locator('#rtrnPlacementPreview').click({position:{x:preview.width*.65,y:preview.height*.5}});
   const customPlacement=await desktop.evaluate(()=>{
     const scene=JSON.parse(localStorage.getItem('rtrn-v1')).scene;
-    const seat=JSON.parse(localStorage.getItem('rtrn-cozy-seats-v6'))[scene].seat5;
-    const box=document.getElementById('rtrnSeatPlaceholder5').style;
+    const seat=JSON.parse(localStorage.getItem('rtrn-cozy-seats-v6'))[scene].seat6;
+    const box=document.getElementById('rtrnSeatPlaceholder6').style;
     return {scene,seat,stage:{x:parseFloat(box.left),y:parseFloat(box.top),size:parseFloat(box.width),height:parseFloat(box.height)}};
   });
   assert(Math.abs(customPlacement.seat.x-55)<1&&Math.abs(customPlacement.seat.y-37.5)<1,'Click centers selected guest box on the chosen point');
@@ -1766,24 +1780,24 @@ try {
   // CSS serialization rounds percentages to a few decimal places; require a visual match within 0.01%.
   for(const key of ['x','y','size','height'])assert(Math.abs(customPlacement.stage[key]-customPlacement.seat[key])<.01,'The actual guest video matches saved placement: '+key);
   await desktop.locator('#rtrnPlacementCount').selectOption('4');
-  await desktop.locator('#rtrnPlacementCount').selectOption('5');
+  await desktop.locator('#rtrnPlacementCount').selectOption('6');
   await desktop.locator('#rtrnPlacementDone').click();
-  assert.equal(await desktop.locator('#rtrnSeatPlaceholder5').evaluate(el=>parseFloat(el.style.height)),25,'Changing the seat count preserves existing positions');
-  await desktop.locator('#rtrnSeatRefresh5').click();
-  await desktop.waitForFunction(()=>document.getElementById('rtrnSeatCamera5').options.length>1);
-  await desktop.locator('#rtrnSeatCamera5').selectOption({index:1});
-  await desktop.locator('#rtrnSeatStart5').click();
-  await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSeatVideo5');return !v.hidden&&v.readyState>=2},{},{timeout:15000});
+  assert.equal(await desktop.locator('#rtrnSeatPlaceholder6').evaluate(el=>parseFloat(el.style.height)),25,'Changing the seat count preserves existing positions');
+  await desktop.locator('#rtrnSeatRefresh6').click();
+  await desktop.waitForFunction(()=>document.getElementById('rtrnSeatCamera6').options.length>1);
+  await desktop.locator('#rtrnSeatCamera6').selectOption({index:1});
+  await desktop.locator('#rtrnSeatStart6').click();
+  await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSeatVideo6');return !v.hidden&&v.readyState>=2},{},{timeout:15000});
   await desktop.locator('#rtrnSeatQuick').selectOption('1');
-  assert(await desktop.locator('#rtrnSeatPlaceholder5').isHidden());
-  assert(await desktop.locator('#rtrnSeatVideo5').evaluate(v=>!v.srcObject));
+  assert(await desktop.locator('#rtrnSeatPlaceholder6').isHidden());
+  assert(await desktop.locator('#rtrnSeatVideo6').evaluate(v=>!v.srcObject));
   await chooseAllSeats(desktop);
-  assert(await desktop.locator('#rtrnSeatPlaceholder5').isVisible());
+  assert(await desktop.locator('#rtrnSeatPlaceholder6').isVisible());
   await desktop.reload();
-  await desktop.waitForFunction(()=>document.getElementById('rtrnCustomSeatCount').value==='5'&&!document.getElementById('rtrnSeatPlaceholder5').hidden);
-  const reloadedPlacement=await desktop.locator('#rtrnSeatPlaceholder5').evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top),size:parseFloat(el.style.width),height:parseFloat(el.style.height)}));
+  await desktop.waitForFunction(()=>document.getElementById('rtrnCustomSeatCount').value==='6'&&!document.getElementById('rtrnSeatPlaceholder6').hidden);
+  const reloadedPlacement=await desktop.locator('#rtrnSeatPlaceholder6').evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top),size:parseFloat(el.style.width),height:parseFloat(el.style.height)}));
   for(const key of ['x','y','size','height'])assert(Math.abs(reloadedPlacement[key]-customPlacement.stage[key])<.01,'Visual placement survives reload: '+key);
-  console.log('Custom scene seating from one to five, fifth camera, solo and saved count passed.');
+  console.log('Custom scene seating from one to six, sixth camera, solo and saved count passed.');
   // Generate a local talking-guest fixture with both video and audio.
   const guestBytes=Buffer.from(await desktop.evaluate(async()=>{
     const c=document.createElement('canvas');c.width=160;c.height=90;const ctx=c.getContext('2d');
@@ -1844,22 +1858,22 @@ try {
   await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSecondVideo');return !v.loop&&!v.muted&&!v.paused});
   await desktop.locator('#rtrnInterviewStop').click();
   await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSecondVideo');return v.loop&&v.muted&&!v.paused});
-  await desktop.locator('#rtrnInterviewSeat').selectOption('5');
+  await desktop.locator('#rtrnInterviewSeat').selectOption('6');
   await desktop.locator('#rtrnInterviewMode').selectOption('video');
   assert.equal(await rundown.isVisible(),false,'Rundown hidden for nonscripted guests');
   assert.equal(await rundownList.locator('li').count(),0);
   assert(await question.isHidden());
   assert(await upcoming.isHidden());
-  await desktop.locator('#rtrnInterviewUpload').setInputFiles(guestFile('guest-five.webm'));
-  await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSeatVideo5');return v.src&&v.paused&&!v.hidden&&v.readyState>=2});
+  await desktop.locator('#rtrnInterviewUpload').setInputFiles(guestFile('guest-six.webm'));
+  await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSeatVideo6');return v.src&&v.paused&&!v.hidden&&v.readyState>=2});
   await desktop.locator('#rtrnInterviewPlay').click();
-  await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSeatVideo5');return !v.muted&&!v.paused});
+  await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSeatVideo6');return !v.muted&&!v.paused});
   await desktop.locator('#rtrnInterviewProjectName').fill('Comedy interview');
   await desktop.locator('#rtrnInterviewSave').click();
   await desktop.waitForFunction(()=>document.getElementById('rtrnInterviewProjectStatus').textContent==='Saved interview: Comedy interview');
   assert.equal(await desktop.locator('#rtrnInterviewProjects').inputValue(),'Comedy interview');
   await desktop.locator('#rtrnSeatQuick').selectOption('1');
-  await desktop.waitForFunction(()=>document.getElementById('rtrnInterviewFold').hidden&&document.getElementById('rtrnSeatVideo5').paused&&document.getElementById('rtrnSecondVideo').paused);
+  await desktop.waitForFunction(()=>document.getElementById('rtrnInterviewFold').hidden&&document.getElementById('rtrnSeatVideo6').paused&&document.getElementById('rtrnSecondVideo').paused);
   await chooseAllSeats(desktop);
   await desktop.locator('#rtrnInterviewSeat').selectOption('2');
   await desktop.locator('#rtrnInterviewMode').selectOption('live');

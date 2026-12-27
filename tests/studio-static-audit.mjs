@@ -34,15 +34,25 @@ assert(catalog,'Scene categories must exist');
 const categorized=Object.values(vm.runInNewContext('('+catalog[1]+')')).flat();
 assert.deepEqual([...categorized].sort(),[...sceneIds].sort(),'Every built-in scene must appear exactly once in the picker');
 const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
-assert.equal(headShots.length,16,'Sixteen Head Shots costume sets');
+assert.equal(headShots.length,21,'Twenty-one Head Shots costume sets');
 assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
 const faceDefinition=html.match(/const HEAD_SHOT_DEFAULT_FACES=(\{[\s\S]*?\});/);
 assert(faceDefinition,'Default costume faces must exist');
 const faceAssignments=vm.runInNewContext('('+faceDefinition[1]+')');
 assert.deepEqual(Object.keys(faceAssignments).sort(),[...headShots].sort(),'All existing Head Shots sets have default faces');
+const geometryDefinition=html.match(/const HEAD_SHOT_SEATS=(\{[\s\S]*?\});/);
+const costumeDefinition=html.match(/const HEAD_SHOT_COSTUMES=(\{[\s\S]*?\});/);
+assert(geometryDefinition&&costumeDefinition,'Costume geometry and names exist');
+const geometry=vm.runInNewContext('('+geometryDefinition[1]+')'),costumes=vm.runInNewContext('('+costumeDefinition[1]+')');
+assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,5,'Five new six-seat Head Shots');
+assert.equal(Object.values(geometry).filter(seats=>seats.length===5).length,16,'Existing five-seat Head Shots preserved');
+for(const scene of headShots){
+  assert([5,6].includes(geometry[scene].length),'Each set has five or six seats');
+  assert.equal(costumes[scene].length,geometry[scene].length,'Selectable costume names match geometry');
+}
 for(const [scene,[atlas,...faces]] of Object.entries(faceAssignments)){
-  assert(['adult','senior','specialty'].includes(atlas),'Unknown face atlas for '+scene);
-  assert.equal(faces.length,5,'Five defaults per set');
+  assert(['adult','senior','specialty','alien'].includes(atlas),'Unknown face atlas for '+scene);
+  assert.equal(faces.length,geometry[scene].length,'One default face per costume');
   assert(faces.every(n=>Number.isInteger(n)&&n>=0&&n<10),'Invalid portrait index for '+scene);
 }
 const artStart=html.indexOf('const ART = ')+12;
@@ -57,5 +67,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,142,'Existing scenes and the new custom-built sets must remain available');
+assert.equal(scenes.length,147,'Existing scenes and the new custom-built sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);
