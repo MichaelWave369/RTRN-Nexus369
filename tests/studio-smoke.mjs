@@ -201,6 +201,25 @@ try {
     await p.locator('#closeScript').click();
     assert.deepEqual(errors,[],'No docked script page errors');
     console.log('Docked script: proximity, compact size, autosave, privacy and phone/desktop checks passed.');
+    const catalog=p.locator('#sceneFold'),catalogSummary=catalog.locator(':scope > summary');
+    assert.equal(await catalog.count(),1,'Only the original scene picker exists');
+    assert(await catalog.evaluate(el=>el.parentElement.classList.contains('rtrn-record-top')&&el.previousElementSibling.id==='rtrnScriptDock'&&el.nextElementSibling.id==='rtrnQuickSceneSwitch'),'Scene catalog is docked beside the quick switch under the video controls');
+    assert(!await catalog.evaluate(el=>el.open),'Scene catalog starts collapsed');
+    for(const [width,height] of [[390,844],[1440,900]]){
+      await p.setViewportSize({width,height});
+      const picker=await catalog.boundingBox(),script=await dock.boundingBox(),recovery=await p.locator('#rtrnRecoveryPanel').boundingBox();
+      assert(picker&&script&&recovery&&picker.y>=script.y+script.height-1&&picker.y-script.y-script.height<=12,'Scene picker is directly below the script and video controls');
+      assert(picker.y+picker.height<recovery.y,'Scene picker is above recording recovery');
+      assert(picker.height>=44&&picker.height<=76&&picker.x>=0&&picker.x+picker.width<=width+1,'Collapsed catalog is compact and touch-friendly');
+      await catalogSummary.click();
+      await p.locator('#rtrnSceneSearch').fill('executive office meeting');
+      assert(await p.locator('#sceneList [data-scene="headshots-executive-office-meeting"]').isVisible(),'Docked catalog retains search and all scenes');
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Open scene catalog does not overflow');
+      await p.locator('#rtrnSceneSearch').fill('');
+      await catalogSummary.click();
+    }
+    await p.evaluate(()=>document.body.classList.add('output-mode'));assert(!(await catalog.isVisible()),'Scene selection stays out of clean program output');await p.evaluate(()=>document.body.classList.remove('output-mode'));
+    console.log('Docked scene catalog: compact placement before recovery, phone/desktop search, clean output passed.');
     const quickScenes=p.locator('#rtrnQuickSceneSwitch'),quickChoice=p.locator('#rtrnQuickSceneSelect'),quickBack=p.locator('#rtrnQuickScenePrevious'),quickStar=p.locator('#rtrnQuickSceneFavorite');
     assert(!await quickScenes.evaluate(el=>el.open),'Quick scene switch starts collapsed');
     await quickScenes.locator('summary').click();
@@ -1106,6 +1125,10 @@ try {
     }
     if(target==='library')assert(await page.locator('#musicUpload').isVisible(),'music upload is accessible');
     if(target==='reactions')assert(await page.locator('#birdsEffectButton').isVisible(),'bird effect is accessible');
+    if(target==='scenes'){
+      assert(await page.locator('#rtrnSceneSearch').isVisible(),'Mobile Scenes opens the docked scene search');
+      assert.notEqual(await page.locator('.stage-panel').evaluate(el=>getComputedStyle(el).position),'sticky','The enlarged scene panel scrolls naturally');
+    }
     if(target==='settings'){
       const guide=page.locator('#rtrnSelfInterviewHelp');
       assert.equal(await guide.evaluate(el=>el.open),false,'Self-interview guide starts closed');
