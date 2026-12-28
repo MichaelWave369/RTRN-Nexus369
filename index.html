@@ -743,6 +743,13 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 #rtrnScriptDock .rtrn-script-status{padding:6px;margin:4px 0}
 #rtrnScriptDock .mini{margin:4px 0;overflow-wrap:anywhere}
 body.output-mode #rtrnScriptDock{display:none!important}
+#rtrnQuickSceneSwitch{grid-column:1/-1;min-width:0;max-width:100%;border:1px solid #76568c;background:#241733;border-radius:10px;color:#f4e8ff}
+#rtrnQuickSceneSwitch>summary{min-height:44px;padding:6px 10px;box-sizing:border-box;align-content:center;cursor:pointer;font-size:13px;font-weight:800}
+#rtrnQuickSceneSwitch .rtrn-quick-scenes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 8px 8px;min-width:0}
+#rtrnQuickSceneSwitch select{flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;margin:0}
+#rtrnQuickSceneSwitch .btn{flex:1 1 125px;min-width:0;min-height:44px;white-space:normal;font-size:12px;padding:5px 8px}
+#rtrnQuickSceneFavorite[aria-pressed="true"]{border-color:#f6cb86;color:#fff1cf}
+body.output-mode #rtrnQuickSceneSwitch{display:none!important}
 </style>
 
 <style id="rtrnSeatLightStyles">
@@ -873,6 +880,14 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
 <p class="mini">Tip: press <strong>Ctrl + V</strong> (or long-press and Paste on a phone) if your browser blocks the Paste button. You can also select and copy any passage with your keyboard. Verify true stories before broadcasting; label comedy as fiction.</p>
 </div>
 </section>
+<details id="rtrnQuickSceneSwitch">
+  <summary>🎬 Quick scene switch</summary>
+  <div class="rtrn-quick-scenes">
+    <select id="rtrnQuickSceneSelect" aria-label="Switch to a favorite or recently used scene"><option value="">Choose favorite or recent scene</option></select>
+    <button class="btn" id="rtrnQuickScenePrevious" type="button" disabled>↶ Previous scene</button>
+    <button class="btn" id="rtrnQuickSceneFavorite" type="button" aria-label="Toggle favorite for current scene" aria-pressed="false">☆ Favorite this scene</button>
+  </div>
+</details>
 
 <div id="rtrnStageDirector" class="rtrn-stage-director" hidden aria-label="Stage Director brightness">
 <div class="rtrn-light-control" role="group" aria-label="Backdrop brightness"><span>Backdrop brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnBackdropLightMinus" aria-label="Decrease backdrop brightness">−</button><output id="rtrnBackdropLight" for="rtrnBackdropLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnBackdropLightPlus" aria-label="Increase backdrop brightness">+</button></div><input class="rtrn-light-slider" id="rtrnBackdropLightSlider" aria-label="Backdrop brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
@@ -1911,6 +1926,54 @@ function sceneCategory(s){
 }
 let sceneFavorites=new Set();
 try{const saved=JSON.parse(localStorage.getItem('rtrn-v6-scene-favorites')||'[]');if(Array.isArray(saved))sceneFavorites=new Set(saved.filter(id=>typeof id==='string'&&id.length<100));}catch(e){}
+const recentSceneKey='rtrn-recent-scenes-v1',recentSceneLimit=8;
+ let recentSceneIds=[],quickSceneRenderedId=null;
+ try{
+   const saved=JSON.parse(localStorage.getItem(recentSceneKey)||'[]');
+   if(Array.isArray(saved))recentSceneIds=[...new Set(saved.filter(id=>typeof id==='string'&&id.length<100))].slice(0,recentSceneLimit);
+ }catch(_){}
+ const quickSceneSelect=el('rtrnQuickSceneSelect'),quickScenePrevious=el('rtrnQuickScenePrevious'),quickSceneFavorite=el('rtrnQuickSceneFavorite');
+ function rememberCurrentScene(){
+   if(outputMode||!SCENES.some(scene=>scene.id===state.scene)||recentSceneIds[0]===state.scene)return;
+   recentSceneIds=[state.scene,...recentSceneIds.filter(id=>id!==state.scene)].slice(0,recentSceneLimit);
+   try{localStorage.setItem(recentSceneKey,JSON.stringify(recentSceneIds))}catch(_){}
+ }
+ function previousQuickScene(){
+   return recentSceneIds.find(id=>id!==state.scene&&SCENES.some(scene=>scene.id===id));
+ }
+ function syncQuickScenes(){
+   if(outputMode)return;
+   rememberCurrentScene();
+   quickSceneRenderedId=state.scene;
+   const current=SCENES.find(scene=>scene.id===state.scene);
+   const favorites=SCENES.filter(scene=>scene.id!==state.scene&&sceneFavorites.has(scene.id));
+   const recent=recentSceneIds.map(id=>SCENES.find(scene=>scene.id===id)).filter(scene=>scene&&scene.id!==state.scene&&!sceneFavorites.has(scene.id));
+   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose favorite or recent scene';
+   quickSceneSelect.replaceChildren(placeholder);
+   for(const [label,scenes] of [['★ Favorites',favorites],['Recently used',recent]]){
+     if(!scenes.length)continue;
+     const group=document.createElement('optgroup');group.label=label;
+     for(const scene of scenes){const option=document.createElement('option');option.value=scene.id;option.textContent=scene.name;group.append(option)}
+     quickSceneSelect.append(group);
+   }
+   quickSceneSelect.disabled=!favorites.length&&!recent.length;
+   const previous=previousQuickScene();
+   quickScenePrevious.disabled=!previous;
+   quickScenePrevious.title=previous?'Return to '+SCENES.find(scene=>scene.id===previous).name:'No previous scene yet';
+   quickSceneFavorite.disabled=!current;
+   const favorited=!!current&&sceneFavorites.has(current.id);
+   quickSceneFavorite.setAttribute('aria-pressed',String(favorited));
+   quickSceneFavorite.textContent=favorited?'★ Favorite saved':'☆ Favorite this scene';
+ }
+ function toggleSceneFavorite(id){
+   if(!SCENES.some(scene=>scene.id===id))return;
+   if(sceneFavorites.has(id))sceneFavorites.delete(id);else sceneFavorites.add(id);
+   try{localStorage.setItem('rtrn-v6-scene-favorites',JSON.stringify([...sceneFavorites]))}catch(_){}
+   renderSceneChoices();
+ }
+ quickSceneSelect.addEventListener('change',()=>{const id=quickSceneSelect.value;if(id)pickScene(id)});
+ quickScenePrevious.addEventListener('click',()=>{const id=previousQuickScene();if(id)pickScene(id)});
+ quickSceneFavorite.addEventListener('click',()=>toggleSceneFavorite(state.scene));
 function renderSceneChoices(){
   const query=sceneSearch.value.trim().toLocaleLowerCase();
   const favoritesOnly=sceneFavoritesOnly.checked;
@@ -1937,7 +2000,7 @@ function renderSceneChoices(){
   b.addEventListener('click',()=>pickScene(s.id));
    const row=document.createElement('div');row.className='scene-choice-row'+(s.custom?' rtrn-custom-scene-row':'');
    const favorite=document.createElement('button');favorite.type='button';favorite.className='scene-favorite';favorite.textContent=sceneFavorites.has(s.id)?'★':'☆';favorite.setAttribute('aria-label',(sceneFavorites.has(s.id)?'Remove ':'Add ')+s.name+(sceneFavorites.has(s.id)?' from':' to')+' favorites');favorite.setAttribute('aria-pressed',String(sceneFavorites.has(s.id)));
-   favorite.addEventListener('click',()=>{if(sceneFavorites.has(s.id))sceneFavorites.delete(s.id);else sceneFavorites.add(s.id);try{localStorage.setItem('rtrn-v6-scene-favorites',JSON.stringify([...sceneFavorites]))}catch(e){}renderSceneChoices()});
+   favorite.addEventListener('click',()=>toggleSceneFavorite(s.id));
    row.append(b,favorite);
   if(s.custom){
     const del=document.createElement('button');del.type='button';del.className='rtrn-scene-delete';del.textContent='✕';del.title='Delete saved scene '+s.name;del.setAttribute('aria-label','Delete saved scene '+s.name);
@@ -1949,6 +2012,7 @@ function renderSceneChoices(){
  }
   if(!visibleCount){const empty=document.createElement('p');empty.className='scene-empty';empty.role='status';empty.textContent=favoritesOnly?'No favorite scenes match. Clear the search or turn off Favorites only.':'No scenes match your search.';sceneList.append(empty)}
  sceneList.querySelectorAll('[data-scene]').forEach(b=>b.classList.toggle('active',b.dataset.scene===state.scene));
+ syncQuickScenes();
 }
  sceneSearch.addEventListener('input',renderSceneChoices);
  sceneFavoritesOnly.addEventListener('change',renderSceneChoices);
@@ -1982,6 +2046,7 @@ function render(){
  el('networkMark').style.display=state.mark?'flex':'none';
  safeText('sceneStatus',`Selected: ${s.name}`);
  if(el('sceneFoldCurrent'))el('sceneFoldCurrent').textContent=s.name;
+ if(quickSceneRenderedId!==state.scene)syncQuickScenes();
  el('clockText').textContent=state.live?`● ON AIR · ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`:`OFF AIR · ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
  el('liveDot').style.background=state.live?'#ff3e57':'#9ca3af';
  el('clockText').closest('.clock-bug').classList.toggle('rtrn-on-air',state.live);
