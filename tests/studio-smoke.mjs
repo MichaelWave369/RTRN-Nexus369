@@ -201,6 +201,35 @@ try {
     await p.locator('#closeScript').click();
     assert.deepEqual(errors,[],'No docked script page errors');
     console.log('Docked script: proximity, compact size, autosave, privacy and phone/desktop checks passed.');
+    const quickScenes=p.locator('#rtrnQuickSceneSwitch'),quickChoice=p.locator('#rtrnQuickSceneSelect'),quickBack=p.locator('#rtrnQuickScenePrevious'),quickStar=p.locator('#rtrnQuickSceneFavorite');
+    assert(!await quickScenes.evaluate(el=>el.open),'Quick scene switch starts collapsed');
+    await quickScenes.locator('summary').click();
+    await p.evaluate(()=>pickScene('headshots-executive-office-meeting'));
+    await quickStar.click();assert.equal(await quickStar.getAttribute('aria-pressed'),'true');
+    assert.equal(await p.locator('#sceneList [data-scene="headshots-executive-office-meeting"]').locator('xpath=..').locator('.scene-favorite').getAttribute('aria-pressed'),'true','Quick favorite updates the scene library');
+    await p.evaluate(()=>pickScene('headshots-monday-office-meeting'));
+    assert.equal(await quickChoice.locator('optgroup[label="★ Favorites"] option[value="headshots-executive-office-meeting"]').count(),1);
+    await quickChoice.selectOption('headshots-executive-office-meeting');
+    assert.match(await p.locator('#sceneStatus').textContent(),/Executive Office Meeting/);
+    await quickBack.click();assert.match(await p.locator('#sceneStatus').textContent(),/Monday Morning Office Meeting/);
+    assert.equal(await quickChoice.locator('option[value="headshots-executive-office-meeting"]').count(),1,'A favorite never duplicates a recent choice');
+    await p.reload();
+    await quickScenes.locator('summary').click();
+    assert.equal(await quickChoice.locator('option[value="headshots-executive-office-meeting"]').count(),1,'Previous scene and favorites survive reload');
+    await quickBack.click();assert.match(await p.locator('#sceneStatus').textContent(),/Executive Office Meeting/);
+    await quickStar.click();assert.equal(await quickStar.getAttribute('aria-pressed'),'false');
+    await quickBack.click();
+    assert.equal(await quickChoice.locator('optgroup[label="Recently used"] option[value="headshots-executive-office-meeting"]').count(),1,'Unfavoriting leaves the recent entry available');
+    for(const [width,height] of [[390,844],[1440,900]]){
+      await p.setViewportSize({width,height});
+      for(const control of [quickChoice,quickBack,quickStar]){
+        const b=await control.boundingBox();assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,'Quick scene switch fits the display');
+      }
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Quick scene switch does not overflow');
+    }
+    await p.evaluate(()=>document.body.classList.add('output-mode'));assert(!await quickScenes.isVisible(),'Private scene shortcuts are excluded from clean program output');await p.evaluate(()=>document.body.classList.remove('output-mode'));
+    assert.deepEqual(errors,[],'No quick scene switch runtime errors');
+    console.log('Quick scene switch: favorites, recent choices, previous scene, persistence, mobile layout and clean output passed.');
   }finally{await boxContext.close();}
   // Stage Director has its own disposable context and uses a synthetic solid camera frame.
   const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
@@ -1574,10 +1603,11 @@ try {
     await fp.locator('#rtrnSilentRecording').setChecked(true);
     await fp.locator('#rtrnRecordQuick').click();
     await fp.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,null,{timeout:15000});
-    await selectFrameScene('window-grandma');
+    await fp.locator('#rtrnQuickSceneSwitch > summary').click();
+    await fp.locator('#rtrnQuickSceneSelect').selectOption('window-grandma');
     await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='window-grandma::news-small');
     await fp.waitForFunction(()=>{const img=document.querySelector('#framePortraits [data-frame-id="news-small"] img');return img?.complete&&img.naturalWidth>0});
-    await selectFrameScene('news');
+    await fp.locator('#rtrnQuickScenePrevious').click();
     await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='news::news-small');
     assert(await fp.locator('#rtrnStopRecordQuick').isEnabled(),'Recording continues while switching prepared scenes');
     await fp.locator('#rtrnStopRecordQuick').click();
