@@ -40,7 +40,7 @@ const guestScript = await readFile(new URL('../rtrn-live-guest.js', import.meta.
 const bundledCrowdAssets=new Map();
 for(const name of ['laugh','aww','clap','cheer-concert'])bundledCrowdAssets.set('/sounds/'+name+'.mp3',await readFile(new URL('../sounds/'+name+'.mp3',import.meta.url)));
 const hdAssets=new Map();
-for(const name of ["bridge.js","rtrn-hd-worklet.js","rtrn_audio_hd.wasm"])hdAssets.set("/audio-engine/"+name,await readFile(new URL("../audio-engine/"+name,import.meta.url)));
+for(const name of ["bridge.js","rtrn-hd-worklet.js","rtrn-character-worklet.js","rtrn_audio_hd.wasm"])hdAssets.set("/audio-engine/"+name,await readFile(new URL("../audio-engine/"+name,import.meta.url)));
 const server = createServer((req,res) => {
   const cuePath=new URL(req.url,'http://localhost').pathname;
   if(hdAssets.has(cuePath)){res.writeHead(200,{'Content-Type':cuePath.endsWith('.wasm')?'application/wasm':'text/javascript; charset=utf-8'});res.end(hdAssets.get(cuePath));return}
@@ -283,6 +283,33 @@ try {
     await p.evaluate(()=>document.body.classList.remove('output-mode'));
     assert.deepEqual(errors,[],'No quick FX runtime errors');
     console.log('Quick sound effects: shared catalog, compact layout, play/stop, scene preservation, persistence and clean output passed.');
+    const character=p.locator('#rtrnCharacterVoice'),role=p.locator('#rtrnCharacterSeat'),preset=p.locator('#rtrnCharacterPreset');
+    assert(await character.evaluate(el=>el.parentElement.classList.contains('rtrn-control-strip')));
+    assert.equal(await role.locator('option').count(),6);
+    assert.equal(await preset.locator('option').count(),8);
+    assert.equal(await preset.inputValue(),'normal');
+    await preset.selectOption('deep');
+    await role.selectOption('2');assert.equal(await preset.inputValue(),'normal');
+    await preset.selectOption('chipmunk');
+    await role.selectOption('1');assert.equal(await preset.inputValue(),'deep');
+    await role.selectOption('6');await preset.selectOption('robot');
+    await p.reload();
+    assert.equal(await role.inputValue(),'6');assert.equal(await preset.inputValue(),'robot');
+    await role.selectOption('2');assert.equal(await preset.inputValue(),'chipmunk');
+    for(const [width,height] of [[390,844],[1440,900]]){
+      await p.setViewportSize({width,height});
+      const row=await character.boundingBox(),script=await dock.boundingBox();
+      assert(row&&script&&row.height<=58&&row.y+row.height<=script.y+1,'Character voices stay compact under video');
+      for(const control of [role,preset]){
+        const b=await control.boundingBox();
+        assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,'Character control fits the display');
+      }
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Character row does not overflow');
+    }
+    await p.evaluate(()=>document.body.classList.add('output-mode'));assert(!(await character.isVisible()));
+    await p.evaluate(()=>document.body.classList.remove('output-mode'));
+    assert.deepEqual(errors,[],'No character role control errors');
+    console.log('Character voices: six independent role settings, persistence, normal defaults, compact layout and clean output passed.');
   }finally{await boxContext.close();}
   // Stage Director has its own disposable context and uses a synthetic solid camera frame.
   const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
@@ -1019,6 +1046,11 @@ try {
   const stepVoice=(selector,count)=>page.locator(selector).evaluate((el,n)=>{for(let i=0;i<n;i++)el.click();},count);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
   await page.waitForFunction(()=>document.getElementById('rtrnHostMeter').value>0,null,{timeout:10000});
+  await page.waitForFunction(()=>document.getElementById('rtrnCharacterVoice').dataset.backend==='worklet',null,{timeout:10000});
+  await page.locator('#rtrnCharacterPreset').selectOption('robot');
+  await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
+  assert(await stopButton.isEnabled(),'Changing voice keeps the active recording running');
+  await page.locator('#rtrnCharacterPreset').selectOption('normal');
   await page.evaluate(()=>{for(let i=0;i<25;i++)document.getElementById('rtrnMicGainMinus').click()});
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'0%');
   assert(await page.locator('#rtrnMicGainMinus').isDisabled());
@@ -2210,7 +2242,7 @@ try {
   await openSongs(mixPage);
   await playTrack(mixPage,'Exclusive A.wav').click();
   await mixPage.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
-  async function saveAndDecodeMix(title,trigger){
+  async function saveAndDecodeMix(title,trigger,verify){
     await mixPage.locator('#rtrnShowTitle').fill(title);
     await mixPage.locator('#rtrnRecordQuick').click();
     await mixPage.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,null,{timeout:15000});
@@ -2221,6 +2253,7 @@ try {
     const [download]=await Promise.all([mixPage.waitForEvent('download'),mixPage.locator('#rtrnDownloadQuick').click()]);
     const media=await downloadedMedia(download),peak=peakAudio(media.file);
     assert(media.duration>1&&peak>-60,`${title} is missing audible program audio: ${peak} dB`);
+    if(verify)await verify(media);
     return peak;
   }
   const musicPeak=await saveAndDecodeMix('RTRN music mix verification',async()=>{
@@ -2246,6 +2279,41 @@ try {
     await mixPage.waitForFunction(()=>document.getElementById('effectStatus').textContent.includes('CLAP sound playing'));
   });
   assert(applausePeak>-55,'Applause must be present in the saved video with no music or microphone');
+  // Use a synthetic 440 Hz microphone so a decoded pitch change is measurable.
+  await mixPage.locator('#rtrnQuickFXStop').click();
+  // The recording fold may close after saving; use the always-visible quick mic control.
+  if(await mixPage.locator('#rtrnSilentRecording').isChecked())await mixPage.locator('#rtrnMicQuick').click();
+  assert(!(await mixPage.locator('#rtrnSilentRecording').isChecked()),'Host microphone is enabled for the character pitch test');
+  await mixPage.evaluate(()=>{
+    const media=navigator.mediaDevices,original=media.getUserMedia.bind(media);
+    media.getUserMedia=async constraints=>{
+      if(!constraints.audio||constraints.video)return original(constraints);
+      const ctx=new AudioContext(),tone=ctx.createOscillator(),gain=ctx.createGain(),dest=ctx.createMediaStreamDestination();
+      tone.frequency.value=440;gain.gain.value=.15;tone.connect(gain);gain.connect(dest);tone.start();await ctx.resume();
+      window.RTRNTestCharacterSource={ctx,tone};
+      return dest.stream;
+    };
+  });
+  await mixPage.locator('#rtrnCharacterSeat').selectOption('1');
+  await mixPage.locator('#rtrnCharacterPreset').selectOption('chipmunk');
+  await saveAndDecodeMix('RTRN character pitch verification',async()=>{
+    assert.equal(await mixPage.locator('#rtrnCharacterVoice').getAttribute('data-backend'),'worklet');
+    assert.equal(await mixPage.locator('#rtrnCharacterVoiceStatus').isHidden(),true);
+    await mixPage.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
+  },({file})=>{
+    const pcm=execFileSync('ffmpeg',['-v','error','-ss','0.7','-i',file,'-t','0.7','-vn','-ac','1','-ar','8000','-f','f32le','pipe:1']);
+    assert(pcm.length>=8000,'Decoded audio contains enough samples');
+    const samples=Array.from({length:Math.floor(pcm.length/4)},(_,i)=>pcm.readFloatLE(i*4));
+    let dominant=0,maxPower=-1;
+    for(let hz=300;hz<=850;hz+=2){
+      let re=0,im=0;
+      for(let i=0;i<samples.length;i++){const phase=2*Math.PI*hz*i/8000;re+=samples[i]*Math.cos(phase);im+=samples[i]*Math.sin(phase)}
+      const power=re*re+im*im;if(power>maxPower){maxPower=power;dominant=hz}
+    }
+    assert(dominant>570&&dominant<800,'Saved microphone pitch should be shifted above 440 Hz; measured '+dominant);
+    console.log('Decoded character microphone pitch:',dominant,'Hz');
+  });
+  await mixPage.evaluate(()=>{const source=window.RTRNTestCharacterSource;source.tone.stop();return source.ctx.close()});
   assert.deepEqual(mixErrors,[],'No browser errors during program audio mix checks');
   await mixPage.close();
   console.log(`Downloaded microphone-free music and sound-effect mixes contain audio: ${musicPeak} and ${effectPeak} dB.`);

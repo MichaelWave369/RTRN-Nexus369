@@ -620,6 +620,13 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 #rtrnQuickFX select{flex:1 1 140px;width:auto;min-width:0;max-width:100%;margin:0;height:44px;min-height:44px;padding:3px 5px;font-size:13px;font-weight:700;background:#241733;border-color:#76568c}
 #rtrnQuickFX .btn{flex:0 0 auto;min-width:44px;min-height:44px;height:44px;font-size:12px;padding:3px 7px;white-space:nowrap}
 body.output-mode #rtrnQuickFX{display:none!important}
+/* Character roles are independent from the camera seat and guest audio. */
+#rtrnCharacterVoice{display:flex;flex:0 1 340px;align-items:center;flex-wrap:wrap;gap:4px;min-width:0;max-width:100%;padding:0 4px;border-radius:9px;background:#241733;box-shadow:inset 0 0 0 1px #76568c}
+#rtrnCharacterVoice label{margin:0;flex:none;color:#e9d6f5;font-size:11px;font-weight:800}
+#rtrnCharacterVoice select{width:auto;min-width:0;margin:0;height:44px;min-height:44px;padding:3px 5px;font-size:12px;font-weight:700;background:#241733;border-color:#76568c}
+#rtrnCharacterSeat{flex:0 1 85px}#rtrnCharacterPreset{flex:1 1 100px}
+#rtrnCharacterVoiceStatus:not([hidden]){flex:1 1 100%;font-size:12px;padding:4px;color:#ffdc91}
+body.output-mode #rtrnCharacterVoice{display:none!important}
 .rtrn-seat-picker{display:flex;flex:0 0 auto;align-items:center;gap:2px;max-width:100%;height:44px}
 .rtrn-record-top .rtrn-seat-picker .btn{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;font-size:18px;line-height:1}
 .rtrn-seat-picker select{width:88px;min-width:0;height:44px;padding:2px 3px;font-size:12px;font-weight:800;border-color:#76568c;border-radius:9px;background:#241733}
@@ -870,6 +877,16 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
   <select id="rtrnQuickFXSelect" aria-label="Choose sound effect" title="Choose an effect, then press Play. Your existing soundboard volume and custom clips apply."></select>
   <button class="btn btn-primary" type="button" id="rtrnQuickFXPlay" aria-label="Play selected sound effect">▶ Play</button>
   <button class="btn" type="button" id="rtrnQuickFXStop" aria-label="Stop and clear sound effects">■ Stop</button>
+</div>
+<div id="rtrnCharacterVoice" role="group" aria-label="Character voice changer" title="Choose which character you are playing, then choose a voice. Changes your host microphone in the saved show, not guest audio.">
+  <label for="rtrnCharacterSeat">🎙 Role</label>
+  <select id="rtrnCharacterSeat" aria-label="Active character role">
+    <option value="1">Role 1</option><option value="2">Role 2</option><option value="3">Role 3</option><option value="4">Role 4</option><option value="5">Role 5</option><option value="6">Role 6</option>
+  </select>
+  <select id="rtrnCharacterPreset" aria-label="Character voice preset">
+    <option value="normal">Normal voice</option><option value="deep">Deep voice</option><option value="giant">Giant</option><option value="chipmunk">Chipmunk</option><option value="cartoon">Cartoon</option><option value="robot">Robot</option><option value="alien">Alien</option><option value="wobbly">Wobbly voice</option>
+  </select>
+  <span id="rtrnCharacterVoiceStatus" role="status" hidden></span>
 </div></div>
 <section id="rtrnScriptDock" aria-label="Private script plan under quick controls">
 <button class="btn" id="prompterButton" type="button" aria-controls="telepanel" aria-expanded="false">📝 Show Script / Plan</button>
@@ -7425,6 +7442,39 @@ refresh();
     applyVoiceCompression();
     voiceBus.connect(voiceMeter);voiceMeter.connect(voiceCompressor);voiceCompressor.connect(standardProgram);musicBus.connect(standardProgram);effectsBus.connect(standardProgram);musicBus.connect(standardMusic);applyMix();
   }
+  // Character roles affect only the host microphone in the recording.
+  const characterSeat=$('rtrnCharacterSeat'),characterPreset=$('rtrnCharacterPreset'),characterStatus=$('rtrnCharacterVoiceStatus');
+  const characterKey='rtrn-character-voices-v1',characterOptions=new Set(Array.from(characterPreset.options,o=>o.value));
+  const characterVoices=Array(6).fill('normal');
+  let characterModule=null,characterAvailable=false,characterFault=false;
+  try{
+    const saved=JSON.parse(localStorage.getItem(characterKey)||'{}');
+    for(let i=0;i<6;i++)if(characterOptions.has(saved.voices?.[i]))characterVoices[i]=saved.voices[i];
+    if(/^[1-6]$/.test(saved.role))characterSeat.value=saved.role;
+  }catch(_){}
+  function activeCharacterVoice(){return characterVoices[Number(characterSeat.value)-1]||'normal'}
+  function syncCharacterVoice(){
+    characterPreset.value=activeCharacterVoice();
+    hostChain?.character?.port.postMessage({type:'voice',preset:characterPreset.value});
+    $('rtrnCharacterVoice').dataset.backend=characterFault?'fallback':hostChain?.character?'worklet':'ready';
+    characterStatus.hidden=!characterFault||characterPreset.value==='normal';
+    characterStatus.textContent=characterFault?'Voice changer unavailable here; recording uses the normal voice.':'';
+    try{localStorage.setItem(characterKey,JSON.stringify({role:characterSeat.value,voices:characterVoices}))}catch(_){}
+  }
+  characterSeat.addEventListener('change',syncCharacterVoice);
+  characterPreset.addEventListener('change',()=>{characterVoices[Number(characterSeat.value)-1]=characterPreset.value;syncCharacterVoice()});
+  async function prepareCharacterVoice(){
+    if(characterAvailable)return;
+    if(characterFault)return;
+    if(!audioCtx.audioWorklet||!window.AudioWorkletNode){characterFault=true;syncCharacterVoice();return}
+    let timer;
+    try{
+      characterModule??=audioCtx.audioWorklet.addModule('./audio-engine/rtrn-character-worklet.js');
+      await Promise.race([characterModule,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Voice changer startup timed out')),2000)})]);
+      characterAvailable=true;
+    }catch(_){characterFault=true;syncCharacterVoice()}
+    finally{clearTimeout(timer)}
+  }
   // Host microphone only: guest, music and effects retain their existing routes.
   const voicePanel=document.createElement('details');
   voicePanel.innerHTML='<summary>Voice Studio</summary><p><label>Voice preset <select id="rtrnVoicePreset"><option value="original">Original</option><option value="warm">Warm voice</option><option value="crisp">Crisp voice</option><option value="deep">Deep broadcast</option></select></label></p><p><label><input type="checkbox" id="rtrnVoiceRumble"> Reduce low-frequency rumble</label></p><p><label><input type="checkbox" id="rtrnMicAutoGain"> Automatic microphone gain</label></p><p><label><input type="checkbox" id="rtrnMicNoiseSuppression"> Background noise suppression</label></p><p><label><input type="checkbox" id="rtrnMicEchoCancellation" checked> Echo cancellation</label></p><p><label>Voice compression <select id="rtrnMicCompression"><option value="gentle">Gentle (steady voice)</option><option value="off">Off</option><option value="strong">Strong broadcast</option></select></label></p><p>Microphone input gain <button type="button" id="rtrnMicGainMinus" aria-label="Decrease microphone input gain">−</button> <output id="rtrnMicGainValue">100%</output> <button type="button" id="rtrnMicGainPlus" aria-label="Increase microphone input gain">+</button></p><p><label>Host microphone peak <meter id="rtrnHostMeter" min="0" max="1" low="0.15" high="0.9" optimum="0.5" value="0"></meter></label> <output id="rtrnMicPeak">Not recording</output></p><p id="rtrnMicPeakWarning" role="status"></p><button type="button" id="rtrnVoiceReset">Reset voice settings</button><p><small>For steadier volume, leave automatic gain and noise suppression off and use Gentle compression. Echo cancellation helps prevent speaker feedback; turn it off only with headphones. Microphone capture options apply the next time the mic is opened and depend on device support. Compression affects the voice mix; input gain affects only the host. Lower gain if the peak meter indicates overload. Keep Enhanced Audio on for peak protection. Settings are saved on this device.</small></p>';
@@ -7439,6 +7489,7 @@ refresh();
     strong:{threshold:-12,knee:4,ratio:12,attack:.003,release:.18}
   };
   let micInputGain=100,hostChain=null,hostMeterTimer=0,clipUntil=0;
+  syncCharacterVoice();
   try{
     const saved=JSON.parse(localStorage.getItem(micPrefsKey)||'{}');
     if(allowedVoicePresets.includes(saved.preset))voicePreset.value=saved.preset;
@@ -7479,8 +7530,8 @@ refresh();
   applyHostTone();
   function disconnectHostChain(){
     clearInterval(hostMeterTimer);hostMeterTimer=0;hostMeter.value=0;clipUntil=0;micPeak.textContent='Not recording';micPeakWarning.textContent='';
-    if(hostChain)for(const node of Object.values(hostChain))node.disconnect();
-    hostChain=null;
+    if(hostChain)for(const node of Object.values(hostChain)){if(node?.port)node.port.close();node?.disconnect()}
+    hostChain=null;syncCharacterVoice();
   }
   function connectHostMic(source){
     disconnectHostChain();
@@ -7489,8 +7540,25 @@ refresh();
     low.type='lowshelf';low.frequency.value=180;
     high.type='highshelf';high.frequency.value=2800;
     dry.gain.value=voiceRumble.checked?0:1;wet.gain.value=voiceRumble.checked?1:0;
-    source.connect(dry);source.connect(filter);filter.connect(wet);dry.connect(low);wet.connect(low);low.connect(high);high.connect(input);input.gain.value=micInputGain/100;input.connect(meter);meter.connect(voiceGain);
-    hostChain={filter,low,high,dry,wet,input,meter};applyHostTone();
+    source.connect(dry);source.connect(filter);filter.connect(wet);dry.connect(low);wet.connect(low);low.connect(high);high.connect(input);input.gain.value=micInputGain/100;input.connect(meter);
+    const gate=audioCtx.createGain();gate.gain.value=silentMic.checked?0:1;gate.connect(voiceGain);
+    let character=null;
+    if(characterAvailable&&!characterFault){
+      try{
+        character=new AudioWorkletNode(audioCtx,'rtrn-character-voice',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
+        const node=character;
+        node.addEventListener('processorerror',()=>{
+          if(hostChain?.character!==node)return;
+          // Fall back to the clean mic without opening another recording track.
+          meter.disconnect(node);node.disconnect();node.port.close();hostChain.character=null;
+          meter.connect(gate);characterFault=true;syncCharacterVoice();
+        });
+        node.port.postMessage({type:'voice',preset:activeCharacterVoice()});
+        meter.connect(node);node.connect(gate);
+      }catch(_){if(character){try{meter.disconnect(character)}catch(_){}character.disconnect();character.port.close()}character=null;characterFault=true;}
+    }
+    if(!character)meter.connect(gate);
+    hostChain={filter,low,high,dry,wet,input,meter,gate,character};applyHostTone();syncCharacterVoice();
     const data=new Float32Array(meter.fftSize);
     hostMeterTimer=setInterval(()=>{
       if(silentMic.checked){hostMeter.value=0;clipUntil=0;micPeak.textContent='Mic muted';micPeakWarning.textContent='';return}
@@ -7777,6 +7845,7 @@ refresh();
     micQuickStatus.textContent=micError|| (muted?'Mic muted. Music, camera and recording continue.':'Mic enabled. Music and camera are independent.');
   }
   function syncMicTracks(){
+    if(hostChain?.gate)setGain(hostChain.gate,silentMic.checked?0:1);
     for(const track of micStream?.getAudioTracks()||[])track.enabled=!silentMic.checked;
     for(const track of guestMicTracks){if(track.readyState==='ended')guestMicTracks.delete(track);else track.enabled=!silentMic.checked;}
   }
@@ -7886,7 +7955,7 @@ refresh();
         micStream=await navigator.mediaDevices.getUserMedia({audio:micConstraints(),video:false});
       ensureAudio();
       await audioCtx.resume();
-      await prepareHD();
+      await Promise.all([prepareHD(),prepareCharacterVoice()]);
       voiceGain=audioCtx.createGain();voiceGain.gain.value=1;voiceGain.connect(voiceBus);
       if(micStream){micSource=audioCtx.createMediaStreamSource(micStream);connectHostMic(micSource);}
       syncMicTracks();wireRemoteVoice();applyMix();
