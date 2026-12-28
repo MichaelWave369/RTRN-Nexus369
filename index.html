@@ -614,6 +614,12 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 .rtrn-record-top{gap:4px}
 .rtrn-control-strip{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;min-width:0}
 .rtrn-control-strip .rtrn-action-pairs,.rtrn-control-strip .rtrn-quick-audio{display:contents}
+/* The existing soundboard in one compact, touch-friendly row beside the mixer. */
+#rtrnQuickFX{display:flex;flex:0 1 340px;align-items:center;gap:4px;min-width:0;max-width:100%;padding:0 4px;border-radius:9px;background:#241733;box-shadow:inset 0 0 0 1px #76568c}
+#rtrnQuickFX label{margin:0;flex:none;font-size:11px;font-weight:800;color:#e9d6f5}
+#rtrnQuickFX select{flex:1 1 140px;width:auto;min-width:0;max-width:100%;margin:0;height:44px;min-height:44px;padding:3px 5px;font-size:13px;font-weight:700;background:#241733;border-color:#76568c}
+#rtrnQuickFX .btn{flex:0 0 auto;min-width:44px;min-height:44px;height:44px;font-size:12px;padding:3px 7px;white-space:nowrap}
+body.output-mode #rtrnQuickFX{display:none!important}
 .rtrn-seat-picker{display:flex;flex:0 0 auto;align-items:center;gap:2px;max-width:100%;height:44px}
 .rtrn-record-top .rtrn-seat-picker .btn{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;font-size:18px;line-height:1}
 .rtrn-seat-picker select{width:88px;min-width:0;height:44px;padding:2px 3px;font-size:12px;font-weight:800;border-color:#76568c;border-radius:9px;background:#241733}
@@ -858,7 +864,13 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
 <button class="btn" id="rtrnLiveQuick" type="button">Live set</button>
 <button class="btn" id="rtrnBleepQuick" type="button">🔇 Bleep words</button>
 <span aria-live="polite" id="rtrnQuickStatus" role="status">Ready to record.</span>
-</div></div></div>
+</div></div>
+<div id="rtrnQuickFX" role="group" aria-label="Quick sound effects">
+  <label for="rtrnQuickFXSelect">🎭 FX</label>
+  <select id="rtrnQuickFXSelect" aria-label="Choose sound effect" title="Choose an effect, then press Play. Your existing soundboard volume and custom clips apply."></select>
+  <button class="btn btn-primary" type="button" id="rtrnQuickFXPlay" aria-label="Play selected sound effect">▶ Play</button>
+  <button class="btn" type="button" id="rtrnQuickFXStop" aria-label="Stop and clear sound effects">■ Stop</button>
+</div></div>
 <section id="rtrnScriptDock" aria-label="Private script plan under quick controls">
 <button class="btn" id="prompterButton" type="button" aria-controls="telepanel" aria-expanded="false">📝 Show Script / Plan</button>
 <div aria-label="Private show script and plan editor" class="telepanel hidden" id="telepanel">
@@ -2745,24 +2757,35 @@ soundLabStopBtn.addEventListener('click',stopSoundLabRecording);
 refreshSoundLab();
 
 // RTRN V6: Audience & Sound Effects only overlays the currently selected studio.
-// One capture-phase dispatcher owns ALL soundboard buttons. Its reactions
-// never invoke pickScene; the selected scene and its headline are preserved.
+// One shared dispatcher for the full soundboard and the quick FX controls.
+// Reactions never switch the selected scene or interrupt its headline.
 const rtrnAudienceSoundboard=el('reactionButtons');
+function fireAudienceReaction(type){
+ const keepScene=state.scene,keepHeadline=state.headline;
+ triggerReaction(type);
+ if(state.scene!==keepScene){
+   // Defensive guard for older reaction implementations: sound effects
+   // must not pick a scene, not even a special news or comedy scene.
+   setState({scene:keepScene,headline:keepHeadline});
+ }
+}
 rtrnAudienceSoundboard.addEventListener('click',function(event){
  const button=event.target.closest('button[data-reaction]');
  if(!button||!rtrnAudienceSoundboard.contains(button))return;
  event.preventDefault();
  event.stopPropagation();
  event.stopImmediatePropagation();
- const keepScene=state.scene,keepHeadline=state.headline;
- triggerReaction(button.dataset.reaction);
- if(state.scene!==keepScene){
-   // Defensive guard for older reaction implementations: sound effects
-   // must not pick a scene, not even a special news or comedy scene.
-   setState({scene:keepScene,headline:keepHeadline});
- }
+ fireAudienceReaction(button.dataset.reaction);
 },true);
 el('clearEffects').addEventListener('click',()=>clearEffects());
+const quickFXSelect=el('rtrnQuickFXSelect'),quickFXKey='rtrn-quick-fx-v1';
+// Use the same customizable effect catalog, not a second collection of sounds.
+const quickFXOptions=Array.from(soundLabEffect.options).filter(option=>rtrnAudienceSoundboard.querySelector('button[data-reaction="'+option.value+'"]'));
+quickFXSelect.replaceChildren(...quickFXOptions.map(option=>new Option(option.textContent,option.value)));
+try{const saved=localStorage.getItem(quickFXKey);if(quickFXOptions.some(option=>option.value===saved))quickFXSelect.value=saved}catch(_){}
+quickFXSelect.addEventListener('change',()=>{try{localStorage.setItem(quickFXKey,quickFXSelect.value)}catch(_){}});
+el('rtrnQuickFXPlay').addEventListener('click',()=>{if(!outputMode&&quickFXOptions.some(option=>option.value===quickFXSelect.value))fireAudienceReaction(quickFXSelect.value)});
+el('rtrnQuickFXStop').addEventListener('click',()=>{if(!outputMode)clearEffects()});
 el('surpriseButton').addEventListener('click',()=>triggerGag(el('gagSelect').value));
 
 let weatherPlace='';try{weatherPlace=localStorage.getItem('rtrn-weather-place')||''}catch(_){}

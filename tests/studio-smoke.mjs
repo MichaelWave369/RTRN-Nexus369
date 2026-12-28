@@ -249,6 +249,40 @@ try {
     await p.evaluate(()=>document.body.classList.add('output-mode'));assert(!await quickScenes.isVisible(),'Private scene shortcuts are excluded from clean program output');await p.evaluate(()=>document.body.classList.remove('output-mode'));
     assert.deepEqual(errors,[],'No quick scene switch runtime errors');
     console.log('Quick scene switch: favorites, recent choices, previous scene, persistence, mobile layout and clean output passed.');
+    const fx=p.locator('#rtrnQuickFX'),fxChoice=p.locator('#rtrnQuickFXSelect'),fxPlay=p.locator('#rtrnQuickFXPlay'),fxStop=p.locator('#rtrnQuickFXStop');
+    assert(await fx.evaluate(el=>el.parentElement.classList.contains('rtrn-control-strip')),'Quick FX are docked with video controls');
+    assert.deepEqual(await fxChoice.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value)),await p.locator('#soundLabEffect option').evaluateAll(nodes=>nodes.map(n=>n.value)));
+    assert.equal(await fxChoice.locator('option').count(),13);
+    for(const [width,height] of [[390,844],[1440,900]]){
+      await p.setViewportSize({width,height});
+      const row=await fx.boundingBox(),script=await dock.boundingBox();
+      assert(row&&script&&row.height<=58&&row.y+row.height<=script.y+1,'Quick FX remain compact and above the script');
+      for(const control of [fxChoice,fxPlay,fxStop]){
+        const b=await control.boundingBox();assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,'Quick FX controls fit the display');
+      }
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Quick FX do not overflow');
+    }
+    await p.evaluate(()=>setState({soundEnabled:false}));
+    const fxScene=await p.locator('#sceneStatus').textContent(),fxHeadline=await p.locator('#headlinePreview').textContent();
+    await fxStop.click();
+    await fxChoice.selectOption('news');
+    assert(!await p.locator('#newsFlash').evaluate(el=>el.classList.contains('active')),'Selecting alone does not trigger an effect');
+    await fxPlay.click();
+    assert(await p.locator('#newsFlash').evaluate(el=>el.classList.contains('active')),'Quick play triggers the existing visual');
+    assert.equal(await p.locator('#sceneStatus').textContent(),fxScene);
+    assert.equal(await p.locator('#headlinePreview').textContent(),fxHeadline);
+    await fxStop.click();
+    assert(!await p.locator('#newsFlash').evaluate(el=>el.classList.contains('active')),'Quick stop clears visuals');
+    await fxChoice.selectOption('birds');await fxPlay.click();
+    assert.equal(await p.locator('#birdsEffectButton').getAttribute('aria-pressed'),'true');
+    await fxStop.click();assert.equal(await p.locator('#birdsEffectButton').getAttribute('aria-pressed'),'false');
+    await fxChoice.selectOption('clap');await p.reload();
+    assert.equal(await fxChoice.inputValue(),'clap','Quick effect choice survives reload');
+    await p.evaluate(()=>document.body.classList.add('output-mode'));
+    assert(!(await fx.isVisible()),'Quick effect controls are excluded from clean output');
+    await p.evaluate(()=>document.body.classList.remove('output-mode'));
+    assert.deepEqual(errors,[],'No quick FX runtime errors');
+    console.log('Quick sound effects: shared catalog, compact layout, play/stop, scene preservation, persistence and clean output passed.');
   }finally{await boxContext.close();}
   // Stage Director has its own disposable context and uses a synthetic solid camera frame.
   const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
@@ -2205,7 +2239,10 @@ try {
     await mixPage.waitForFunction(()=>document.getElementById('effectStatus').textContent.includes('NEWS sound playing'));
   });
   const applausePeak=await saveAndDecodeMix('RTRN bundled applause verification',async()=>{
-    await mixPage.locator('[data-reaction="clap"]').click();
+    await mixPage.locator('#rtrnQuickFXSelect').selectOption('clap');
+    const beforeFxScene=await mixPage.locator('#sceneStatus').textContent();
+    await mixPage.locator('#rtrnQuickFXPlay').click();
+    assert.equal(await mixPage.locator('#sceneStatus').textContent(),beforeFxScene);
     await mixPage.waitForFunction(()=>document.getElementById('effectStatus').textContent.includes('CLAP sound playing'));
   });
   assert(applausePeak>-55,'Applause must be present in the saved video with no music or microphone');
