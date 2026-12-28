@@ -2281,7 +2281,9 @@ try {
   assert(applausePeak>-55,'Applause must be present in the saved video with no music or microphone');
   // Use a synthetic 440 Hz microphone so a decoded pitch change is measurable.
   await mixPage.locator('#rtrnQuickFXStop').click();
-  await mixPage.locator('#rtrnSilentRecording').uncheck();
+  // The recording fold may close after saving; use the always-visible quick mic control.
+  if(await mixPage.locator('#rtrnSilentRecording').isChecked())await mixPage.locator('#rtrnMicQuick').click();
+  assert(!(await mixPage.locator('#rtrnSilentRecording').isChecked()),'Host microphone is enabled for the character pitch test');
   await mixPage.evaluate(()=>{
     const media=navigator.mediaDevices,original=media.getUserMedia.bind(media);
     media.getUserMedia=async constraints=>{
