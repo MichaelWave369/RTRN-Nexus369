@@ -1487,6 +1487,7 @@ ART.headshotsUnderwearSuperheroes=new URL('headshots-underwear-superheroes.png',
 ART.headshotsExecutiveOfficeMeeting=new URL('headshots-executive-office-meeting.png',location.href).href;
 ART.headshotsCreativeOfficeMeeting=new URL('headshots-creative-office-meeting.png',location.href).href;
 ART.headshotsMondayOfficeMeeting=new URL('headshots-monday-office-meeting.png',location.href).href;
+ART.headshotsMayhemManor=new URL('headshots-mayhem-manor.png',location.href).href;
 ART.headshotsFacesAlien=new URL('headshots-faces-alien.png',location.href).href;
 ART.headshotsFacesAdult=new URL('headshots-faces-adult.png',location.href).href;
 ART.headshotsFacesSenior=new URL('headshots-faces-senior.png',location.href).href;
@@ -1671,6 +1672,7 @@ const SCENES=[
 {id:"headshots-executive-office-meeting",name:"Head Shots · Executive Office Meeting",desc:"Six suited executives at a modern skyline boardroom desk · up to six live faces",img:"headshotsExecutiveOfficeMeeting",label:"RTRN • OFFICE MEETING",headline:"The board meeting is now in session!",group:"Head Shots"},
 {id:"headshots-creative-office-meeting",name:"Head Shots · Creative Office Brainstorm Meeting",desc:"Six creative coworkers around a colorful office desk with coffee and a whiteboard · up to six live faces",img:"headshotsCreativeOfficeMeeting",label:"RTRN • OFFICE MEETING",headline:"This could have been an email!",group:"Head Shots"},
 {id:"headshots-monday-office-meeting",name:"Head Shots · Monday Morning Office Meeting",desc:"Six retro office coworkers with an enormous coffee mug and mountains of paperwork · up to six live faces",img:"headshotsMondayOfficeMeeting",label:"RTRN • OFFICE MEETING",headline:"Nobody talk until the coffee kicks in!",group:"Head Shots"},
+{id:"headshots-mayhem-manor",name:"Head Shots · Mayhem Manor",desc:"A retro haunted mansion comedy with a mad inventor, gothic lady, suspicious butler, paranormal detective, undead rockabilly and plant-taming gardener · up to six live faces",img:"headshotsMayhemManor",label:"RTRN • MAYHEM MANOR",headline:"Who let the rubber chicken into the laboratory?!",group:"Head Shots"},
 
 {id:'cozy-1',name:'Cozy Lounge 1 · Fireside',desc:'One oversized chair · host only · three wall frames',img:'cozy1',label:'RTRN • FIRESIDE CONVERSATION',headline:'Come in, take a seat and share your story.',group:'💜 Cozy Purple Lounge Studios'},
 {id:'cozy-2',name:'Cozy Lounge 2 · Two Chairs',desc:'Two roomy chairs beside the fireplace',img:'cozy2',label:'RTRN • FIRESIDE INTERVIEW',headline:'Two seats. One beautiful conversation.',group:'💜 Cozy Purple Lounge Studios'},
@@ -1946,7 +1948,7 @@ const isNewFastFoodScene=id=>Object.hasOwn(NEW_FAST_FOOD_PRESETS,id);
 const SCENE_CATEGORY_IDS={
  'News Casting Studios':['original-podcast','original-live','news','friday-night-sports-booth','podcast','guest'],
  'Five-Seat Studios':['medieval-round-table','office-boardroom','public-town-hall','space-mission-council','country-backwoods-meeting','garden-council-meeting','midnight-rooftop-meeting','private-jet-meeting','viking-council','secret-bunker-meeting','underwater-council','wild-west-roundtable','millionaire-yacht-meeting','enchanted-forest-council','luxury-train-meeting','redneck-garage-council','grandmas-kitchen-council','alien-earth-committee','clown-boardroom','last-five-survivors','judgment-day-council','rv-park-committee','pirate-captains-council'],
- 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew","headshots-backyard-bbq","headshots-beach-boardwalk","headshots-scooter-grand-prix","headshots-beach-glam","headshots-muscle-beach","headshots-backwoods-comedy","headshots-gothic-vampires","headshots-glam-fashion-dolls","headshots-skydiving","headshots-whitewater-rafting","headshots-motocross","headshots-roller-coaster","headshots-horseback-riding","headshots-bicycle-riders","headshots-hippie-festival","headshots-alien-crew","headshots-native-heritage","headshots-senior-underwear-runway","headshots-senior-laundry-day","headshots-limo-pool-party","headshots-chicken-band","headshots-toilet-throne-meeting","headshots-dino-dance-party","headshots-noir-nightclub","headshots-retro-diner-1950s","headshots-i5-scooter-racers","headshots-senior-metal-band","headshots-stadium-rock-concert","headshots-grandpa-rap-crew","headshots-wrestling-showdown","headshots-granny-motorcycle-gang","headshots-shopping-cart-racers","headshots-country-beauty-pageant","headshots-sumo-tournament","headshots-airport-security-chaos","headshots-sixty-year-reunion","headshots-senior-olympics","headshots-country-boy-band","headshots-granny-tattoo-parlor","headshots-underwear-superheroes","headshots-executive-office-meeting","headshots-creative-office-meeting","headshots-monday-office-meeting"],
+ 'Head Shots':["headshots-space-crew","headshots-western-posse","headshots-royal-court","headshots-disco-crew","headshots-backyard-bbq","headshots-beach-boardwalk","headshots-scooter-grand-prix","headshots-beach-glam","headshots-muscle-beach","headshots-backwoods-comedy","headshots-gothic-vampires","headshots-glam-fashion-dolls","headshots-skydiving","headshots-whitewater-rafting","headshots-motocross","headshots-roller-coaster","headshots-horseback-riding","headshots-bicycle-riders","headshots-hippie-festival","headshots-alien-crew","headshots-native-heritage","headshots-senior-underwear-runway","headshots-senior-laundry-day","headshots-limo-pool-party","headshots-chicken-band","headshots-toilet-throne-meeting","headshots-dino-dance-party","headshots-noir-nightclub","headshots-retro-diner-1950s","headshots-i5-scooter-racers","headshots-senior-metal-band","headshots-stadium-rock-concert","headshots-grandpa-rap-crew","headshots-wrestling-showdown","headshots-granny-motorcycle-gang","headshots-shopping-cart-racers","headshots-country-beauty-pageant","headshots-sumo-tournament","headshots-airport-security-chaos","headshots-sixty-year-reunion","headshots-senior-olympics","headshots-country-boy-band","headshots-granny-tattoo-parlor","headshots-underwear-superheroes","headshots-executive-office-meeting","headshots-creative-office-meeting","headshots-monday-office-meeting","headshots-mayhem-manor"],
  'DJ Party Studios':['dj-neon-nightclub','dj-beach-sunset','dj-rooftop-skyline','dj-retro-disco','dj-warehouse-rave','dj-festival-mainstage','dj-space-station','dj-country-barn'],
  'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
@@ -5811,7 +5813,8 @@ refresh();
   ],
   "headshots-executive-office-meeting": [{"x":22.309,"y":28.48,"size":6.16,"height":16.047},{"x":4.665,"y":27.418,"size":6.758,"height":16.684},{"x":39.115,"y":27.205,"size":6.28,"height":16.366},{"x":55.921,"y":29.649,"size":6.16,"height":15.834},{"x":72.01,"y":27.949,"size":6.28,"height":16.153},{"x":88.278,"y":28.587,"size":6.28,"height":16.259}],
   "headshots-creative-office-meeting": [{"x":53.469,"y":28.48,"size":7.177,"height":18.491},{"x":6.22,"y":28.48,"size":7.117,"height":18.704},{"x":22.727,"y":28.162,"size":6.998,"height":18.278},{"x":38.995,"y":32.094,"size":6.22,"height":17.003},{"x":72.189,"y":30.712,"size":6.459,"height":16.897},{"x":87.022,"y":28.799,"size":7.177,"height":18.704}],
-  "headshots-monday-office-meeting": [{"x":55.144,"y":29.649,"size":6.28,"height":15.94},{"x":5.144,"y":26.78,"size":6.938,"height":17.216},{"x":23.565,"y":31.987,"size":5.921,"height":14.346},{"x":38.098,"y":29.543,"size":6.16,"height":15.409},{"x":72.428,"y":27.843,"size":6.22,"height":15.834},{"x":90.61,"y":32.094,"size":6.041,"height":15.09}]
+  "headshots-monday-office-meeting": [{"x":55.144,"y":29.649,"size":6.28,"height":15.94},{"x":5.144,"y":26.78,"size":6.938,"height":17.216},{"x":23.565,"y":31.987,"size":5.921,"height":14.346},{"x":38.098,"y":29.543,"size":6.16,"height":15.409},{"x":72.428,"y":27.843,"size":6.22,"height":15.834},{"x":90.61,"y":32.094,"size":6.041,"height":15.09}],
+  "headshots-mayhem-manor": [{"x":8.672,"y":29.118,"size":4.725,"height":12.009},{"x":24.043,"y":30.181,"size":4.725,"height":11.902},{"x":38.696,"y":30.818,"size":4.665,"height":11.796},{"x":54.725,"y":29.756,"size":4.785,"height":11.902},{"x":71.292,"y":29.543,"size":4.725,"height":11.796},{"x":85.347,"y":30.499,"size":4.844,"height":11.796}]
 };
   const HEAD_SHOT_COSTUMES={
   "headshots-space-crew": [
@@ -6152,7 +6155,8 @@ refresh();
   ],
   "headshots-executive-office-meeting": ["Royal-blue blazer · left","Silver-haired executive · far left","Pinstripe suit · center left","Cream jacket · center right","Navy suit · right","Burgundy blazer · far right"],
   "headshots-creative-office-meeting": ["Blue shirt with charts · center right","Purple cardigan · far left","Green shirt with coffee · left","Orange floral shirt · center left","Yellow blazer · right","Headphones and red sweater · far right"],
-  "headshots-monday-office-meeting": ["Red supervisor blazer · center right","Sweater vest · far left","Colorful blouse · left","Suspenders · center left","Wild-pattern tie · right","Cream bow blouse · far right"]
+  "headshots-monday-office-meeting": ["Red supervisor blazer · center right","Sweater vest · far left","Colorful blouse · left","Suspenders · center left","Wild-pattern tie · right","Cream bow blouse · far right"],
+  "headshots-mayhem-manor": ["Mad inventor · far left","Gothic lady · left","Suspicious butler · center left","Paranormal detective · center right","Undead rockabilly · right","Plant-taming gardener · far right"]
 };
   function headShotHostSlot(){const n=state.headShotHostSlots?.[state.scene],count=HEAD_SHOT_SEATS[state.scene]?.length||0;return Number.isInteger(n)&&n>=1&&n<=count?n:1;}
   function headShotCostumeSlot(n){const slot=n===7?2:n,hostSlot=headShotHostSlot();return slot===1?hostSlot:slot===hostSlot?1:slot;}
@@ -6325,7 +6329,8 @@ refresh();
   ],
   "headshots-executive-office-meeting": ["adult",0,5,6,2,7,3],
   "headshots-creative-office-meeting": ["adult",7,0,9,2,1,5],
-  "headshots-monday-office-meeting": ["adult",0,9,2,5,7,4]
+  "headshots-monday-office-meeting": ["adult",0,9,2,5,7,4],
+  "headshots-mayhem-manor": ["adult",5,0,8,7,6,9]
 };
   const HEAD_SHOT_ATLASES={
     adult:{url:ART.headshotsFacesAdult,crop:[.18,.10,.64,.67]},
