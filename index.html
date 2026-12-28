@@ -216,7 +216,7 @@ body.output-mode .street-actor{font-size:4vw}body.output-mode .news-flash strong
  .mobile-cues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:7px 0 0}
  .mobile-cues button{border:1px solid #5a5383;background:#342a4b;border-radius:9px;min-height:42px;color:#fff;font-size:11px;font-weight:750;padding:6px 3px}
  .mobile-tip{display:block;margin:8px 2px 0;color:#bcb4d3;font-size:11px;line-height:1.4}
- body.scene-picker-open .stage-panel{position:sticky;top:0;z-index:24;box-shadow:0 8px 15px #0009;border-color:#8d7db4}
+ /* The scene picker now lives inside the stage panel; the panel must scroll normally. */
  body.output-mode .center{display:block}
  body.output-mode .layout{display:block}
  body.output-mode .mobile-dock,body.output-mode .mobile-cues,body.output-mode .mobile-tip{display:none!important}
@@ -597,7 +597,7 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
  body:not(.output-mode) .mobile-dock{z-index:2147483000;pointer-events:auto;touch-action:manipulation}
  body:not(.output-mode) .mobile-dock button{pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:52px}
  body:not(.output-mode) .stage-panel{position:relative;top:auto;z-index:auto}
- body:not(.output-mode).scene-picker-open .stage-panel{position:sticky;top:0;z-index:24}
+ body:not(.output-mode).scene-picker-open .stage-panel{position:relative;top:auto;z-index:auto}
  #rtrnMusicArea,#rtrnPhotoArea,#rtrnBroadcastArea,#audienceFold,#sceneFold{scroll-margin-top:12px;scroll-margin-bottom:110px}
  #rtrnWorkspaces .workspace-area.rtrn-active{visibility:visible!important;display:block!important}
 }
@@ -750,6 +750,15 @@ body.output-mode #rtrnScriptDock{display:none!important}
 #rtrnQuickSceneSwitch .btn{flex:1 1 125px;min-width:0;min-height:44px;white-space:normal;font-size:12px;padding:5px 8px}
 #rtrnQuickSceneFavorite[aria-pressed="true"]{border-color:#f6cb86;color:#fff1cf}
 body.output-mode #rtrnQuickSceneSwitch{display:none!important}
+/* Keep the actual scene catalog next to the live controls, not beneath recovery or other tools. */
+#sceneFold.rtrn-scene-dock{grid-column:1/-1;min-width:0;max-width:100%;border:1px solid #76568c;border-radius:10px;overflow:hidden;background:#1b1a2c}
+#sceneFold.rtrn-scene-dock>.fold-summary{min-height:46px;padding:5px 10px;gap:8px}
+#sceneFold.rtrn-scene-dock .fold-icon{font-size:20px}
+#sceneFold.rtrn-scene-dock .fold-titleblock{gap:3px}
+#sceneFold.rtrn-scene-dock .fold-chevron{height:30px;width:30px;font-size:20px}
+#sceneFold.rtrn-scene-dock .panel-pad{padding:10px;min-width:0}
+#sceneFold.rtrn-scene-dock .scene-category-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+body.output-mode #sceneFold{display:none!important}
 </style>
 
 <style id="rtrnSeatLightStyles">
@@ -833,19 +842,7 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
 <label for="rtrnBrandShort">Short logo name (optional)</label><input id="rtrnBrandShort" type="text" maxlength="10" placeholder="Automatic initials" autocomplete="off" style="width:100%;margin:6px 0 12px"/>
 <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn btn-green" type="submit">Save name</button><button class="btn" id="rtrnBrandReset" type="button">Restore RTRN</button><button class="btn" id="rtrnBrandCancel" type="button">Cancel</button></div></form></dialog>
 <div class="layout">
-<aside class="panel sidebar"><details class="control-fold" id="sceneFold">
-<summary class="fold-summary"><span aria-hidden="true" class="fold-icon">🎬</span><span class="fold-titleblock"><strong>02 / Studio Scenes</strong><small id="sceneFoldCurrent">Recognition News Desk</small></span><span aria-hidden="true" class="fold-chevron">⌄</span></summary>
-<div class="fold-body"><div class="panel-pad"><p class="fold-help">Open a category, search by name, or save your favorite studios. Choose a scene to preview it; this menu stays open until you close it.</p><div class="scene-catalog-tools"><label class="scene-catalog-search" for="rtrnSceneSearch">Find a studio or scene<input id="rtrnSceneSearch" type="search" autocomplete="off" placeholder="Search scenes, rooms or weather"/></label><label class="scene-favorites-filter" for="rtrnSceneFavoritesOnly"><input id="rtrnSceneFavoritesOnly" type="checkbox"/>★ Favorites only</label></div><div class="scenes" id="sceneList"></div>
-<div class="rtrn-add-scenes">
-<h3>🖼️ Add Your Own Scene</h3>
-<p>Upload a background picture for your broadcast. It will appear under <strong>My Scenes</strong>, not in Music or the Photo Library.</p>
-<label for="newSceneName">Scene name (optional)</label>
-<input id="newSceneName" maxlength="64" placeholder="Example: My Christmas Studio" type="text"/>
-<label for="newSceneFiles">Choose scene picture(s)</label>
-<input accept="image/png,image/jpeg,image/webp,image/avif" id="newSceneFiles" multiple="" type="file"/>
-<button class="btn btn-green" id="addCustomScenes" type="button">➕ Add to My Scenes</button><button class="btn" id="rtrnPlaceSceneBoxes" type="button" disabled>📍 Place video boxes</button><p class="mini">Select your uploaded scene above, then place its video boxes.</p>
-<div aria-live="polite" class="rtrn-scene-status" id="customSceneStatus" role="status">New scenes are stored in this browser on this device. Keep the original image files as backups.</div>
-</div></div><div class="sidebar-note"><strong>Director's shortcuts</strong><br/>1–4 scenes · L Laugh · A Awww · P Clap · C Cheer · N News · D Drum · E Alert · X Fart · B Birds · F fullscreen</div></div></details></aside>
+
 <main class="center">
 <div class="panel stage-panel"><div class="stage-top"><h2>◉ Program preview</h2><span>16:9 virtual broadcast canvas</span></div><div class="stage-shell"><div aria-label="Live studio scene preview" class="stage" id="stage"><div class="bg-image" id="background"><img id="stageBackgroundImage" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;pointer-events:none"><canvas id="rtrnHeadShotFaceLayer" width="1280" height="720" aria-hidden="true" hidden></canvas><span id="stageBackgroundError" role="status" hidden style="position:absolute;inset:0;display:none;place-items:center;color:white;text-align:center;padding:20px">Scene image could not load. Try refreshing in Chrome or Safari.</span></div><div aria-label="Uploaded photos placed within existing picture frames" class="frame-portraits" id="framePortraits"></div><div aria-label="Desk and end table photos" class="frame-portraits" id="tablePortraits"></div><div aria-hidden="true" class="holiday-decor" hidden="" id="holidayDecor"><div class="holiday-top-trim" id="holidayTopTrim"></div><div class="holiday-sparkles" id="holidaySparkles"></div><div class="holiday-edge holiday-edge-left" id="holidayLeft"></div><div class="holiday-feature holiday-feature-left" id="holidayFeatureLeft"></div><div class="holiday-plaque" id="holidayPlaque"><span id="holidayIcon"></span><strong id="holidayName"></strong><small id="holidaySubtitle"></small></div><div class="holiday-feature holiday-feature-right" id="holidayFeatureRight"></div><div class="holiday-edge holiday-edge-right" id="holidayRight"></div><div class="holiday-bottom-trim" id="holidayBottomTrim"></div></div><div aria-hidden="true" class="birds" id="birds"><div class="bird"><span class="bird-facing">🕊️</span></div><div class="bird"><span class="bird-facing">🐦</span></div><div class="bird"><span class="bird-facing">🕊️</span></div></div><div aria-hidden="true" class="music-bars" id="musicBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div aria-hidden="true" class="city-window" data-scene="news" id="cityWindow"><div class="traffic" id="traffic"><span class="street-actor car">🚙</span><span class="street-actor bike">🚴</span><span class="street-actor walk">🚶‍♀️</span><span class="street-actor wave">👋🤪</span><span class="street-actor car2">🚕</span><span class="street-actor pigeon">🐦</span></div></div><div aria-live="off" class="comedy-pop" id="comedyPop"><span class="gag-emoji" id="gagEmoji">🛒</span><div><div class="gag-caption" id="gagCaption">Shopping Cart Steve</div><small>MEANWHILE, OUTSIDE… · FICTIONAL</small></div></div><div aria-live="polite" class="reaction-visual" id="reactionVisual"></div><div aria-live="polite" class="news-flash" id="newsFlash"><b>🚨 RTRN COMEDY BULLETIN · FICTIONAL</b><strong id="newsFlashTitle">PIGEON PATROL DEMANDS BREADCRUMBS!</strong><small>FOR FUN ONLY · NOT ACTUAL NEWS</small></div><div class="stage-topline"><div class="network-mark" id="networkMark"><div><div class="mark">RTRN <span style="font-size:.67em">✦</span></div><div class="network-name">ROADS TO RECOGNITION NETWORK</div></div></div><div class="clock-bug"><span class="live-dot" id="liveDot"></span><span id="clockText">OFF AIR</span></div></div><div class="fiction" hidden="" id="fictionTag">FICTIONAL COMEDY SKETCH</div><div aria-hidden="true" class="guest-stage-set" id="guestStageSet"><div class="guest-scene-backdrop"></div><div class="guest-window-wall"></div><div class="guest-curtain left"></div><div class="guest-curtain right"></div><div class="guest-floor"></div><div class="guest-desk"><div class="guest-desk-top"></div><div class="guest-desk-front"></div></div><div class="guest-chair left"><div class="seat-back"></div><div class="chair-arm left"></div><div class="chair-arm right"></div><div class="seat-bottom"></div><div class="chair-leg a"></div><div class="chair-leg b"></div><div class="chair-leg c"></div><div class="chair-leg d"></div><div class="guest-seat-tag">Host</div></div><div class="guest-chair right"><div class="seat-back"></div><div class="chair-arm left"></div><div class="chair-arm right"></div><div class="seat-bottom"></div><div class="chair-leg a"></div><div class="chair-leg b"></div><div class="chair-leg c"></div><div class="chair-leg d"></div><div class="guest-photo-slot"><img alt="Guest portrait for the guest chair" hidden="" id="guestSeatPhoto"/><div class="guest-photo-placeholder" id="guestPhotoPlaceholder">Add a guest photo from the Photo Library to seat your guest here.</div></div><div class="guest-seat-tag" id="guestSeatTag">Guest</div></div><div class="guest-scene-note">Guest interview desk</div></div><div class="rtrn-tribute" hidden="" id="rtrnTribute"><img alt="Tribute portrait" id="rtrnTributeImage"/><span id="rtrnTributeCaption"></span></div>
 <div class="camera-box" id="cameraBox"><video autoplay="" id="cameraVideo" muted="" playsinline=""></video><canvas id="cameraCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnHostPortrait" alt="Host portrait" hidden><div class="rtrn-camera-standby" id="rtrnHostSeatStandby"><span>🎥</span><strong>HOST CAMERA</strong><small>Press Start camera</small></div></div>
@@ -880,6 +877,19 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
 <p class="mini">Tip: press <strong>Ctrl + V</strong> (or long-press and Paste on a phone) if your browser blocks the Paste button. You can also select and copy any passage with your keyboard. Verify true stories before broadcasting; label comedy as fiction.</p>
 </div>
 </section>
+<details class="control-fold rtrn-scene-dock" id="sceneFold">
+<summary class="fold-summary"><span aria-hidden="true" class="fold-icon">🎬</span><span class="fold-titleblock"><strong>02 / Studio Scenes</strong><small id="sceneFoldCurrent">Recognition News Desk</small></span><span aria-hidden="true" class="fold-chevron">⌄</span></summary>
+<div class="fold-body"><div class="panel-pad"><p class="fold-help">Open a category, search by name, or save your favorite studios. Choose a scene to preview it; this menu stays open until you close it.</p><div class="scene-catalog-tools"><label class="scene-catalog-search" for="rtrnSceneSearch">Find a studio or scene<input id="rtrnSceneSearch" type="search" autocomplete="off" placeholder="Search scenes, rooms or weather"/></label><label class="scene-favorites-filter" for="rtrnSceneFavoritesOnly"><input id="rtrnSceneFavoritesOnly" type="checkbox"/>★ Favorites only</label></div><div class="scenes" id="sceneList"></div>
+<div class="rtrn-add-scenes">
+<h3>🖼️ Add Your Own Scene</h3>
+<p>Upload a background picture for your broadcast. It will appear under <strong>My Scenes</strong>, not in Music or the Photo Library.</p>
+<label for="newSceneName">Scene name (optional)</label>
+<input id="newSceneName" maxlength="64" placeholder="Example: My Christmas Studio" type="text"/>
+<label for="newSceneFiles">Choose scene picture(s)</label>
+<input accept="image/png,image/jpeg,image/webp,image/avif" id="newSceneFiles" multiple="" type="file"/>
+<button class="btn btn-green" id="addCustomScenes" type="button">➕ Add to My Scenes</button><button class="btn" id="rtrnPlaceSceneBoxes" type="button" disabled>📍 Place video boxes</button><p class="mini">Select your uploaded scene above, then place its video boxes.</p>
+<div aria-live="polite" class="rtrn-scene-status" id="customSceneStatus" role="status">New scenes are stored in this browser on this device. Keep the original image files as backups.</div>
+</div></div><div class="sidebar-note"><strong>Director's shortcuts</strong><br/>1–4 scenes · L Laugh · A Awww · P Clap · C Cheer · N News · D Drum · E Alert · X Fart · B Birds · F fullscreen</div></div></details>
 <details id="rtrnQuickSceneSwitch">
   <summary>🎬 Quick scene switch</summary>
   <div class="rtrn-quick-scenes">

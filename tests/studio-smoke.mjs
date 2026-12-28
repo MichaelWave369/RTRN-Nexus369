@@ -201,6 +201,25 @@ try {
     await p.locator('#closeScript').click();
     assert.deepEqual(errors,[],'No docked script page errors');
     console.log('Docked script: proximity, compact size, autosave, privacy and phone/desktop checks passed.');
+    const catalog=p.locator('#sceneFold'),catalogSummary=catalog.locator(':scope > summary');
+    assert.equal(await catalog.count(),1,'Only the original scene picker exists');
+    assert(await catalog.evaluate(el=>el.parentElement.classList.contains('rtrn-record-top')&&el.previousElementSibling.id==='rtrnScriptDock'&&el.nextElementSibling.id==='rtrnQuickSceneSwitch'),'Scene catalog is docked beside the quick switch under the video controls');
+    assert(!await catalog.evaluate(el=>el.open),'Scene catalog starts collapsed');
+    for(const [width,height] of [[390,844],[1440,900]]){
+      await p.setViewportSize({width,height});
+      const picker=await catalog.boundingBox(),script=await dock.boundingBox(),recovery=await p.locator('#rtrnRecoveryPanel').boundingBox();
+      assert(picker&&script&&recovery&&picker.y>=script.y+script.height-1&&picker.y-script.y-script.height<=12,'Scene picker is directly below the script and video controls');
+      assert(picker.y+picker.height<recovery.y,'Scene picker is above recording recovery');
+      assert(picker.height>=44&&picker.height<=76&&picker.x>=0&&picker.x+picker.width<=width+1,'Collapsed catalog is compact and touch-friendly');
+      await catalogSummary.click();
+      await p.locator('#rtrnSceneSearch').fill('executive office meeting');
+      assert(await p.locator('#sceneList [data-scene="headshots-executive-office-meeting"]').isVisible(),'Docked catalog retains search and all scenes');
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Open scene catalog does not overflow');
+      await p.locator('#rtrnSceneSearch').fill('');
+      await catalogSummary.click();
+    }
+    await p.evaluate(()=>document.body.classList.add('output-mode'));assert(!(await catalog.isVisible()),'Scene selection stays out of clean program output');await p.evaluate(()=>document.body.classList.remove('output-mode'));
+    console.log('Docked scene catalog: compact placement before recovery, phone/desktop search, clean output passed.');
     const quickScenes=p.locator('#rtrnQuickSceneSwitch'),quickChoice=p.locator('#rtrnQuickSceneSelect'),quickBack=p.locator('#rtrnQuickScenePrevious'),quickStar=p.locator('#rtrnQuickSceneFavorite');
     assert(!await quickScenes.evaluate(el=>el.open),'Quick scene switch starts collapsed');
     await quickScenes.locator('summary').click();
@@ -719,13 +738,13 @@ try {
   assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0,'Scene categories start closed on phones');
   await page.locator('#rtrnSceneSearch').fill('rain');
   assert.equal(await page.locator('#sceneList .scene-category:not([open])').count(),0,'Search opens every matching group');
-  assert(await page.locator('[data-scene="rubber-duck-car-wash"]').isVisible(),'Partial matching also finds rainbow-lit Car Scenes');
-  assert(await page.locator('[data-scene="rainy-record-loft"]').isVisible(),'Rain also finds Rainy Record Loft');
-  assert(await page.locator('[data-scene="window-weather"]').isVisible());
+  assert(await page.locator('#sceneList button[data-scene="rubber-duck-car-wash"]').isVisible(),'Partial matching also finds rainbow-lit Car Scenes');
+  assert(await page.locator('#sceneList button[data-scene="rainy-record-loft"]').isVisible(),'Rain also finds Rainy Record Loft');
+  assert(await page.locator('#sceneList button[data-scene="window-weather"]').isVisible());
   await page.locator('#rtrnSceneSearch').fill('');
   assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0,'Clearing search closes categories opened only by the search');
   await page.locator('#rtrnSceneSearch').fill('shopping cart');
-  assert(await page.locator('[data-scene="window-cart-skateboard"]').isVisible());
+  assert(await page.locator('#sceneList button[data-scene="window-cart-skateboard"]').isVisible());
   await page.locator('#rtrnSceneSearch').fill('');
   assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0);
   await sceneSummary.tap();
@@ -1106,6 +1125,10 @@ try {
     }
     if(target==='library')assert(await page.locator('#musicUpload').isVisible(),'music upload is accessible');
     if(target==='reactions')assert(await page.locator('#birdsEffectButton').isVisible(),'bird effect is accessible');
+    if(target==='scenes'){
+      assert(await page.locator('#rtrnSceneSearch').isVisible(),'Mobile Scenes opens the docked scene search');
+      assert.notEqual(await page.locator('.stage-panel').evaluate(el=>getComputedStyle(el).position),'sticky','The enlarged scene panel scrolls naturally');
+    }
     if(target==='settings'){
       const guide=page.locator('#rtrnSelfInterviewHelp');
       assert.equal(await guide.evaluate(el=>el.open),false,'Self-interview guide starts closed');
@@ -1516,7 +1539,7 @@ try {
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),1,'Search expands the result group');
   await desktop.locator('#rtrnSceneSearch').fill('');
   await chooseScene(desktop,'news');
-  await desktop.locator('[data-scene="news"]').locator('xpath=..').locator('.scene-favorite').click();
+  await desktop.locator('#sceneList button[data-scene="news"]').locator('xpath=..').locator('.scene-favorite').click();
   await desktop.locator('#rtrnSceneFavoritesOnly').check();
   assert.deepEqual(await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['news']);
   await desktop.locator('#rtrnSceneFavoritesOnly').uncheck();
@@ -1531,10 +1554,17 @@ try {
   for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','office-boardroom','public-town-hall','space-mission-council','country-backwoods-meeting','garden-council-meeting','midnight-rooftop-meeting','private-jet-meeting','viking-council','secret-bunker-meeting','underwater-council','wild-west-roundtable','millionaire-yacht-meeting','enchanted-forest-council','luxury-train-meeting','redneck-garage-council','grandmas-kitchen-council','alien-earth-committee','clown-boardroom','last-five-survivors','judgment-day-council','rv-park-committee','pirate-captains-council','dj-neon-nightclub','dj-beach-sunset','dj-rooftop-skyline','dj-retro-disco','dj-warehouse-rave','dj-festival-mainstage','dj-space-station','dj-country-barn','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','thunderstorm-diner','northern-lights-campfire','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','drive-in-movie','times-square','freeway-billboard','movie-theater','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','submarine-reef-dive','helicopter-lake-tour','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man',...danceAssets.map(([id])=>id)])assert(ids.includes(id),'Missing '+id);
   for(const id of ids){
     await chooseScene(desktop,id);
-    await desktop.waitForFunction(id=>{
-      const image=document.getElementById('stageBackgroundImage');
-      return document.querySelector(`[data-scene="${id}"]`)?.classList.contains('active')&&image?.complete&&image.naturalWidth>0&&document.getElementById('stageBackgroundError').hidden;
-    },id,{timeout:10000});
+    try{
+      await desktop.waitForFunction(id=>{
+        const image=document.getElementById('stageBackgroundImage');
+        // Both the stage decoration and costume control can also carry data-scene.
+        // The catalog button is the authoritative selected-scene indicator.
+        return document.querySelector(`#sceneList button[data-scene="${id}"]`)?.classList.contains('active')&&image?.complete&&image.naturalWidth>0&&document.getElementById('stageBackgroundError').hidden;
+      },id,{timeout:10000});
+    }catch(error){
+      const info=await desktop.evaluate(()=>({selected:document.getElementById('sceneStatus')?.textContent,image:document.getElementById('stageBackgroundImage')?.getAttribute('src')?.slice(0,200),width:document.getElementById('stageBackgroundImage')?.naturalWidth}));
+      throw new Error('Scene '+id+' did not load: '+JSON.stringify(info),{cause:error});
+    }
   }
   console.log('All '+ids.length+' built-in scenes loaded in Chromium.');
   await chooseScene(desktop,'medieval-round-table');
@@ -1661,7 +1691,7 @@ try {
 
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
-    await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
+    await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('#sceneList button[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
     assert(await desktop.locator('#rtrnRecordQuick').isVisible());
   }
   assert.equal(await desktop.locator('.topbar a').getAttribute('href'),'https://rtrn-show-workspace.larrina.chatgpt.site');
@@ -1743,22 +1773,22 @@ try {
     assert.equal(await desktop.locator('#sceneList [data-scene="'+id+'"]').count(),1,'Scene should appear only once: '+id);
   }
   await desktop.locator('#sceneList .scene-category[data-category="Outdoor Studios"] > summary').click();
-  const beachThumb=desktop.locator('[data-scene="beach"] img');
+  const beachThumb=desktop.locator('#sceneList button[data-scene="beach"] img');
   await beachThumb.scrollIntoViewIfNeeded();
-  await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="beach"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
+  await desktop.waitForFunction(()=>{const img=document.querySelector('#sceneList button[data-scene="beach"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   assert((await beachThumb.getAttribute('src')).endsWith(beachAssetName));
-  const mountainThumb=desktop.locator('[data-scene="mountain"] img');
+  const mountainThumb=desktop.locator('#sceneList button[data-scene="mountain"] img');
   await mountainThumb.scrollIntoViewIfNeeded();
-  await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="mountain"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
+  await desktop.waitForFunction(()=>{const img=document.querySelector('#sceneList button[data-scene="mountain"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   assert((await mountainThumb.getAttribute('src')).endsWith(mountainAssetName));
-  const porchThumb=desktop.locator('[data-scene="porch"] img');
+  const porchThumb=desktop.locator('#sceneList button[data-scene="porch"] img');
   await porchThumb.scrollIntoViewIfNeeded();
-  await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="porch"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
+  await desktop.waitForFunction(()=>{const img=document.querySelector('#sceneList button[data-scene="porch"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   assert((await porchThumb.getAttribute('src')).endsWith(porchAssetName));
-  await desktop.locator('[data-scene="gazebo"] img').scrollIntoViewIfNeeded();
-  await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="gazebo"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
-  await desktop.locator('[data-scene="gazebo-branded"] img').scrollIntoViewIfNeeded();
-  await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="gazebo-branded"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
+  await desktop.locator('#sceneList button[data-scene="gazebo"] img').scrollIntoViewIfNeeded();
+  await desktop.waitForFunction(()=>{const img=document.querySelector('#sceneList button[data-scene="gazebo"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
+  await desktop.locator('#sceneList button[data-scene="gazebo-branded"] img').scrollIntoViewIfNeeded();
+  await desktop.waitForFunction(()=>{const img=document.querySelector('#sceneList button[data-scene="gazebo-branded"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   for(const id of ['gazebo','gazebo-branded']){
   await chooseScene(desktop,id);
   await desktop.locator('#rtrnSeatPlaceholder3').waitFor({state:'visible'});
@@ -1773,7 +1803,7 @@ try {
   }
   for(const [id,count,frames] of [['purple-haze',2,2],['midnight',4,3],['stars',4,4]]){
     await chooseScene(desktop,id);
-    await desktop.waitForFunction(id=>{const img=document.querySelector('[data-scene="'+id+'"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650},id);
+    await desktop.waitForFunction(id=>{const img=document.querySelector('#sceneList button[data-scene="'+id+'"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650},id);
     const seatIds=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5'];
     await desktop.waitForFunction(({seatIds,count})=>seatIds.filter(id=>{const el=document.getElementById(id);return !el.hidden&&getComputedStyle(el).display!=='none'}).length===count,{seatIds,count});
     await desktop.waitForFunction(n=>document.querySelectorAll('#tablePortraits .table-photo').length===n,frames);
@@ -1877,7 +1907,7 @@ try {
   await desktop.locator('#sceneFold > summary').click();
   await desktop.locator('#newSceneFiles').setInputFiles({name:'six-seat-test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2sAAAAASUVORK5CYII=','base64')});
   await desktop.locator('#addCustomScenes').click();
-  const custom=desktop.locator('[data-scene^="custom-scene-"]').first();
+  const custom=desktop.locator('#sceneList button[data-scene^="custom-scene-"]').first();
   await chooseScene(desktop,await custom.getAttribute('data-scene'));
   await desktop.locator('#rtrnBroadcastTab').click();
   await desktop.locator('#rtrnSeatsFold > summary').click();
@@ -2012,7 +2042,7 @@ try {
   assert.equal(await desktop.locator('#sceneFold').evaluate(el=>el.open),false);
   await desktop.locator('#sceneFold > summary').click();
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),0,'Reload closes scene categories');
-  assert.equal(await desktop.locator('[data-scene="news"]').locator('xpath=..').locator('.scene-favorite').getAttribute('aria-pressed'),'true','Favorite survives reload');
+  assert.equal(await desktop.locator('#sceneList button[data-scene="news"]').locator('xpath=..').locator('.scene-favorite').getAttribute('aria-pressed'),'true','Favorite survives reload');
   await desktop.locator('#sceneList .scene-category[data-category="Cozy Studios"] > summary').click();
   await desktop.locator('#sceneFold [data-scene="cozy-1"]').waitFor({state:'visible'});
   for(const scene of ['cozy-1','cozy-2','original-podcast','original-live']){
