@@ -888,26 +888,6 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
   </select>
   <span id="rtrnCharacterVoiceStatus" role="status" hidden></span>
 </div></div>
-<section id="rtrnShowMusic" aria-label="Show music queue">
-<style>
-#rtrnShowMusic{display:grid;gap:5px;min-width:0;margin:6px 0;padding:7px;border:1px solid #76568c;border-radius:10px;background:#241733;color:#f4eaff}
-#rtrnShowMusic .rtrn-music-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
-#rtrnShowMusic input[type=search],#rtrnShowMusic select{flex:1 1 155px;width:auto;min-width:0;max-width:100%;margin:0;min-height:42px}
-#rtrnShowMusic .btn{min-height:42px;padding:4px 8px;font-size:12px;white-space:nowrap}
-#rtrnShowMusic label{margin:0;font-size:12px;color:#f4eaff}
-#rtrnShowMusic input[type=checkbox]{width:auto;margin:0 5px 0 0}
-#rtrnShowMusic .mini{margin:0;overflow-wrap:anywhere;color:#e9d6f5}
-#rtrnShowMusic summary{cursor:pointer;font-size:13px;font-weight:700;padding:4px 0}
-#rtrnShowMusic #rtrnMusicCueStatus{font-weight:700}
-body.output-mode #rtrnShowMusic{display:none!important}
-</style>
-<div class="rtrn-music-row"><strong>🎵 Show music</strong><span class="mini" id="rtrnMusicCueStatus" role="status" aria-live="polite">No music selected</span></div>
-<div class="rtrn-music-row"><input type="search" id="rtrnMusicCueSearch" aria-label="Find music for this show" placeholder="Find a song…" autocomplete="off"><select id="rtrnMusicCueTrack" aria-label="Choose saved song"><option value="">Choose a saved song</option></select><button class="btn btn-green" id="rtrnMusicCuePlay" type="button" disabled>▶ Play song</button><button class="btn" id="rtrnMusicCueAdd" type="button" disabled>+ Queue</button></div>
-<div class="rtrn-music-row"><select id="rtrnMusicCueQueue" aria-label="Ordered show queue"><option value="">Queue is empty</option></select><button class="btn btn-green" id="rtrnMusicQueuePlay" type="button" disabled>▶ Play cue</button><button class="btn" id="rtrnMusicQueueNext" type="button" disabled>Next cue ⏭</button></div>
-<details id="rtrnMusicQueueEdit"><summary>Arrange show queue · <span id="rtrnMusicQueueCount">0 songs</span></summary><div class="rtrn-music-row"><button class="btn" id="rtrnMusicQueueUp" type="button" disabled>↑ Earlier</button><button class="btn" id="rtrnMusicQueueDown" type="button" disabled>↓ Later</button><button class="btn" id="rtrnMusicQueueRemove" type="button" disabled>Remove cue</button><button class="btn" id="rtrnMusicQueueClear" type="button" disabled>Clear queue</button></div><p class="mini">Choose a song above, add it to the queue, then arrange the cues. Removing cues does not delete saved songs.</p></details>
-<div class="rtrn-music-row"><label><input type="checkbox" id="rtrnMusicQueueAuto"> Auto-play next queued song</label><button class="btn" id="rtrnMusicCueLibrary" type="button">Music library / upload</button></div>
-<p class="mini" id="rtrnMusicGuestStatus">Guest music: no live guest room</p>
-</section>
 <section id="rtrnScriptDock" aria-label="Private script plan under quick controls">
 <button class="btn" id="prompterButton" type="button" aria-controls="telepanel" aria-expanded="false">📝 Show Script / Plan</button>
 <div aria-label="Private show script and plan editor" class="telepanel hidden" id="telepanel">
@@ -948,6 +928,26 @@ body.output-mode #rtrnShowMusic{display:none!important}
   </div>
 </details>
 
+<section id="rtrnShowMusic" aria-label="Show music queue">
+<style>
+#rtrnShowMusic{grid-column:1/-1;display:grid;gap:5px;min-width:0;max-width:100%;margin:0;box-sizing:border-box;padding:7px;border:1px solid #76568c;border-radius:10px;background:#241733;color:#f4eaff}
+#rtrnShowMusic .rtrn-music-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+#rtrnShowMusic input[type=search],#rtrnShowMusic select{flex:1 1 155px;width:auto;min-width:0;max-width:100%;margin:0;min-height:44px}
+#rtrnShowMusic .btn{min-height:44px;padding:4px 8px;font-size:12px;white-space:normal}
+#rtrnShowMusic label{margin:0;font-size:12px;color:#f4eaff}
+#rtrnShowMusic input[type=checkbox]{width:auto;margin:0 5px 0 0}
+#rtrnShowMusic .mini{margin:0;overflow-wrap:anywhere;color:#e9d6f5}
+#rtrnShowMusic summary{cursor:pointer;font-size:13px;font-weight:700;padding:4px 0}
+#rtrnShowMusic #rtrnMusicCueStatus{font-weight:700}
+body.output-mode #rtrnShowMusic{display:none!important}
+</style>
+<div class="rtrn-music-row"><strong>🎵 Show music</strong><span class="mini" id="rtrnMusicCueStatus" role="status" aria-live="polite">No music selected</span></div>
+<div class="rtrn-music-row"><input type="search" id="rtrnMusicCueSearch" aria-label="Find music for this show" placeholder="Find a song…" autocomplete="off"><select id="rtrnMusicCueTrack" aria-label="Choose saved song"><option value="">Choose a saved song</option></select><button class="btn btn-green" id="rtrnMusicCuePlay" type="button" disabled>▶ Play song</button><button class="btn" id="rtrnMusicCueAdd" type="button" disabled>+ Queue</button></div>
+<div class="rtrn-music-row"><select id="rtrnMusicCueQueue" aria-label="Ordered show queue"><option value="">Queue is empty</option></select><button class="btn btn-green" id="rtrnMusicQueuePlay" type="button" disabled>▶ Play cue</button><button class="btn" id="rtrnMusicQueueNext" type="button" disabled>Next cue ⏭</button></div>
+<details id="rtrnMusicQueueEdit"><summary>Arrange show queue · <span id="rtrnMusicQueueCount">0 songs</span></summary><div class="rtrn-music-row"><button class="btn" id="rtrnMusicQueueUp" type="button" disabled>↑ Earlier</button><button class="btn" id="rtrnMusicQueueDown" type="button" disabled>↓ Later</button><button class="btn" id="rtrnMusicQueueRemove" type="button" disabled>Remove cue</button><button class="btn" id="rtrnMusicQueueClear" type="button" disabled>Clear queue</button></div><p class="mini">Choose a song above, add it to the queue, then arrange the cues. Removing cues does not delete saved songs.</p></details>
+<div class="rtrn-music-row"><label><input type="checkbox" id="rtrnMusicQueueAuto"> Auto-play next queued song</label><button class="btn" id="rtrnMusicCueLibrary" type="button">Music library / upload</button></div>
+<p class="mini" id="rtrnMusicGuestStatus">Guest music: no live guest room</p>
+</section>
 <div id="rtrnStageDirector" class="rtrn-stage-director" hidden aria-label="Stage Director brightness">
 <div class="rtrn-light-control" role="group" aria-label="Backdrop brightness"><span>Backdrop brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnBackdropLightMinus" aria-label="Decrease backdrop brightness">−</button><output id="rtrnBackdropLight" for="rtrnBackdropLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnBackdropLightPlus" aria-label="Increase backdrop brightness">+</button></div><input class="rtrn-light-slider" id="rtrnBackdropLightSlider" aria-label="Backdrop brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
 <div class="rtrn-light-control" role="group" aria-label="All camera and guest video brightness"><span>All seats brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnVideoLightMinus" aria-label="Decrease camera brightness">−</button><output id="rtrnVideoLight" for="rtrnVideoLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnVideoLightPlus" aria-label="Increase camera brightness">+</button></div><input class="rtrn-light-slider" id="rtrnVideoLightSlider" aria-label="Camera brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
