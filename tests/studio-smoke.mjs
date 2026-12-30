@@ -362,6 +362,42 @@ try {
     await p.locator('#closeScript').click();
     assert.deepEqual(errors,[],'No director console runtime errors');
     console.log('Live Director console: dock/restore controls, desktop and phone, music switch, script, FX, lighting and clean output passed.');
+    // Creator Spotlight has a measured tabletop and two dedicated seats, not
+    // the generic corner-camera layout.
+    await p.evaluate(()=>pickScene('music'));
+    const measureDesk=()=>p.evaluate(()=>{
+      const stage=document.getElementById('stage').getBoundingClientRect();
+      return ['cameraBox','rtrnSecondBox'].map(id=>{
+        const e=document.getElementById(id),b=e.getBoundingClientRect();
+        return {x:(b.left-stage.left)/stage.width*100,y:(b.top-stage.top)/stage.height*100,w:b.width/stage.width*100,h:b.height/stage.height*100,visible:!e.hidden&&b.width>0};
+      });
+    });
+    const closeTo=(actual,expected,msg)=>assert(Math.abs(actual-expected)<1,msg+': '+actual+' vs '+expected);
+    for(const [width,height] of [[1440,900],[390,844]]){
+      await p.setViewportSize({width,height});
+      await p.locator('#rtrnSeatQuick').selectOption('2');
+      const [host,guest]=await measureDesk();
+      for(const [seat,x] of [[host,29.5],[guest,50.5]]){
+        assert(seat.visible);closeTo(seat.x,x,'Creator Spotlight fitted horizontal position');
+        closeTo(seat.w,20,'Creator Spotlight two-seat width');
+        assert(seat.y+seat.h<=63.3&&seat.h>=25,'Both seats sit above the tabletop');
+      }
+      assert(host.x+host.w<guest.x,'Host and guest are distinct on the desktop');
+      await p.locator('#rtrnSeatQuick').selectOption('1');
+      const [solo,hiddenGuest]=await measureDesk();
+      assert(!hiddenGuest.visible,'Solo hides unused guest seat');
+      closeTo(solo.x+solo.w/2,50,'Solo host is centered on desk');
+      assert(solo.w>host.w&&solo.h>host.h&&solo.y+solo.h<=63.3,'Solo is larger without covering the desk');
+      await p.locator('#rtrnSeatQuick').selectOption('2');
+    }
+    await p.setViewportSize({width:1440,height:900});
+    await p.locator('#rtrnDirectorToggle').click();
+    const [dockedHost,dockedGuest]=await measureDesk();
+    closeTo(dockedHost.x,29.5,'Host stays fitted with Director panel open');
+    closeTo(dockedGuest.x,50.5,'Guest stays fitted with Director panel open');
+    await p.locator('#rtrnDirectorClose').click();
+    assert.deepEqual(errors,[],'No Creator Spotlight geometry errors');
+    console.log('Creator Spotlight: measured desktop, phone, larger centered solo and Director panel alignment passed.');
   }finally{await boxContext.close();}
   // Stage Director has its own disposable context and uses a synthetic solid camera frame.
   const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
@@ -1299,7 +1335,7 @@ try {
   assert(await page.locator('#rtrnSecondBox').isHidden(),'Fireside must remain a one-chair scene');
   console.log('Mobile Cozy Fireside camera clears headline, ticker and recording banner.');
   // The original desk, news and window sets also keep their visible cameras above overlays.
-  for(const [id,count] of [['original-podcast',1],['original-live',1],['news',2],['window-washers',2],['window-grandma',2],['window-robber',2],['window-sunset',2],['window-rain',2],['window-snow',2],['sunset-tribute',2],['window-grandma-robber',2],['window-cart-skateboard',2],['window-weather',2]]){
+  for(const [id,count] of [['original-podcast',1],['original-live',1],['news',2],['music',2],['window-washers',2],['window-grandma',2],['window-robber',2],['window-sunset',2],['window-rain',2],['window-snow',2],['sunset-tribute',2],['window-grandma-robber',2],['window-cart-skateboard',2],['window-weather',2]]){
     await chooseScene(page,id,true);
     if(count===2)await chooseAllSeats(page);
     await page.waitForFunction(count=>{
