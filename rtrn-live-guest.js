@@ -69,7 +69,7 @@
     peer.ontrack = e => {if(live()){incoming.addTrack(e.track);present();}};
     peer.onconnectionstatechange = () => {
       if(!live())return;
-      if(peer.connectionState==='connected'){clearTimeout(room.connectTimer);present();note('Guest connected in your current scene.');musicNote('shared with connected guest · use Music volume');}
+      if(peer.connectionState==='connected'){clearTimeout(room.connectTimer);present();note('Guest connected in your current scene.');musicNote('guest connected · use Music to room and Music volume');}
       if(['failed','disconnected'].includes(peer.connectionState)){note('Guest media disconnected. Try rejoining, or use the same Wi-Fi for a test.');musicNote('guest disconnected');}
     };
     try {
