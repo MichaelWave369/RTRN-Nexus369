@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { execFileSync, spawnSync } from 'node:child_process';
+// Run live guest audio and cue regressions before the longer studio suite.
+await import("./rtrn-live-guest.mjs");
 const html = await readFile(new URL('../index.html', import.meta.url));
 const beachAssetName='a_crisp_sunlit_photorealistic_beach_lounge_scene.png';
 const beachAsset=await readFile(new URL('../'+beachAssetName,import.meta.url));
@@ -2386,4 +2388,4 @@ await import("./movie-theater.mjs");
 
 await import("./outdoor-screens.mjs");
 
-await import("./rtrn-live-guest.mjs");
+
