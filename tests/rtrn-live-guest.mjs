@@ -76,14 +76,14 @@ try{
     // Use synthetic tones only: confirm the actual audio track handed to
     // WebRTC carries music while mic is muted, and verify cue sequencing.
     const names=['Juanita.wav','Opener.wav','Wrong guest.wav'];
-    function wave(hz){
-      const rate=8000,n=rate*6,b=new Uint8Array(44+n*2),v=new DataView(b.buffer);
+    function wave(hz,seconds=6){
+      const rate=8000,n=rate*seconds,b=new Uint8Array(44+n*2),v=new DataView(b.buffer);
       for(const [off,s] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<s.length;i++)b[off+i]=s.charCodeAt(i);
       v.setUint32(4,b.length-8,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,n*2,true);
       for(let i=0;i<n;i++)v.setInt16(44+i*2,8000*Math.sin(2*Math.PI*hz*i/rate),true);
       return Buffer.from(b);
     }
-    await page.locator('#musicUpload').setInputFiles(names.map((name,i)=>({name,mimeType:'audio/wav',buffer:wave(330+i*110)})));
+    await page.locator('#musicUpload').setInputFiles(names.map((name,i)=>({name,mimeType:'audio/wav',buffer:wave(330+i*110,name==='Opener.wav'?2:6)})));
     const cue=page.locator('#rtrnMusicCueTrack'),queue=page.locator('#rtrnMusicCueQueue');
     await page.waitForFunction(()=>document.getElementById('rtrnMusicCueTrack').options.length===4);
     const ids=await cue.evaluate(el=>Object.fromEntries([...el.options].map(o=>[o.text,o.value])));
@@ -93,9 +93,22 @@ try{
     assert.deepEqual(await queue.evaluate(el=>[...el.options].slice(1).map(o=>o.value)),[ids['Opener.wav'],ids['Juanita.wav']]);
     await page.locator('#rtrnMicQuick').click();
     assert(await page.locator('#rtrnSilentRecording').isChecked());
-    await queue.selectOption(ids['Juanita.wav']);
-    await page.locator('#rtrnMusicQueuePlay').click();
-    await page.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
+    // Confirm real playback (play() can unpause before metadata is ready).
+    const waitPlaying=name=>page.waitForFunction(name=>{
+      const p=document.getElementById('musicPlayer');
+      return document.getElementById('nowPlaying').textContent.includes(name)&&
+        Number.isFinite(p.duration)&&p.duration>0&&p.readyState>=2&&!p.paused&&!p.ended&&p.currentTime>0;
+    },name);
+    const playCue=async name=>{
+      await queue.selectOption(ids[name]);await page.locator('#rtrnMusicQueuePlay').click();
+      await waitPlaying(name);
+    };
+    const waitFinished=name=>page.waitForFunction(name=>{
+      const p=document.getElementById('musicPlayer');
+      return p.ended&&document.getElementById('nowPlaying').textContent.includes(name)&&
+        document.getElementById('rtrnMusicCueStatus').textContent.startsWith('Finished: '+name);
+    },name);
+    await playCue('Juanita.wav');
     assert(await page.evaluate(()=>window.rtrnSentAudioTrack?.readyState==='live'&&window.rtrnSentAudioTrack.enabled));
     await page.evaluate(async()=>{
       const ctx=new AudioContext();await ctx.resume();
@@ -108,23 +121,19 @@ try{
     await page.locator('#rtrnStopMusicQuick').click();
     await page.waitForFunction(()=>window.rtrnTestRms()<0.005);
     assert(await page.evaluate(()=>window.rtrnSentAudioTrack.readyState==='live'),'Mute/Stop must not kill the guest audio track');
+    console.log((mobile?'Phone':'Desktop')+' guest outbound music plays with mic muted and stops without disconnecting the track.');
     assert(!await page.locator('#rtrnMusicQueueAuto').isChecked());
-    await queue.selectOption(ids['Opener.wav']);
-    await page.locator('#rtrnMusicQueuePlay').click();
-    await page.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
-    const finish=()=>page.evaluate(()=>{const p=document.getElementById('musicPlayer');p.currentTime=p.duration-.08});
-    await finish();
-    await page.waitForFunction(()=>document.getElementById('musicPlayer').ended);
+    await playCue('Opener.wav');
+    // Let the short local WAV finish naturally. Do not seek using an
+    // uninitialized duration or manually dispatch an ended event.
+    await waitFinished('Opener.wav');
     assert.match(await page.locator('#nowPlaying').textContent(),/Opener.wav/);
     await page.locator('#rtrnMusicQueueAuto').check();
-    await queue.selectOption(ids['Opener.wav']);
-    await page.locator('#rtrnMusicQueuePlay').click();
-    await page.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
-    await finish();
-    await page.waitForFunction(()=>document.getElementById('nowPlaying').textContent.includes('Juanita.wav')&&!document.getElementById('musicPlayer').paused);
-    await finish();
-    await page.waitForFunction(()=>document.getElementById('musicPlayer').ended);
+    await playCue('Opener.wav');
+    await waitPlaying('Juanita.wav');
+    await waitFinished('Juanita.wav');
     assert.match(await page.locator('#nowPlaying').textContent(),/Juanita.wav/,'Queue must end without playing another guest song');
+    console.log((mobile?'Phone':'Desktop')+' ordered music cues, opt-in auto-play and final cue stop passed.');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await page.evaluate(()=>window.rtrnTestAudioCtx.close());
     const selected=await scene.textContent();
