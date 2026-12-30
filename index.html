@@ -888,6 +888,26 @@ body.output-mode .rtrn-seat-light-fold,body.output-mode .rtrn-seat-light{display
   </select>
   <span id="rtrnCharacterVoiceStatus" role="status" hidden></span>
 </div></div>
+<section id="rtrnShowMusic" aria-label="Show music queue">
+<style>
+#rtrnShowMusic{display:grid;gap:5px;min-width:0;margin:6px 0;padding:7px;border:1px solid #76568c;border-radius:10px;background:#241733;color:#f4eaff}
+#rtrnShowMusic .rtrn-music-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+#rtrnShowMusic input[type=search],#rtrnShowMusic select{flex:1 1 155px;width:auto;min-width:0;max-width:100%;margin:0;min-height:42px}
+#rtrnShowMusic .btn{min-height:42px;padding:4px 8px;font-size:12px;white-space:nowrap}
+#rtrnShowMusic label{margin:0;font-size:12px;color:#f4eaff}
+#rtrnShowMusic input[type=checkbox]{width:auto;margin:0 5px 0 0}
+#rtrnShowMusic .mini{margin:0;overflow-wrap:anywhere;color:#e9d6f5}
+#rtrnShowMusic summary{cursor:pointer;font-size:13px;font-weight:700;padding:4px 0}
+#rtrnShowMusic #rtrnMusicCueStatus{font-weight:700}
+body.output-mode #rtrnShowMusic{display:none!important}
+</style>
+<div class="rtrn-music-row"><strong>🎵 Show music</strong><span class="mini" id="rtrnMusicCueStatus" role="status" aria-live="polite">No music selected</span></div>
+<div class="rtrn-music-row"><input type="search" id="rtrnMusicCueSearch" aria-label="Find music for this show" placeholder="Find a song…" autocomplete="off"><select id="rtrnMusicCueTrack" aria-label="Choose saved song"><option value="">Choose a saved song</option></select><button class="btn btn-green" id="rtrnMusicCuePlay" type="button" disabled>▶ Play song</button><button class="btn" id="rtrnMusicCueAdd" type="button" disabled>+ Queue</button></div>
+<div class="rtrn-music-row"><select id="rtrnMusicCueQueue" aria-label="Ordered show queue"><option value="">Queue is empty</option></select><button class="btn btn-green" id="rtrnMusicQueuePlay" type="button" disabled>▶ Play cue</button><button class="btn" id="rtrnMusicQueueNext" type="button" disabled>Next cue ⏭</button></div>
+<details id="rtrnMusicQueueEdit"><summary>Arrange show queue · <span id="rtrnMusicQueueCount">0 songs</span></summary><div class="rtrn-music-row"><button class="btn" id="rtrnMusicQueueUp" type="button" disabled>↑ Earlier</button><button class="btn" id="rtrnMusicQueueDown" type="button" disabled>↓ Later</button><button class="btn" id="rtrnMusicQueueRemove" type="button" disabled>Remove cue</button><button class="btn" id="rtrnMusicQueueClear" type="button" disabled>Clear queue</button></div><p class="mini">Choose a song above, add it to the queue, then arrange the cues. Removing cues does not delete saved songs.</p></details>
+<div class="rtrn-music-row"><label><input type="checkbox" id="rtrnMusicQueueAuto"> Auto-play next queued song</label><button class="btn" id="rtrnMusicCueLibrary" type="button">Music library / upload</button></div>
+<p class="mini" id="rtrnMusicGuestStatus">Guest music: no live guest room</p>
+</section>
 <section id="rtrnScriptDock" aria-label="Private script plan under quick controls">
 <button class="btn" id="prompterButton" type="button" aria-controls="telepanel" aria-expanded="false">📝 Show Script / Plan</button>
 <div aria-label="Private show script and plan editor" class="telepanel hidden" id="telepanel">
@@ -1144,7 +1164,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <div class="media-player">
 <div class="media-nowplaying" id="nowPlaying">No music selected</div>
 <audio controls="" id="musicPlayer" preload="metadata"></audio>
-<div class="media-player-controls"><button class="btn" id="musicPrev" type="button">⏮ Previous</button><button class="btn" id="musicNext" type="button">Next ⏭</button><label class="media-loop"><input checked="" id="musicLoop" type="checkbox"/> Continue playlist</label></div>
+<div class="media-player-controls"><button class="btn" id="musicPrev" type="button">⏮ Previous</button><button class="btn" id="musicNext" type="button">Next ⏭</button><label class="media-loop"><input id="musicLoop" type="checkbox"/> Auto-play next queued song</label></div>
 </div>
 <details class="music-queue-fold" id="musicPlaylistFold">
 <summary><span class="music-queue-title"><strong>🎵 Saved Playlist — Select a Song</strong><small id="musicPlaylistSummary">0 saved tracks • tap arrow to view</small></span><span aria-hidden="true" class="music-queue-chevron">⌄</span></summary>
@@ -3215,6 +3235,50 @@ const DB_NAME='RTRN_Show_Media_V1', STORE='media';
 let dbPromise, music=[], photos=[], musicPage=60, photoPage=40;
 let currentId=null, musicURL=null, photoUrls=new Map(), photoPending=new Map();
 let musicRequest=0, musicPending=false;
+ const queueKey='rtrn-show-music-queue-v1';
+ let showQueue=[];
+ try{const saved=JSON.parse(localStorage.getItem(queueKey)||'[]');if(Array.isArray(saved))showQueue=[...new Set(saved.filter(id=>typeof id==='string'))]}catch(_){}
+ function saveQueue(){try{localStorage.setItem(queueKey,JSON.stringify(showQueue))}catch(_){}}
+ function queueItems(){return showQueue.map(id=>music.find(x=>x.id===id)).filter(Boolean)}
+ function cueStatus(message){$('rtrnMusicCueStatus').textContent=message}
+ function nextQueuedId(){const i=showQueue.indexOf(currentId);return i<0?showQueue[0]:showQueue[i+1]}
+ function updateCueButtons(){
+   const track=$('rtrnMusicCueTrack').value,id=$('rtrnMusicCueQueue').value,i=showQueue.indexOf(id);
+   $('rtrnMusicCuePlay').disabled=!track;$('rtrnMusicCueAdd').disabled=!track||showQueue.includes(track);
+   $('rtrnMusicQueuePlay').disabled=i<0;$('rtrnMusicQueueNext').disabled=!nextQueuedId();
+   $('rtrnMusicQueueUp').disabled=i<=0;$('rtrnMusicQueueDown').disabled=i<0||i===showQueue.length-1;
+   $('rtrnMusicQueueRemove').disabled=i<0;$('rtrnMusicQueueClear').disabled=!showQueue.length;
+ }
+ function renderCue(selectedId){
+   const picker=$('rtrnMusicCueTrack'),old=picker.value,search=$('rtrnMusicCueSearch').value.trim().toLowerCase();
+   picker.replaceChildren(new Option('Choose a saved song',''));
+   for(const item of music.filter(x=>x.name.toLowerCase().includes(search)))picker.add(new Option(item.name,item.id));
+   if(Array.from(picker.options).some(x=>x.value===old))picker.value=old;
+   const queue=$('rtrnMusicCueQueue'),selected=selectedId??queue.value;
+   queue.replaceChildren(new Option(showQueue.length?'Choose a queued cue':'Queue is empty',''));
+   queueItems().forEach((item,i)=>queue.add(new Option((i+1)+'. '+(item.id===currentId?'▶ ':'')+item.name,item.id)));
+   if(showQueue.includes(selected))queue.value=selected;
+   $('rtrnMusicQueueCount').textContent=showQueue.length+' song'+(showQueue.length===1?'':'s');
+   updateCueButtons();
+ }
+ function changeQueue(selected){saveQueue();renderCue(selected)}
+ function addCue(id){if(!music.some(x=>x.id===id)||showQueue.includes(id))return;showQueue.push(id);changeQueue(id)}
+ function moveCue(delta){const id=$('rtrnMusicCueQueue').value,i=showQueue.indexOf(id),j=i+delta;if(i<0||j<0||j>=showQueue.length)return;[showQueue[i],showQueue[j]]=[showQueue[j],showQueue[i]];changeQueue(id)}
+ function playNextCue(){const id=nextQueuedId();if(id)void playMusic(id)}
+ $('rtrnMusicCueSearch').addEventListener('input',()=>renderCue());
+ for(const id of ['rtrnMusicCueTrack','rtrnMusicCueQueue'])$(id).addEventListener('change',updateCueButtons);
+ $('rtrnMusicCuePlay').addEventListener('click',()=>playMusic($('rtrnMusicCueTrack').value));
+ $('rtrnMusicCueAdd').addEventListener('click',()=>addCue($('rtrnMusicCueTrack').value));
+ $('rtrnMusicQueuePlay').addEventListener('click',()=>playMusic($('rtrnMusicCueQueue').value));
+ $('rtrnMusicQueueNext').addEventListener('click',playNextCue);
+ $('rtrnMusicQueueUp').addEventListener('click',()=>moveCue(-1));
+ $('rtrnMusicQueueDown').addEventListener('click',()=>moveCue(1));
+ $('rtrnMusicQueueRemove').addEventListener('click',()=>{const id=$('rtrnMusicCueQueue').value;showQueue=showQueue.filter(x=>x!==id);changeQueue('')});
+ $('rtrnMusicQueueClear').addEventListener('click',()=>{showQueue=[];changeQueue('')});
+ $('rtrnMusicCueLibrary').addEventListener('click',()=>{$('rtrnMusicTab').click();$('mediaLibraryFold').open=true;$('mediaLibraryFold').scrollIntoView({block:'nearest'})});
+ for(const id of ['musicLoop','rtrnMusicQueueAuto'])$(id).addEventListener('change',e=>{$('musicLoop').checked=$('rtrnMusicQueueAuto').checked=e.target.checked});
+ $('musicLoop').checked=$('rtrnMusicQueueAuto').checked=false;
+ window.RTRNOpenMusicCue=()=>{$('rtrnShowMusic').scrollIntoView({block:'nearest'});$('rtrnMusicCueTrack').focus({preventScroll:true})};
 const musicSignalKey='rtrn-exclusive-music-signal';
 function signalMusic(){try{localStorage.setItem(musicSignalKey,Date.now()+':'+Math.random())}catch(_){}}
 // Retire the entire old media pipeline, not just its playback position.
@@ -3234,6 +3298,7 @@ function stopMusic(broadcast=true,keepSelection=true){
     replaceMusicPlayer(keepSelection?musicURL:null);
   else if(keepSelection&&musicURL)player.src=musicURL;
   if(broadcast)signalMusic();
+   cueStatus(keepSelection&&currentId?'Stopped: '+(music.find(x=>x.id===currentId)?.name||'selected song'):'No music selected');
 }
 window.addEventListener('storage',e=>{if(e.key===musicSignalKey&&e.newValue){stopMusic(false);quietOtherPlayback();}});
 // A saved-show preview can keep sounding even after switching workspaces.
@@ -3253,7 +3318,7 @@ function quietOtherPlayback(all=false){
   }
 }
 window.RTRNStopMusic=()=>{stopMusic();quietOtherPlayback(true);};
-document.addEventListener('play',e=>{if(e.target===$('musicPlayer')&&!e.target.paused){quietOtherPlayback();signalMusic()}},true);
+document.addEventListener('play',e=>{if(e.target===$('musicPlayer')&&!e.target.paused){quietOtherPlayback();signalMusic();if(currentId)cueStatus('Playing: '+(music.find(x=>x.id===currentId)?.name||'selected song'))}},true);
 let mediaChannel=null;
 const mediaVideoUrls=new Map();
 try {mediaChannel=new BroadcastChannel('rtrn-show-media');mediaChannel.onmessage=()=>refresh();}catch(e){}
@@ -3352,12 +3417,13 @@ function renderMusic(){
   const meta=document.createElement('div');meta.className='media-meta';meta.textContent=shortSize(item.size)+' • saved '+new Date(item.addedAt).toLocaleDateString();
   const actions=document.createElement('div');actions.className='media-actions';
   addAction(actions,'▶ Play',()=>playMusic(item.id),'primary');
+   addAction(actions,'+ Queue',()=>addCue(item.id));
   addAction(actions,'Rename',()=>renameMedia(item));
   addAction(actions,'⬇ Save',()=>downloadMedia(item));
   addAction(actions,'✖ Delete',()=>deleteMedia(item),'delete');
   card.append(title,meta,actions);list.append(card);
  }
- $('moreMusic').hidden=arr.length<=musicPage;
+ $('moreMusic').hidden=arr.length<=musicPage;renderCue();
 }
 async function playMusic(id){
  stopMusic(false,false);quietOtherPlayback();const request=musicRequest;musicPending=true;
@@ -3367,16 +3433,17 @@ async function playMusic(id){
   const player=$('musicPlayer');
   if(musicURL)URL.revokeObjectURL(musicURL);
   musicURL=URL.createObjectURL(item.blob);player.src=musicURL;currentId=id;
-  $('nowPlaying').textContent='🎵 Now playing: '+item.name;
+  $('nowPlaying').textContent='🎵 Now playing: '+item.name;cueStatus('Playing: '+item.name);renderCue(showQueue.includes(id)?id:undefined);
   await player.play();if(request!==musicRequest||player!==$('musicPlayer'))return;
   renderMusic();status('Playing '+item.name);
- }catch(e){if(request===musicRequest)status('Could not play that track: '+e.message,true);}
+ }catch(e){if(request===musicRequest){cueStatus('Could not play: '+e.message);status('Could not play that track: '+e.message,true);}}
  finally{if(request===musicRequest)musicPending=false;}
 }
-function playAdjacent(delta,autoplay=false){const list=filteredMusic();if(!list.length)return;let i=list.findIndex(x=>x.id===currentId);let next=i+delta;if(i<0)next=0;if(next<0||next>=list.length){if(!$('musicLoop').checked)return;next=(next+list.length)%list.length;}playMusic(list[next].id);}
+function playAdjacent(delta){const list=showQueue.length?queueItems():filteredMusic();if(!list.length)return;const i=list.findIndex(x=>x.id===currentId),next=i<0?0:i+delta;if(next>=0&&next<list.length)playMusic(list[next].id);}
 $('musicPlaylistFold').addEventListener('toggle',()=>{const node=$('musicPlaylistSummary');if(node)node.textContent=node.textContent.replace(/tap arrow to (?:close|view)/, 'tap arrow to '+($('musicPlaylistFold').open?'close':'view'));}); $('musicPrev').addEventListener('click',()=>playAdjacent(-1));$('musicNext').addEventListener('click',()=>playAdjacent(1));
-document.addEventListener('ended',e=>{if(e.target===$('musicPlayer')&&!musicPending&&e.target.ended&&$('musicLoop').checked)playAdjacent(1,true)},true);
-document.addEventListener('error',e=>{if(e.target===$('musicPlayer')&&currentId&&e.target.error)status('This browser could not decode the selected audio. Try an MP3 or WAV file.',true)},true);
+document.addEventListener('ended',e=>{if(e.target!==$('musicPlayer')||musicPending||!e.target.ended)return;const i=showQueue.indexOf(currentId);if($('musicLoop').checked&&i>=0&&i+1<showQueue.length){void playMusic(showQueue[i+1]);return}cueStatus('Finished: '+(music.find(x=>x.id===currentId)?.name||'song')+' · waiting for your next cue')},true);
+document.addEventListener('pause',e=>{if(e.target===$('musicPlayer')&&currentId&&!musicPending&&!e.target.ended)cueStatus('Paused: '+(music.find(x=>x.id===currentId)?.name||'selected song'))},true);
+ document.addEventListener('error',e=>{if(e.target===$('musicPlayer')&&currentId&&e.target.error)status('This browser could not decode the selected audio. Try an MP3 or WAV file.',true)},true);
 $('musicSearch').addEventListener('input',()=>{musicPage=60;renderMusic()});$('moreMusic').addEventListener('click',()=>{musicPage+=60;renderMusic()});
 function renderFrameTargets(){
  const el=$('photoFrameTarget'),prev=el.value;el.replaceChildren();
@@ -3407,9 +3474,9 @@ function renderPhotos(){
 }
 $('photoSearch').addEventListener('input',()=>{photoPage=40;renderPhotos()});$('morePhotos').addEventListener('click',()=>{photoPage+=40;renderPhotos()});
 async function renameMedia(item){const next=prompt('Rename '+item.kind+':',item.name);if(next===null)return;try{await rename(item.id,next);await refresh()}catch(e){status(e.message,true)}}
-async function deleteMedia(item){if(!confirm('Delete "'+item.name+'" from this device? Make a backup first if you need it.'))return;try{await remove(item.id);if(currentId===item.id){stopMusic(false,false);$('musicPlayer').removeAttribute('src');$('musicPlayer').load();currentId=null;$('nowPlaying').textContent='No music selected';if(musicURL)URL.revokeObjectURL(musicURL);musicURL=null;}await refresh();status('Deleted '+item.name+'.')}catch(e){status('Could not delete: '+e.message,true)}}
+async function deleteMedia(item){if(!confirm('Delete "'+item.name+'" from this device? Make a backup first if you need it.'))return;try{await remove(item.id);if(currentId===item.id){stopMusic(false,false);$('musicPlayer').removeAttribute('src');$('musicPlayer').load();currentId=null;$('nowPlaying').textContent='No music selected';cueStatus('No music selected');if(musicURL)URL.revokeObjectURL(musicURL);musicURL=null;}await refresh();status('Deleted '+item.name+'.')}catch(e){status('Could not delete: '+e.message,true)}}
 async function downloadMedia(item){try{const record=await getItem(item.id);if(!record)throw new Error('File not found.');saveFile(record.blob,record.name);status('Downloading '+record.name)}catch(e){status(e.message,true)}}
-async function refresh(){try{const [m,p]=await Promise.all([list('music'),list('photo')]);music=m;photos=p;renderMusic();renderPhotos();window.dispatchEvent(new CustomEvent('rtrn-library-list-ready',{detail:{photos:p}}));}catch(e){status('Cannot access saved media: '+e.message+'. Try Chrome or Edge outside private browsing.',true)}}
+async function refresh(){try{const [m,p]=await Promise.all([list('music'),list('photo')]);music=m;photos=p;const valid=new Set(music.map(x=>x.id));const remaining=showQueue.filter(id=>valid.has(id));if(remaining.length!==showQueue.length){showQueue=remaining;saveQueue()}renderMusic();renderPhotos();window.dispatchEvent(new CustomEvent('rtrn-library-list-ready',{detail:{photos:p}}));}catch(e){status('Cannot access saved media: '+e.message+'. Try Chrome or Edge outside private browsing.',true)}}
 const sceneStatus=$('sceneStatus');if(sceneStatus)new MutationObserver(()=>renderFrameTargets()).observe(sceneStatus,{childList:true,characterData:true,subtree:true});window.addEventListener('rtrn-frame-targets-changed',renderFrameTargets);
 /* Portable ZIP backups, using uncompressed ZIP entries so it works offline without dependencies. */
 const encoder=new TextEncoder(), decoder=new TextDecoder();
@@ -7028,7 +7095,7 @@ refresh();
   $('rtrnLiveQuick').addEventListener('click',()=>pickScene('original-live'));
   $('rtrnMusicQuick').addEventListener('click',()=>{
     const player=$('musicPlayer');
-    if(!player.src){$('rtrnMusicTab').click();$('mediaLibraryFold').open=true;return}
+    if(!player.src){window.RTRNOpenMusicCue?.();return}
     if(player.paused)player.play().catch(()=>{});
     else window.RTRNStopMusic?.();
   });
@@ -7346,6 +7413,7 @@ refresh();
   }
   let raf=0,recorder=null,chunks=[],recordStream=null,micStream=null,outputURL='',startTime=0;
   let audioCtx=null,destination=null,voiceGain=null,micSource=null;
+   let guestCallMix=null;
   const guestMicTracks=new Set();
   const mixKey="rtrn-audio-mix-v1";let mix={voice:100,music:50};try{mix={...mix,...JSON.parse(localStorage.getItem(mixKey)||"{}")}}catch(_){}
   const level=(v,fallback,max=100)=>Number.isFinite(Number(v))?Math.max(0,Math.min(max,Number(v))):fallback;
@@ -7393,7 +7461,7 @@ refresh();
   function applyMix(){
     mix.voice=level(mix.voice,100,200);mix.music=level(mix.music,50);
     $('rtrnVoiceLevel').textContent=mix.voice+'%';$('rtrnMusicLevel').textContent=mix.music+'%';
-    setGain(voiceBus,mix.voice/100);setGain(musicBus,mix.music/100);
+    setGain(voiceBus,mix.voice/100);setGain(musicBus,mix.music/100);setGain(guestCallMix?.micGain,mix.voice/100);
     remoteAudio.volume=Math.min(1,mix.voice/100);
     // HTML volume is only the fallback before the Web Audio music bus is wired.
     if(!wired.has($('musicPlayer')))try{$('musicPlayer').volume=mix.music/100}catch(_){}
@@ -7584,6 +7652,24 @@ refresh();
     remoteVoiceSource.connect(voiceGain);
   }
   window.RTRNLiveGuestBridge={
+    async prepareGuestAudio(){
+      ensureAudio();await audioCtx.resume();
+      if(audioCtx.state!=='running')throw Error('Audio is not running. Tap Create guest room again.');
+      connectAudio($('musicPlayer'));
+    },
+    // Mix-minus: only the local mic and music bus reach the guest. The
+    // incoming guest and the recording/monitor outputs are never connected.
+    createGuestAudio(mic){
+      const dest=audioCtx.createMediaStreamDestination(),source=audioCtx.createMediaStreamSource(mic),micGain=audioCtx.createGain(),limiter=audioCtx.createDynamicsCompressor();
+      const call={stream:dest.stream,micGain,close(){
+        source.disconnect();micGain.disconnect();musicBus.disconnect(limiter);limiter.disconnect();
+        dest.stream.getTracks().forEach(track=>track.stop());
+        if(guestCallMix===call)guestCallMix=null;
+      }};
+      limiter.threshold.value=-6;limiter.knee.value=0;limiter.ratio.value=8;
+      source.connect(micGain);micGain.connect(limiter);musicBus.connect(limiter);limiter.connect(dest);
+      guestCallMix=call;applyMix();return call;
+    },
     async getCamera(){if(!stream)await toggleCamera();return stream;},
     async getMic(){const media=await navigator.mediaDevices.getUserMedia({audio:micConstraints(),video:false});for(const track of media.getAudioTracks()){track.enabled=!$("rtrnSilentRecording").checked;guestMicTracks.add(track);track.addEventListener("ended",()=>guestMicTracks.delete(track),{once:true});}return media;},
     attach(media){

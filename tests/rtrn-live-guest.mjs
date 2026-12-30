@@ -19,7 +19,7 @@ try{
       // Deterministic synthetic peer media; real Internet ICE is not under test.
       window.RTCPeerConnection=class{
         connectionState='new';
-        addTrack(){}
+        addTrack(track){if(track.kind==='audio')window.rtrnSentAudioTrack=track;}
         async createOffer(){return {type:'offer',sdp:'test'};}
         async setLocalDescription(d){this.localDescription=d;}
         async setRemoteDescription(d){
@@ -73,13 +73,73 @@ try{
       assert(await page.locator('#rtrnRemoteGuestBox').isVisible(),'Guest lost after switching to '+id);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
+    // Use synthetic tones only: confirm the actual audio track handed to
+    // WebRTC carries music while mic is muted, and verify cue sequencing.
+    const names=['Juanita.wav','Opener.wav','Wrong guest.wav'];
+    function wave(hz){
+      const rate=8000,n=rate*6,b=new Uint8Array(44+n*2),v=new DataView(b.buffer);
+      for(const [off,s] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<s.length;i++)b[off+i]=s.charCodeAt(i);
+      v.setUint32(4,b.length-8,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,n*2,true);
+      for(let i=0;i<n;i++)v.setInt16(44+i*2,8000*Math.sin(2*Math.PI*hz*i/rate),true);
+      return Buffer.from(b);
+    }
+    await page.locator('#musicUpload').setInputFiles(names.map((name,i)=>({name,mimeType:'audio/wav',buffer:wave(330+i*110)})));
+    const cue=page.locator('#rtrnMusicCueTrack'),queue=page.locator('#rtrnMusicCueQueue');
+    await page.waitForFunction(()=>document.getElementById('rtrnMusicCueTrack').options.length===4);
+    const ids=await cue.evaluate(el=>Object.fromEntries([...el.options].map(o=>[o.text,o.value])));
+    for(const name of ['Juanita.wav','Opener.wav']){await cue.selectOption(ids[name]);await page.locator('#rtrnMusicCueAdd').click();}
+    await page.locator('#rtrnMusicQueueEdit > summary').click();
+    await page.locator('#rtrnMusicQueueUp').click();
+    assert.deepEqual(await queue.evaluate(el=>[...el.options].slice(1).map(o=>o.value)),[ids['Opener.wav'],ids['Juanita.wav']]);
+    await page.locator('#rtrnMicQuick').click();
+    assert(await page.locator('#rtrnSilentRecording').isChecked());
+    await queue.selectOption(ids['Juanita.wav']);
+    await page.locator('#rtrnMusicQueuePlay').click();
+    await page.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
+    assert(await page.evaluate(()=>window.rtrnSentAudioTrack?.readyState==='live'&&window.rtrnSentAudioTrack.enabled));
+    await page.evaluate(async()=>{
+      const ctx=new AudioContext();await ctx.resume();
+      const src=ctx.createMediaStreamSource(new MediaStream([window.rtrnSentAudioTrack])),analyser=ctx.createAnalyser();
+      src.connect(analyser);window.rtrnTestRms=()=>{const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);return Math.sqrt(data.reduce((sum,v)=>sum+v*v,0)/data.length)};
+      window.rtrnTestAudioCtx=ctx;
+    });
+    await page.waitForFunction(()=>window.rtrnTestRms()>0.025);
+    assert.match(await page.locator('#rtrnMusicCueStatus').textContent(),/Juanita.wav/);
+    await page.locator('#rtrnStopMusicQuick').click();
+    await page.waitForFunction(()=>window.rtrnTestRms()<0.005);
+    assert(await page.evaluate(()=>window.rtrnSentAudioTrack.readyState==='live'),'Mute/Stop must not kill the guest audio track');
+    assert(!await page.locator('#rtrnMusicQueueAuto').isChecked());
+    await queue.selectOption(ids['Opener.wav']);
+    await page.locator('#rtrnMusicQueuePlay').click();
+    await page.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
+    const finish=()=>page.evaluate(()=>{const p=document.getElementById('musicPlayer');p.currentTime=p.duration-.08});
+    await finish();
+    await page.waitForFunction(()=>document.getElementById('musicPlayer').ended);
+    assert.match(await page.locator('#nowPlaying').textContent(),/Opener.wav/);
+    await page.locator('#rtrnMusicQueueAuto').check();
+    await queue.selectOption(ids['Opener.wav']);
+    await page.locator('#rtrnMusicQueuePlay').click();
+    await page.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
+    await finish();
+    await page.waitForFunction(()=>document.getElementById('nowPlaying').textContent.includes('Juanita.wav')&&!document.getElementById('musicPlayer').paused);
+    await finish();
+    await page.waitForFunction(()=>document.getElementById('musicPlayer').ended);
+    assert.match(await page.locator('#nowPlaying').textContent(),/Juanita.wav/,'Queue must end without playing another guest song');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await page.evaluate(()=>window.rtrnTestAudioCtx.close());
     const selected=await scene.textContent();
     await page.locator('#rtrnLiveGuestEnd').click();
     await page.waitForFunction(()=>/ended/.test(document.getElementById('rtrnLiveGuestStatus').textContent));
     assert.equal(await scene.textContent(),selected);
     assert(closed&&offered);
+    assert(await page.evaluate(()=>window.rtrnSentAudioTrack.readyState==='ended'),'End room releases outbound audio track');
     assert(await page.locator('#rtrnRemoteGuestBox').isHidden());
     assert.equal(await page.locator('#rtrnLiveGuestLink').inputValue(),'');
+    assert.deepEqual(errors,[]);
+    await page.reload();
+    await page.waitForFunction(()=>document.getElementById('rtrnMusicCueQueue').options.length===3);
+    assert.deepEqual(await queue.evaluate(el=>[...el.options].slice(1).map(o=>o.value)),[ids['Opener.wav'],ids['Juanita.wav']]);
+    assert(!await page.locator('#rtrnMusicQueueAuto').isChecked(),'Automatic playback resets to off for a new show');
     assert.deepEqual(errors,[]);
     await context.close();
     console.log((mobile?'Phone-sized':'Desktop')+' guest flow keeps the chosen scene and supports scene changes.');

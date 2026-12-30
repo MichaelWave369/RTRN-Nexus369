@@ -6,6 +6,7 @@
   const bridge = window.RTRNLiveGuestBridge;
   let current = null, creating = false;
   const note = message => { $('rtrnLiveGuestStatus').textContent = message; };
+  const musicNote=message=>{$('rtrnMusicGuestStatus').textContent='Guest music: '+message;};
   const link = room => new URL('/guest.html?room=' + encodeURIComponent(room.code), hosted).href;
   const route = room => '/api/rooms/' + encodeURIComponent(room.code);
   async function api(path, options = {}, room = null) {
@@ -34,18 +35,19 @@
   function clearPeer(room) {
     clearTimeout(room.connectTimer);
     room.peer?.close(); room.peer = null; room.ice = [];
-    bridge.detach(); $('rtrnLiveGuestListen').hidden = true;
+    bridge.detach(); $('rtrnLiveGuestListen').hidden = true;musicNote(current===room?'room ready · waiting for guest':'no live guest room');
   }
   function clearRoom(room) {
     current = null; clearTimeout(room.pollTimer); clearPeer(room);
+    room.outbound.close();musicNote('no live guest room');
     for (const track of room.mic.getTracks()) track.stop();
     show();
   }
   async function beginPeer(room) {
     if (current !== room || room.peer) return;
     const camera = room.camera.getVideoTracks().find(t=>t.readyState==='live');
-    const mic = room.mic.getAudioTracks().find(t=>t.readyState==='live');
-    if (!camera || !mic) { note('Your camera or microphone stopped. End this guest room and create a new one.'); return; }
+    const mic = room.outbound.stream.getAudioTracks().find(t=>t.readyState==='live');
+    if (!camera || !mic || !room.mic.getAudioTracks().some(t=>t.readyState==='live')) { note('Your camera or microphone stopped. End this guest room and create a new one.'); return; }
     const peer = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
     let offerSent=false;
     const hostIce=[];
@@ -67,8 +69,8 @@
     peer.ontrack = e => {if(live()){incoming.addTrack(e.track);present();}};
     peer.onconnectionstatechange = () => {
       if(!live())return;
-      if(peer.connectionState==='connected'){clearTimeout(room.connectTimer);present();note('Guest connected in your current scene.');}
-      if(['failed','disconnected'].includes(peer.connectionState))note('Guest media disconnected. Try rejoining, or use the same Wi-Fi for a test.');
+      if(peer.connectionState==='connected'){clearTimeout(room.connectTimer);present();note('Guest connected in your current scene.');musicNote('shared with connected guest · use Music volume');}
+      if(['failed','disconnected'].includes(peer.connectionState)){note('Guest media disconnected. Try rejoining, or use the same Wi-Fi for a test.');musicNote('guest disconnected');}
     };
     try {
       await peer.setLocalDescription(await peer.createOffer());
@@ -83,7 +85,7 @@
     } catch(err){if(live()){clearPeer(room);throw err;}}
   }
   async function onSignal(room,message){
-    if(message.type==='joined'){clearPeer(room);await beginPeer(room);}
+    if(message.type==='joined'){clearPeer(room);musicNote('connecting…');await beginPeer(room);}
     else if(message.type==='answer'&&room.peer){
       await room.peer.setRemoteDescription(message.data);
       for(const candidate of room.ice.splice(0))await room.peer.addIceCandidate(candidate).catch(()=>{});
@@ -111,17 +113,19 @@
   async function create(){
     if(creating||current)return;
     creating=true;show();note('Checking camera and microphone permissions…');
-    let mic;
+    let mic,outbound;
     try{
       if(!window.RTCPeerConnection||!navigator.mediaDevices?.getUserMedia)throw new Error('Open the live studio in Chrome or Edge and allow camera and microphone.');
+      await bridge.prepareGuestAudio();
       const camera=await bridge.getCamera();
       if(!camera?.getVideoTracks().length)throw new Error('Allow camera access and try again.');
       mic=await bridge.getMic();
+      outbound=bridge.createGuestAudio(mic);
       const data=await api('/api/rooms',{method:'POST',body:'{}'});
       if(!data.code||!data.hostKey)throw new Error('No room was created.');
-      current={...data,camera,mic,since:0,ice:[],peer:null};
+      current={...data,camera,mic,outbound,since:0,ice:[],peer:null};musicNote('room ready · waiting for guest');
       note('Room ready. Copy the invitation and send it to your guest.');poll(current);
-    }catch(err){mic?.getTracks().forEach(t=>t.stop());note('Could not start a guest room: '+err.message);}
+    }catch(err){outbound?.close();mic?.getTracks().forEach(t=>t.stop());note('Could not start a guest room: '+err.message);}
     finally{creating=false;show();}
   }
   async function end(){
