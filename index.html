@@ -3439,7 +3439,7 @@ async function playMusic(id){
  }catch(e){if(request===musicRequest){cueStatus('Could not play: '+e.message);status('Could not play that track: '+e.message,true);}}
  finally{if(request===musicRequest)musicPending=false;}
 }
-function playAdjacent(delta){const list=showQueue.length?queueItems():filteredMusic();if(!list.length)return;const i=list.findIndex(x=>x.id===currentId),next=i<0?0:i+delta;if(next>=0&&next<list.length)playMusic(list[next].id);}
+function playAdjacent(delta){const queued=showQueue.length>0,list=queued?queueItems():filteredMusic();if(!list.length)return;const i=list.findIndex(x=>x.id===currentId);let next=i<0?0:i+delta;if(next<0||next>=list.length){if(queued)return;next=(next+list.length)%list.length;}playMusic(list[next].id);}
 $('musicPlaylistFold').addEventListener('toggle',()=>{const node=$('musicPlaylistSummary');if(node)node.textContent=node.textContent.replace(/tap arrow to (?:close|view)/, 'tap arrow to '+($('musicPlaylistFold').open?'close':'view'));}); $('musicPrev').addEventListener('click',()=>playAdjacent(-1));$('musicNext').addEventListener('click',()=>playAdjacent(1));
 document.addEventListener('ended',e=>{if(e.target!==$('musicPlayer')||musicPending||!e.target.ended)return;const i=showQueue.indexOf(currentId);if($('musicLoop').checked&&i>=0&&i+1<showQueue.length){void playMusic(showQueue[i+1]);return}cueStatus('Finished: '+(music.find(x=>x.id===currentId)?.name||'song')+' · waiting for your next cue')},true);
 document.addEventListener('pause',e=>{if(e.target===$('musicPlayer')&&currentId&&!musicPending&&!e.target.ended)cueStatus('Paused: '+(music.find(x=>x.id===currentId)?.name||'selected song'))},true);
