@@ -73,6 +73,22 @@ try{
       assert(await page.locator('#rtrnRemoteGuestBox').isVisible(),'Guest lost after switching to '+id);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
+    // Music & Creator Spotlight is a true two-seat desk, including a live
+    // phone guest even if a host uses the Solo seat selector during the call.
+    assert.match(await scene.textContent(),/Creator Spotlight/);
+    const fitted=()=>page.evaluate(()=>{
+      const stage=document.getElementById('stage').getBoundingClientRect();
+      return ['cameraBox','rtrnRemoteGuestBox'].map(id=>{
+        const b=document.getElementById(id).getBoundingClientRect();
+        return {x:(b.left-stage.left)/stage.width*100,w:b.width/stage.width*100,bottom:(b.bottom-stage.top)/stage.height*100};
+      });
+    });
+    for(const count of ['2','1','2']){
+      await page.locator('#rtrnSeatQuick').selectOption(count);
+      const [host,guest]=await fitted();
+      assert(Math.abs(host.x-29.5)<1&&Math.abs(guest.x-50.5)<1,'Live guest occupies the fitted desk position, not a corner');
+      assert(host.x+host.w<guest.x&&host.bottom<=63.3&&guest.bottom<=63.3,'Both live faces fit above the tabletop');
+    }
     // Use synthetic tones only: confirm the actual audio track handed to
     // WebRTC carries music while mic is muted, and verify cue sequencing.
     const names=['Juanita.wav','Opener.wav','Wrong guest.wav'];

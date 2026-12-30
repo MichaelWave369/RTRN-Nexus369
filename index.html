@@ -438,7 +438,7 @@ body.output-mode .street-actor{font-size:4vw}body.output-mode .news-flash strong
 .rtrn-original-desk{position:absolute;inset:0;z-index:8;pointer-events:none;background-size:cover;background-position:center;clip-path:polygon(0 66%,100% 66%,100% 100%,0 100%);display:none}
 .stage.rtrn-original .rtrn-original-desk{display:block}
 .stage.rtrn-original #guestStageSet{display:none!important}
-.stage.rtrn-original #cityWindow,.stage.rtrn-original #birds,.stage.rtrn-original #musicBars{display:none!important}
+.stage.rtrn-original:not(.rtrn-creator-spotlight) #cityWindow,.stage.rtrn-original:not(.rtrn-creator-spotlight) #birds,.stage.rtrn-original:not(.rtrn-creator-spotlight) #musicBars{display:none!important}
 .stage.rtrn-original .camera-box{z-index:7}
 .stage.rtrn-original .camera-box.cutout{border:0!important;border-radius:0!important;background:transparent;box-shadow:none;overflow:visible}
 .stage.rtrn-original .camera-box.cutout canvas{transform:none!important}
@@ -6571,8 +6571,10 @@ refresh();
   const isWindowScene = () => /^window-(washers|grandma|robber|sunset|weather|rain|snow|grandma-robber|cart-skateboard)$/.test(state.scene)||state.scene==='sunset-tribute';
   const isCustom = () => state.scene.startsWith('custom-scene-');
   const isOriginalDesk=()=>['original-podcast','original-live'].includes(state.scene);
+  const isCreatorSpotlight=()=>state.scene==='music';
+  const creatorDeskEdge=62.8; // Measured tabletop edge in the 1279 × 720 backdrop.
   const goldTableScene=()=>isVintage()||state.scene==='news'||isWindowScene()||isOriginalDesk()||/^cozy-[1-4]$/.test(state.scene);
-  const hasSceneSeats = () => isOriginalDesk()||isCozy()||isWindowScene()||['news','guest'].includes(state.scene)||isCustom()||isDance();
+  const hasSceneSeats = () => isOriginalDesk()||isCreatorSpotlight()||isCozy()||isWindowScene()||['news','guest'].includes(state.scene)||isCustom()||isDance();
   const isOriginal = () => state.scene==='original-podcast'||state.scene==='original-live'||hasSceneSeats();
   const cozyPresets={
     ...NEW_FAST_FOOD_PRESETS,
@@ -6583,6 +6585,7 @@ refresh();
     'vintage-man':{oneX:15.5,oneY:45,oneSize:19,twoX:69,twoY:45,twoSize:19},
     'original-podcast':{oneX:38.2,oneY:36,oneSize:22},
     'original-live':{oneX:39,oneY:30.5,oneSize:22},
+    music:{oneX:29.5,oneY:27.5,oneSize:20,twoX:50.5,twoY:27.5,twoSize:20},
     'cozy-1':{oneX:39,oneY:50,oneSize:22,twoX:56,twoY:27,twoSize:27},
     'cozy-2':{oneX:15.5,oneY:48,oneSize:18,twoX:66.5,twoY:48,twoSize:18},
     'cozy-3':{oneX:16.25,oneY:48,oneSize:15.5,twoX:68.25,twoY:48,twoSize:15.5},
@@ -6691,9 +6694,9 @@ refresh();
   // Real box dimensions, separate from source zoom and the saved seat-placement presets.
   // Keep Solo's framing independent from all multi-seat sizes.
   const quickBoxMin=50,quickBoxFallbackMax=1200,quickBoxLimits=new Map();
-  const soloBox=n=>n===1&&activeLayout()==='solo';
+  const soloBox=n=>n===1&&activeLayout()==='solo'&&!(isCreatorSpotlight()&&remoteGuest);
   const quickBoxKey=n=>soloBox(n)?'quickSoloBoxScales':'quickBoxScales';
-  const quickBoxDefaults=n=>soloBox(n)&&!isProjection()&&!isCustom()&&!isHeadShotScene(state.scene)
+  const quickBoxDefaults=n=>soloBox(n)&&!isCreatorSpotlight()&&!isProjection()&&!isCustom()&&!isHeadShotScene(state.scene)
     ?(isDance()?{width:110,height:125}:{width:150,height:180}):{width:100,height:100};
   const quickBoxValue=n=>{
     const v=state[quickBoxKey(n)]?.[state.scene]?.[n],base=quickBoxDefaults(n);
@@ -6724,6 +6727,7 @@ refresh();
     for(const [el,on,fraction] of overlays){
       if(on){const r=el.getBoundingClientRect();bottom=Math.min(bottom,s.top+s.height*fraction,r.height>0?r.top:s.bottom);}
     }
+    if(isCreatorSpotlight())bottom=Math.min(bottom,s.top+s.height*creatorDeskEdge/100);
     bottom=Math.min(s.bottom,Math.max(bottom,s.top+b.height));
     const availableH=bottom-s.top;
     const max={width:Math.max(100,Math.floor(s.width/b.width*100)),height:Math.max(100,Math.floor(availableH/b.height*100))};
@@ -6826,7 +6830,7 @@ refresh();
   const sceneSeatConf=()=>isProjection()?(()=>{
     const [oneX,oneY,oneSize]=screenSeat(1),[twoX,twoY,twoSize]=screenSeat(2)||screenSeat(1);
     return {...conf,oneX,oneY,oneSize,twoX,twoY,twoSize};
-  })():isDance()?danceSeatConf():hasSceneSeats()?{...conf,...(isCustom()?{oneX:customSeat(1).x,oneY:32,oneSize:customSeat(1).size,twoX:customSeat(2).x,twoY:32,twoSize:customSeat(2).size}:cozyPresets[state.scene]),...(cozySaved[state.scene]||{})}:conf;
+  })():isDance()?danceSeatConf():isCreatorSpotlight()?{...conf,...cozyPresets.music,...(activeLayout()!=='duo'&&!remoteGuest?{oneX:34,oneY:14,oneSize:32}:{}),...(cozySaved.music||{})}:hasSceneSeats()?{...conf,...(isCustom()?{oneX:customSeat(1).x,oneY:32,oneSize:customSeat(1).size,twoX:customSeat(2).x,twoY:32,twoSize:customSeat(2).size}:cozyPresets[state.scene]),...(cozySaved[state.scene]||{})}:conf;
   window.RTRNSeatCount=seatCount;
   window.RTRNExtraSeatPosition=n=>{if(isProjection()){const [x,y,size]=screenSeat(n)||screenSeat(1);return {x,y,size}}const base=panelSeatPresets[state.scene]?.[n-1]??(state.scene==='midnight'?(n===3?{x:57.25,y:28,size:15}:{x:74.75,y:34,size:16}):state.scene==='stars'?(n===3?{x:57.55,y:33.5,size:11.8}:{x:79,y:35,size:15}):isCustom()?customSeat(n):['gazebo','gazebo-branded'].includes(state.scene)?{x:73.2,y:37.5,size:18} :state.scene==='cozy-3'?{x:42.25,y:48,size:15.5}:state.scene==='cozy-4'?{x:n===3?55.5:77.5,y:37,size:16}:{x:n===3?55:77,y:32,size:17});return {...base,...(cozySaved[state.scene]?.['seat'+n]||{})}};
   window.RTRNSetExtraSeatPosition=(n,key,value)=>{const saved=cozySaved[state.scene]??={};(saved['seat'+n]??={})[key]=Number(value);saveCozy()};
@@ -6910,7 +6914,7 @@ refresh();
   });
   const sourceReady = () => !!secondStream || !!secondFileURL;
   const inRange = (v,lo,hi) => Math.min(hi,Math.max(lo,Number(v)||0));
-  const deskWindowClearance=()=>isOriginalDesk()||isWindowScene()||['news','guest'].includes(state.scene);
+  const deskWindowClearance=()=>isOriginalDesk()||isCreatorSpotlight()||isWindowScene()||['news','guest'].includes(state.scene);
   const seatedBannerClearance=()=>deskWindowClearance()||isOutdoor()||/^cozy-[1-4]$/.test(state.scene);
   // Keep seated cameras above the preview and recording overlays.
   function clearSeatOverlays(box,top){
@@ -6937,7 +6941,7 @@ refresh();
     const foodPreset=NEW_FAST_FOOD_PRESETS[state.scene],foodSeat=box===firstBox?'one':'two';
     const width = inRange(size,foodPreset?9:state.scene==='hot-dog-limo'?9:['petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway'].includes(state.scene)?12:['sidewalk-hot-dog-stand','midnight-drive-thru','novas-fry-truck'].includes(state.scene)?13:(isCustom()||isProjection()||isFourPanel()||['porch','midnight','stars','offroad-ridge-jump','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','helicopter-lake-tour','super-beetle-parade'].includes(state.scene))?11.5:/^cozy-[1-4]$/.test(state.scene)?11.5:18,75), left = inRange(x,0,100-width), top = inRange(y,4,58);
     box.style.left=left+'%';box.style.top=top+'%';box.style.width=width+'%';
-    box.style.height=(window.RTRNPanelSeatHeight(width)??(foodPreset?Math.min(42,width*foodPreset[foodSeat+'Height']/foodPreset[foodSeat+'Size']):isDance()?Math.min(78,81-top):isVintage()?Math.min(29,width*1.5):state.scene==='friday-night-sports-booth'?Math.min(31.6,width*1.57):['mount-shasta-lemurian-cave','lemurian-crystal-city'].includes(state.scene)?Math.min(37.5,width*1.86):state.scene==='thunderstorm-diner'?28:state.scene==='northern-lights-campfire'?26:state.scene==='turn-four-speedway'?37.5:state.scene==='bark-speedway'?26:state.scene==='petty-court'?36:state.scene==='the-returns-desk'?36:state.scene==='worst-job-interview'?36:state.scene==='twilight-taco-stand'?27:state.scene==='retro-ice-cream-parlor'?27:state.scene==='sidewalk-hot-dog-stand'?Math.min(25.8,width*1.75):state.scene==='novas-fry-truck'?Math.min(26.6,width*1.84):state.scene==='midnight-drive-thru'?Math.min(24.6,width*1.7):state.scene==='grocery-checkout'?Math.min(23.2,width*1.16):state.scene==='pizza-arcade-ball-pit'?Math.min(27,width*1.15):state.scene==='retro-burger-counter'?Math.min(19.6,width*.91):state.scene==='high-noon-saloon'?Math.min(28,width*1.34):state.scene==='abandoned-house'?Math.min(28,width*1.47):state.scene==='submarine-reef-dive'?Math.min(29.5,width*1.44):state.scene==='hot-dog-limo'?Math.min(10.5,width*1.13):state.scene==='helicopter-lake-tour'?Math.min(26,width*1.47):state.scene==='sidecar-sunday'?Math.min(34,width*1.7):state.scene==='clown-car-fire-ring'?Math.min(25,width*1.24):state.scene==='rubber-duck-car-wash'?Math.min(25,width*1.18):state.scene==='super-beetle-parade'?Math.min(22,width*1.2):state.scene==='offroad-ridge-jump'?Math.min(23,width*1.24):state.scene==='purple-haze'?27:['midnight','stars'].includes(state.scene)?Math.min(24,width*1.4):['gazebo','gazebo-branded'].includes(state.scene)?Math.min(25,width*25/18):state.scene==='porch'?Math.min(29,width*1.6):state.scene==='mountain'?29:['creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','secret-library','rose-courtyard','mount-shasta-lemurian-cave','lemurian-crystal-city','gothic-fireside','snowy-cabin-porch','summer-fishing-lake','limo-after-dark','white-horses-buggy'].includes(state.scene)?Math.min(32,width*1.52):state.scene==='beach'?32:isOriginalDesk()?Math.min(width*1.55,(state.scene==='original-live'?65:70)-top):isCustom()&&seatCount()>=3?Math.min(32,91-top):/^cozy-[1-4]$/.test(state.scene)?Math.min(36,width*1.65,91-top):(cutout?Math.min(73,93-top):Math.min(51,91-top))))+'%';
+    box.style.height=(window.RTRNPanelSeatHeight(width)??(foodPreset?Math.min(42,width*foodPreset[foodSeat+'Height']/foodPreset[foodSeat+'Size']):isDance()?Math.min(78,81-top):isVintage()?Math.min(29,width*1.5):state.scene==='friday-night-sports-booth'?Math.min(31.6,width*1.57):['mount-shasta-lemurian-cave','lemurian-crystal-city'].includes(state.scene)?Math.min(37.5,width*1.86):state.scene==='thunderstorm-diner'?28:state.scene==='northern-lights-campfire'?26:state.scene==='turn-four-speedway'?37.5:state.scene==='bark-speedway'?26:state.scene==='petty-court'?36:state.scene==='the-returns-desk'?36:state.scene==='worst-job-interview'?36:state.scene==='twilight-taco-stand'?27:state.scene==='retro-ice-cream-parlor'?27:state.scene==='sidewalk-hot-dog-stand'?Math.min(25.8,width*1.75):state.scene==='novas-fry-truck'?Math.min(26.6,width*1.84):state.scene==='midnight-drive-thru'?Math.min(24.6,width*1.7):state.scene==='grocery-checkout'?Math.min(23.2,width*1.16):state.scene==='pizza-arcade-ball-pit'?Math.min(27,width*1.15):state.scene==='retro-burger-counter'?Math.min(19.6,width*.91):state.scene==='high-noon-saloon'?Math.min(28,width*1.34):state.scene==='abandoned-house'?Math.min(28,width*1.47):state.scene==='submarine-reef-dive'?Math.min(29.5,width*1.44):state.scene==='hot-dog-limo'?Math.min(10.5,width*1.13):state.scene==='helicopter-lake-tour'?Math.min(26,width*1.47):state.scene==='sidecar-sunday'?Math.min(34,width*1.7):state.scene==='clown-car-fire-ring'?Math.min(25,width*1.24):state.scene==='rubber-duck-car-wash'?Math.min(25,width*1.18):state.scene==='super-beetle-parade'?Math.min(22,width*1.2):state.scene==='offroad-ridge-jump'?Math.min(23,width*1.24):state.scene==='purple-haze'?27:['midnight','stars'].includes(state.scene)?Math.min(24,width*1.4):['gazebo','gazebo-branded'].includes(state.scene)?Math.min(25,width*25/18):state.scene==='porch'?Math.min(29,width*1.6):state.scene==='mountain'?29:['creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','secret-library','rose-courtyard','mount-shasta-lemurian-cave','lemurian-crystal-city','gothic-fireside','snowy-cabin-porch','summer-fishing-lake','limo-after-dark','white-horses-buggy'].includes(state.scene)?Math.min(32,width*1.52):state.scene==='beach'?32:isCreatorSpotlight()?Math.min(width*1.7,creatorDeskEdge-top):isOriginalDesk()?Math.min(width*1.55,(state.scene==='original-live'?65:70)-top):isCustom()&&seatCount()>=3?Math.min(32,91-top):/^cozy-[1-4]$/.test(state.scene)?Math.min(36,width*1.65,91-top):(cutout?Math.min(73,93-top):Math.min(51,91-top))))+'%';
     clearSeatOverlays(box,top);
     box.classList.toggle('cutout',cutout);
     box.style.borderRadius=cutout?'0':'16px';
@@ -6958,6 +6962,7 @@ refresh();
       for(const key of ['left','top','width','height'])remoteBox.style[key]=secondBox.style[key];
       return;
     }
+    if(isCreatorSpotlight()){const seat=sceneSeatConf();setBox(remoteBox,seat.twoX,seat.twoY,seat.twoSize,false);return;}
     // One-camera, Solo and Photo-only layouts keep their look. A small
     // corner guest box doesn't alter the current scene or saved positions.
     const stageRect=stage.getBoundingClientRect();
@@ -6976,6 +6981,7 @@ refresh();
     for(const box of [firstBox,secondBox,remoteBox])clearQuickBoxSize(box);
     const original=isOriginal(),headshot=isHeadShotScene(state.scene),cutout=state.cameraMode==='cutout'&&!headshot; const seat=sceneSeatConf(),layout=activeLayout();
     stage.classList.toggle('rtrn-headshots',headshot);
+    stage.classList.toggle('rtrn-creator-spotlight',isCreatorSpotlight());
     stage.classList.toggle('rtrn-cozy',/^cozy-/.test(state.scene));
     stage.classList.toggle('rtrn-dance',isDance());
     stage.classList.toggle('rtrn-drive-in',state.scene==='drive-in-movie');
@@ -7004,7 +7010,7 @@ refresh();
     stage.classList.toggle('rtrn-solo-mode',layout!=='duo');
     stage.classList.toggle('rtrn-single-host-scene',seatCount()===1);
     desk.style.backgroundImage=original?`url("${ART[(SCENES.find(s=>s.id===state.scene)||{}).img]}")`:'';
-    desk.style.clipPath=(isVintage()||isOutdoor()||isCustom()||isDance())?'polygon(0 100%,100% 100%,100% 100%,0 100%)':state.scene==='original-live'
+    desk.style.clipPath=(isVintage()||isOutdoor()||isCustom()||isDance())?'polygon(0 100%,100% 100%,100% 100%,0 100%)':isCreatorSpotlight()?`polygon(0 ${creatorDeskEdge}%,100% ${creatorDeskEdge}%,100% 100%,0 100%)`:state.scene==='original-live'
       ?'polygon(0 65%,100% 65%,100% 100%,0 100%)'
       :(isCozy()?'polygon(0 72%,100% 72%,100% 100%,0 100%)':'polygon(0 69%,100% 69%,100% 100%,0 100%)');
     // Both original purple-and-green desk sets have one host position only.
@@ -7135,7 +7141,7 @@ refresh();
     $('rtrnSeatQuick').dispatchEvent(new Event('rtrn-seat-change'));
   }
   window.RTRNSelectQuickSeats=selectQuickSeats;
-  window.RTRNChooseSceneSeats=id=>{if(isNewFastFoodScene(id)){chooseLayout('duo');return}if(isFiveSeatScene(id)){chooseLayout('duo');return}if(Object.hasOwn(PROJECTION_SCREENS,id)){paintHostLayers();syncControls();window.RTRNDrawExtraSeats?.();return}if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','friday-night-sports-booth','mount-shasta-lemurian-cave','lemurian-crystal-city','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','thunderstorm-diner','northern-lights-campfire','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','helicopter-lake-tour','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(isDanceScene(id)||['cozy-1','original-podcast','original-live'].includes(id))chooseLayout('solo');};
+  window.RTRNChooseSceneSeats=id=>{if(isNewFastFoodScene(id)){chooseLayout('duo');return}if(isFiveSeatScene(id)){chooseLayout('duo');return}if(Object.hasOwn(PROJECTION_SCREENS,id)){paintHostLayers();syncControls();window.RTRNDrawExtraSeats?.();return}if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','friday-night-sports-booth','mount-shasta-lemurian-cave','lemurian-crystal-city','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','thunderstorm-diner','northern-lights-campfire','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','helicopter-lake-tour','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','music','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(isDanceScene(id)||['cozy-1','original-podcast','original-live'].includes(id))chooseLayout('solo');};
   $('rtrnLayout').addEventListener('change',e=>chooseLayout(e.target.value));
   $('rtrnCustomSeatCount').addEventListener('change',e=>{if(!isCustom())return;const count=Number(e.target.value);(cozySaved[state.scene]??={}).count=count;saveCozy();chooseLayout(count>1?'duo':'solo');window.RTRNDrawExtraSeats?.()});
   $('rtrnSeatQuick').addEventListener('change',e=>selectQuickSeats(e.target.value));
@@ -7395,7 +7401,7 @@ refresh();
       drawHost(secondBox,secondVideo,secondCanvas,!!secondStream);
     // A second pass of the untouched original photograph puts the real desk in front of the hosts.
     if(isOriginal()&&bg&&!isCozy()&&!isCustom()&&!isDance()){
-      ctx.save();ctx.beginPath();ctx.rect(0,(state.scene==='original-live'?.65:isCozy()?.72:.69)*720,1280,720);
+      ctx.save();ctx.beginPath();ctx.rect(0,(isCreatorSpotlight()?creatorDeskEdge/100:state.scene==='original-live'?.65:isCozy()?.72:.69)*720,1280,720);
       ctx.clip();drawLitCover(bg,0,0,1280,720,'backdrop');ctx.restore();
     }
     for(const node of document.querySelectorAll('#tablePortraits .table-photo')){
@@ -7733,11 +7739,11 @@ refresh();
       remoteGuest=media;
       if(remoteVideo.srcObject!==media)remoteVideo.srcObject=media;
       if(remoteAudio.srcObject!==media)remoteAudio.srcObject=media;
-      remoteVideo.play().catch(()=>{});wireRemoteVoice();paintHostLayers();
+      remoteVideo.play().catch(()=>{});wireRemoteVoice();paintHostLayers();if(isCreatorSpotlight())syncControls();
       return this.listen();
     },
     listen(){return remoteAudio.play();},
-    detach(){remoteGuest=null;remoteVideo.srcObject=null;remoteAudio.srcObject=null;wireRemoteVoice();paintHostLayers();}
+    detach(){remoteGuest=null;remoteVideo.srcObject=null;remoteAudio.srcObject=null;wireRemoteVoice();paintHostLayers();if(isCreatorSpotlight())syncControls();}
   };
   async function refreshAudio(){
     if(!navigator.mediaDevices?.enumerateDevices){audioNotice('Device discovery is unavailable. Use system Bluetooth and sound settings.');return;}
