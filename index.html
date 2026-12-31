@@ -542,7 +542,9 @@ body.output-mode .rtrn-save-feedback,body.output-mode .rtrn-save-actions,body.ou
 #rtrnDeletedRanges{position:absolute;inset:0;pointer-events:none}
 #rtrnDeletedRanges span{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#48222a 0,#48222a 6px,#8b3546 6px,#8b3546 12px);border-inline:1px solid #ff8e9a}
 #rtrnDeleteSelection{position:absolute;top:2px;bottom:2px;background:#e6bd5b66;border:2px solid #ffe099;border-radius:4px;pointer-events:none;min-width:2px}
-#rtrnDeleteSelection[hidden],#rtrnDeleteOpenEdited[hidden]{display:none!important}
+#rtrnDeleteSelection[hidden],#rtrnDeleteOpenEdited[hidden],#rtrnDeleteDownload[hidden],#rtrnEditDownload[hidden],#rtrnDeleteProgress[hidden],#rtrnEditProgress[hidden]{display:none!important}
+#rtrnDeleteProgress,#rtrnEditProgress{display:block;width:100%;height:16px;accent-color:#a7e2c0;margin:6px 0}
+#rtrnDeleteDownload,#rtrnEditDownload{min-height:44px;width:100%;margin:4px 0;background:#24553d;border-color:#93ddb0;color:#fff}
 #rtrnDeletePlayhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 3px #111;pointer-events:none;transform:translateX(-1px)}
 .rtrn-delete-time{display:flex;justify-content:space-between;gap:5px;font-size:11px;font-variant-numeric:tabular-nums;color:#e9d6f5}
 .rtrn-delete-range-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
@@ -1397,6 +1399,8 @@ body.output-mode #rtrnMovieControls{display:none!important}
   <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnDeleteSection" type="button" disabled>🗑 Delete selected section</button><button class="btn" id="rtrnDeleteUndo" type="button" disabled>↶ Undo delete</button></div>
   <div class="rtrn-action-grid"><button class="btn" id="rtrnDeletePreview" type="button" disabled>Preview original</button><button class="btn" id="rtrnDeleteRestore" type="button" disabled>Restore all sections</button></div>
   <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnDeleteExport" type="button" disabled>Save shortened video</button><button class="btn" id="rtrnDeleteCancel" type="button" disabled>■ Stop export</button></div>
+  <progress id="rtrnDeleteProgress" max="100" aria-label="Video export progress" hidden></progress>
+  <button class="btn btn-primary" id="rtrnDeleteDownload" type="button" hidden>⬇ Download shortened video</button>
   <button class="btn" id="rtrnDeleteOpenEdited" type="button" hidden>Open shortened copy</button>
   <p class="mini" id="rtrnDeleteStatus" role="status" aria-live="polite">Open a video to get started.</p>
 </section>
@@ -1407,6 +1411,8 @@ body.output-mode #rtrnMovieControls{display:none!important}
 </div>
 <div class="rtrn-action-grid"><button class="btn" id="rtrnCutSelection" type="button">✂ Cut this section</button><button class="btn" id="rtrnBleepSelection" type="button">🔇 Bleep this section</button></div>
 <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnExportEdited" type="button">Export edited copy</button><button class="btn" disabled="" id="rtrnCancelEdit" type="button">■ Stop export</button></div>
+<progress id="rtrnEditProgress" max="100" aria-label="Video export progress" hidden></progress>
+<button class="btn btn-primary" id="rtrnEditDownload" type="button" hidden>⬇ Download edited copy</button>
 <p class="mini" id="rtrnEditMode" aria-live="polite">Edit mode: Bleep selected section</p>
 <div class="rtrn-action-grid"><button class="btn" id="rtrnPreviewEdit" type="button" hidden>Preview original</button><button class="btn" id="rtrnOpenEdited" type="button" hidden>Open edited copy</button></div>
 <p aria-live="polite" class="mini" id="rtrnShowLibStatus" role="status">Ready. Select or import a video to edit.</p>
@@ -8719,13 +8725,14 @@ function makePoster(source){
   return image.toDataURL('image/jpeg',.86);
  }catch(_){return ''}
 }
-async function saveRecording(blob,name,poster=''){
+async function saveRecording(blob,name,poster='',{quiet=false}={}){
+ const libraryMessage=quiet?()=>{}:message;
  const item={id:idNew(),created:Date.now(),name:fileName(name),blob,size:blob.size,poster};
- try{await put(item)}catch(err){message('Browser library storage is full or unavailable: '+err.message);return false}
+ try{await put(item)}catch(err){libraryMessage('Browser library storage is full or unavailable: '+err.message);return false}
  try{await refresh(item.id)}catch(err){console.warn('Saved show list refresh:',err)}
  // A preview error cannot undo a completed browser storage transaction.
  try{if(!selectedBlob)showVideo(item.blob,item.name,item.poster)}catch(err){console.warn('Saved show preview:',err)}
- message('Saved to this browser. Download a backup before changing devices or browsers.');
+ libraryMessage('Saved to this browser. Download a backup before changing devices or browsers.');
  return true;
 }
 window.RTRNShowLibrary={saveRecording,makePoster};
@@ -8734,7 +8741,7 @@ function showVideo(blob,name,poster=''){
  const player=$('rtrnReviewPlayer');player.pause();
  if(videoURL)URL.revokeObjectURL(videoURL);
  videoURL=URL.createObjectURL(blob);player.poster=poster||'';player.src=videoURL;player.load();
- $('rtrnEditStart').value='0';$('rtrnEditEnd').value='1';lastEdited=null;openEditedButton.hidden=true;clearCutPreview();resetDeleteEditor();
+ $('rtrnEditStart').value='0';$('rtrnEditEnd').value='1';lastEdited=null;openEditedButton.hidden=true;for(const id of ['rtrnEditDownload','rtrnDeleteDownload','rtrnEditProgress','rtrnDeleteProgress'])$(id).hidden=true;clearCutPreview();resetDeleteEditor();
  message('Ready to preview: '+name);
 }
 $('rtrnSavedSelect').addEventListener('change',async e=>{
@@ -8990,15 +8997,15 @@ function setEditing(active){
 function waitForVideo(video,predicate,signal,description){
  return new Promise((resolve,reject)=>{
   const events=['loadedmetadata','loadeddata','seeked','canplay','durationchange','error'];
-  let timer=0;
-  const cleanup=()=>{clearTimeout(timer);for(const event of events)video.removeEventListener(event,check);signal.removeEventListener('abort',cancel)};
+  let timer=0,poll=0;
+  const cleanup=()=>{clearTimeout(timer);clearInterval(poll);for(const event of events)video.removeEventListener(event,check);signal.removeEventListener('abort',cancel)};
   const done=error=>{cleanup();error?reject(error):resolve()};
   const cancel=()=>done(new Error('Export stopped.'));
   const check=()=>{if(signal.aborted)cancel();else if(video.error)done(new Error('Cannot read the video.'));else if(predicate())done()};
   for(const event of events)video.addEventListener(event,check);
   signal.addEventListener('abort',cancel,{once:true});
   timer=setTimeout(()=>done(new Error(description+' timed out. Try a local video in Chrome or Edge.')),20000);
-  check();
+  poll=setInterval(check,200);check();
  });
 }
 async function seekVideo(video,target,signal){
@@ -9007,11 +9014,55 @@ async function seekVideo(video,target,signal){
  await waitForVideo(video,()=>!video.seeking&&video.readyState>=2,signal,'Video seek');
 }
 const mimeType=()=>['video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=h264,aac','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+function editorWait(promise,description,ms,signal){
+ return new Promise((resolve,reject)=>{
+  let timer=0,settled=false;
+  const done=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);error?reject(error):resolve(value)};
+  const cancel=()=>done(Error('Export stopped.'));
+  timer=setTimeout(()=>done(Error(description+' timed out.')),ms);
+  signal?.addEventListener('abort',cancel,{once:true});
+  if(signal?.aborted){cancel();return}
+  Promise.resolve(promise).then(value=>done(null,value),err=>done(err));
+ });
+}
+async function finalizeEditorVideo(blob,signal){
+ if(!/webm/i.test(blob.type)||typeof window.RTRNFinalizeShow!=='function')return {blob,warning:''};
+ let worker=null,url=null;
+ try{
+  // Build the seek index away from the UI/recording thread. The same
+  // finalizer is also used by regular studio recordings.
+  if(typeof Worker!=='function')throw Error('Background worker unavailable');
+  const script='const finalize='+window.RTRNFinalizeShow.toString()+';self.onmessage=async e=>{try{self.postMessage({blob:await finalize(e.data)})}catch(err){self.postMessage({error:err.message||String(err)})}}';
+  url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));worker=new Worker(url);
+  const result=await editorWait(new Promise((resolve,reject)=>{
+   worker.onmessage=e=>e.data?.blob?resolve(e.data.blob):reject(Error(e.data?.error||'Video indexing failed'));
+   worker.onerror=()=>reject(Error('Video indexing worker failed'));
+   worker.postMessage(blob);
+  }),'Finishing the video file',15000,signal);
+  return {blob:result,warning:''};
+ }catch(err){
+  if(signal.aborted)throw err;
+  // Keep the complete recorded media even if its optional seek index fails.
+  // Small files can still use the original finalizer on browsers without workers.
+  if(blob.size<=16*1024*1024&&!worker)try{return {blob:await editorWait(window.RTRNFinalizeShow(blob),'Finishing the video file',10000,signal),warning:''}}catch(_){}
+  console.warn('Edited video index:',err);
+  return {blob,warning:' Video is available; seeking may be limited.'};
+ }finally{worker?.terminate();if(url)URL.revokeObjectURL(url)}
+}
+function showEditedDownload(copy,quick){
+ lastEdited=copy;openEditedButton.hidden=false;$('rtrnDeleteOpenEdited').hidden=!quick;
+ $('rtrnEditDownload').hidden=false;$('rtrnDeleteDownload').hidden=!quick;
+}
+for(const id of ['rtrnEditDownload','rtrnDeleteDownload'])$(id).addEventListener('click',()=>{
+ if(!lastEdited)return;
+ try{linkDownload(lastEdited.blob,lastEdited.name);message('Download requested. Check your browser’s Downloads folder.');deleteStatus('Download requested. Check your browser’s Downloads folder.')}
+ catch(err){message('Download could not start: '+err.message);deleteStatus('Download could not start: '+err.message)}
+});
 async function exportEdited(exportMode=mode,requestedDeletes=[]){
  const quick=exportMode==='delete',report=txt=>{message(txt);if(quick)deleteStatus(txt)};
  if(editing)return;
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){report('This browser cannot export edited video; try Chrome or Edge on your computer.');return}
- const originalBlob=selectedBlob,mime=mimeType();
+ const originalBlob=selectedBlob,mime=mimeType(),bar=$(quick?'rtrnDeleteProgress':'rtrnEditProgress');
  const requested=quick?requestedDeletes.map(r=>({...r})):null;
  const makePlan=duration=>{
   if(!quick)return [readEditRange(duration,exportMode)];
@@ -9024,51 +9075,79 @@ async function exportEdited(exportMode=mode,requestedDeletes=[]){
  try{makePlan(quick?deleteDuration:reviewPlayer.duration)}catch(err){report(err.message);return}
  if(!mime){report('No supported video export format.');return}
  reviewPlayer.pause();setEditing(true);
+ bar.hidden=false;bar.removeAttribute('value');
  report('Preparing edited copy…');
- let ctx=null,src=null,gain=null,tone=null,toneGain=null,recorder=null,video=null,sourceURL=null,stream=null,raf=0,aborted=false,finished=false,ended=false,transitioning=false;
+ let ctx=null,src=null,gain=null,tone=null,toneGain=null,recorder=null,video=null,sourceURL=null,stream=null,raf=0,watchdog=0,stopTimer=0,aborted=false,finished=false,ended=false,released=false,transitioning=false,hiddenPaused=false;
+ let visibilityHandler=null,lastMovement=performance.now(),lastMediaTime=0,lastFrame=0,retries=0;
  const cancel=new AbortController();
- const finish=()=>{
-   if(finished)return;finished=true;cancel.abort();setEditing(false);
-   if(raf)cancelAnimationFrame(raf);try{video?.pause()}catch(_){}
-   stream?.getTracks().forEach(t=>t.stop());
-   try{src?.disconnect();gain?.disconnect();tone?.disconnect();toneGain?.disconnect()}catch(_){}
-   if(ctx)ctx.close().catch(()=>{});if(sourceURL)URL.revokeObjectURL(sourceURL);
-   video?.remove();abortExport=null;
- };
- const stopRecorder=()=>{
-   if(ended)return;ended=true;if(raf)cancelAnimationFrame(raf);
+ const releaseCapture=()=>{
+   if(released)return;released=true;
+   if(raf)cancelAnimationFrame(raf);clearInterval(watchdog);clearTimeout(stopTimer);
+   if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);
    try{video?.pause()}catch(_){}
-   if(gain)gain.gain.value=0;
-   $('rtrnCancelEdit').disabled=true;$('rtrnDeleteCancel').disabled=true;
-   if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch(_){finish()}
-   else finish();
+   stream?.getTracks().forEach(t=>t.stop());
+   try{src?.disconnect();gain?.disconnect();tone?.stop();tone?.disconnect();toneGain?.disconnect()}catch(_){}
+   if(ctx)ctx.close().catch(()=>{});if(sourceURL)URL.revokeObjectURL(sourceURL);
+   video?.remove();
+ };
+ const finish=()=>{
+   if(finished)return;finished=true;cancel.abort();releaseCapture();setEditing(false);
+   abortExport=null;if(aborted)bar.hidden=true;
  };
  const fail=err=>{
    if(aborted||finished)return;
-   aborted=true;cancel.abort();stopRecorder();if(!recorder||recorder.state==='inactive')finish();
-   report('Could not export edited copy: '+(err.message||err));
+   aborted=true;
+   if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch(_){}
+   finish();
+   report('Export stopped: '+(err.message||err)+' Your selected edits and original are safe. Try Save again with this tab open.');
+ };
+ const stopRecorder=()=>{
+   if(ended||finished)return;ended=true;if(raf)cancelAnimationFrame(raf);
+   clearInterval(watchdog);
+   try{video?.pause()}catch(_){}
+   if(gain)gain.gain.value=0;
+   $('rtrnCancelEdit').disabled=true;$('rtrnDeleteCancel').disabled=true;
+   bar.value=99;report('Finishing the video file…');
+   if(recorder&&recorder.state!=='inactive'){
+    stopTimer=setTimeout(()=>fail(Error('The browser did not finish the recording.')),12000);
+    try{recorder.stop()}catch(err){fail(err)}
+   }else fail(Error('The browser stopped recording unexpectedly.'));
  };
  abortExport=()=>{
    if(finished||ended)return;
-   aborted=true;cancel.abort();stopRecorder();if(!recorder||recorder.state==='inactive')finish();
-   report('Export stopped. Original show remains unchanged.');
+   aborted=true;if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch(_){}
+   finish();report('Export stopped. Original show remains unchanged.');
  };
+ function waitVisible(){
+  if(!document.hidden)return Promise.resolve();
+  report('Export paused while this tab is in the background. Return to the studio to resume.');
+  return new Promise((resolve,reject)=>{
+   const cleanup=()=>{document.removeEventListener('visibilitychange',check);cancel.signal.removeEventListener('abort',stop)};
+   const check=()=>{if(!document.hidden){cleanup();resolve()}};
+   const stop=()=>{cleanup();reject(Error('Export stopped.'))};
+   document.addEventListener('visibilitychange',check);cancel.signal.addEventListener('abort',stop,{once:true});
+   if(cancel.signal.aborted)stop();else check();
+  });
+ }
  try{
   ctx=new (window.AudioContext||window.webkitAudioContext)();
-  await ctx.resume();if(cancel.signal.aborted)return;
-  video=document.createElement('video');video.dataset.rtrnExport='1';video.playsInline=true;video.preload='auto';video.style.display='none';
+  await editorWait(ctx.resume(),'Starting audio',12000,cancel.signal);if(cancel.signal.aborted)return;
+  // Keep a tiny rendered playback element: display:none can cause mobile
+  // browsers or power-saving modes to suspend hidden video decoding.
+  video=document.createElement('video');video.dataset.rtrnExport='1';video.playsInline=true;video.preload='auto';
+  Object.assign(video.style,{position:'fixed',left:'0',bottom:'0',width:'2px',height:'2px',opacity:'.01',pointerEvents:'none'});
+  video.setAttribute('aria-hidden','true');video.tabIndex=-1;
   sourceURL=URL.createObjectURL(originalBlob);video.src=sourceURL;document.body.appendChild(video);
   await waitForVideo(video,()=>video.readyState>=2,cancel.signal,'Video loading');
-  // WebM recordings may initially report an unknown duration. Seeking to the
-  // end once lets Chromium discover the real length without changing the source.
   if(!Number.isFinite(video.duration)){
+   report('Reading the video length…');
    try{await seekVideo(video,1e10,cancel.signal)}catch(err){if(cancel.signal.aborted)throw err}
    await seekVideo(video,0,cancel.signal);
   }
   const plan=makePlan(video.duration),{start,end}=plan[0];
-  const cutting=exportMode!=='bleep',duration=video.duration;
+  const cutting=exportMode!=='bleep',duration=video.duration,total=Number.isFinite(duration)?duration-(cutting?removedSeconds(plan):0):NaN;
   let nextCut=0;
-  if(cutting&&start<=.001){nextCut=1;await seekVideo(video,end,cancel.signal);}
+  if(cutting&&start<=.001){nextCut=1;report('Skipping the deleted beginning…');await seekVideo(video,end,cancel.signal);}
   if(cancel.signal.aborted)return;
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const paint=canvas.getContext('2d',{alpha:false});
   const draw=()=>{if(video.readyState>=2&&!video.seeking){paint.fillStyle='#130d22';paint.fillRect(0,0,1280,720);paint.drawImage(video,0,0,1280,720)}};
@@ -9082,62 +9161,112 @@ async function exportEdited(exportMode=mode,requestedDeletes=[]){
   recorder.ondataavailable=e=>{if(e.data?.size)pieces.push(e.data)};
   recorder.onerror=e=>fail(e.error||Error('Recording failed.'));
   recorder.onstop=async()=>{
+   if(aborted||finished)return;
    try{
-    if(!aborted&&pieces.length){
-     let blob=new Blob(pieces,{type:recorder.mimeType||mime});try{blob=await window.RTRNFinalizeShow(blob)}catch(err){console.warn('WebM finalization:',err);}
-     const ext=(recorder.mimeType||mime).includes('mp4')?'mp4':'webm',name='RTRN-edited-'+Date.now()+'.'+ext,poster=makePoster(canvas);
-     lastEdited={blob,name,poster};openEditedButton.hidden=false;$('rtrnDeleteOpenEdited').hidden=!quick;
-     linkDownload(blob,name);const saved=await saveRecording(blob,name,poster);
-     report(saved?'Edited copy exported, downloaded, and saved. Original is unchanged. Use Open edited copy to review the result.':'Edited copy downloaded, but browser library could not save it. Original is unchanged.');
-    }else if(!aborted)report('Nothing was exported. Try a longer retained section.');
-   }catch(err){if(!aborted)report('Could not save edited copy: '+(err.message||err))}
+    clearTimeout(stopTimer);
+    const poster=makePoster(canvas);
+    releaseCapture();
+    if(pieces.length){
+     bar.value=99;report('Preparing your download…');
+     const recorded=new Blob(pieces,{type:recorder.mimeType||mime});
+     const {blob,warning}=await finalizeEditorVideo(recorded,cancel.signal);
+     if(cancel.signal.aborted)return;
+     const ext=(recorder.mimeType||mime).includes('mp4')?'mp4':'webm',name='RTRN-edited-'+Date.now()+'.'+ext;
+     showEditedDownload({blob,name,poster},quick);bar.value=100;
+     let requestedDownload=false;
+     try{linkDownload(blob,name);requestedDownload=true}catch(err){console.warn('Automatic video download:',err)}
+     // File availability is independent of IndexedDB. The manual Download
+     // button remains usable while the optional browser-library save runs.
+     report('Edited copy ready! Use the Download button if your browser did not start the download. Saving a library copy…'+warning);
+     let saved=false;
+     try{saved=await editorWait(saveRecording(blob,name,poster,{quiet:true}),'Saving to the browser library',10000,cancel.signal)}catch(err){console.warn('Edited copy library save:',err)}
+     if(cancel.signal.aborted)return;
+     report(saved?(requestedDownload?'Edited copy exported and saved. Download requested.':'Edited copy exported and saved.')+' Original is unchanged. Use Download or Open edited copy.'+warning:
+      'Edited copy ready to download. Browser library save could not be confirmed. Click Download to keep the finished video. Original is unchanged.'+warning);
+    }else{bar.hidden=true;report('Nothing was exported. Try a longer retained section.')}
+   }catch(err){if(!aborted){bar.hidden=true;report('Could not save edited copy: '+(err.message||err)+' Original is unchanged.')}}
    finally{finish()}
   };
   const progress=()=>{
-   const t=video.currentTime,kept=cutting?t-plan.reduce((n,r)=>n+Math.max(0,Math.min(t,r.end)-r.start),0):t;
-   const total=Number.isFinite(duration)?duration-(cutting?removedSeconds(plan):0):NaN;
+   const t=video.currentTime,kept=Math.max(0,cutting?t-plan.reduce((n,r)=>n+Math.max(0,Math.min(t,r.end)-r.start),0):t);
    const pct=Number.isFinite(total)&&total>0?Math.max(0,Math.min(99,Math.floor(kept/total*100))):null;
-   report('● Exporting '+(cutting?'cut video':'edited copy')+(pct===null?'':' · '+pct+'%')+'. Keep this window open.');
+   if(pct===null)bar.removeAttribute('value');else bar.value=pct;
+   report('● Exporting '+(cutting?'cut video':'edited copy')+' · '+timelineTime(kept)+(pct===null?' processed':' of '+timelineTime(total)+' ('+pct+'%)')+'. Keep this tab open.');
   };
+  function markMovement(){lastMediaTime=video.currentTime;lastMovement=performance.now();}
+  function pauseCapture(){
+   gain.gain.value=0;toneGain.gain.value=0;video.pause();if(recorder.state==='recording')recorder.pause();if(raf)cancelAnimationFrame(raf);
+  }
+  async function resumeCapture(){
+   await waitVisible();if(aborted||finished||ended)return;
+   draw();
+   const bleeping=!cutting&&video.currentTime>=start&&video.currentTime<end;
+   gain.gain.value=bleeping?0:1;toneGain.gain.value=bleeping?.12:0;
+   if(recorder.state==='paused')recorder.resume();
+   await editorWait(video.play(),'Video playback',12000,cancel.signal);
+   if(aborted||finished||ended)return;
+   transitioning=false;markMovement();progress();
+   if(document.hidden){visibilityHandler();return;}
+   render();
+  }
   let lastProgress=0;
-  const render=()=>{
-   if(aborted||ended||finished||transitioning)return;
+  function render(){
+   if(aborted||ended||finished||transitioning||hiddenPaused)return;
+   lastFrame=performance.now();
    const tm=video.currentTime;
-   // Check the cut BEFORE drawing its picture. Suspend both the recorder and
-   // source audio during the seek; do not capture frozen frames or skipped audio.
+   if(Math.abs(tm-lastMediaTime)>.005){markMovement();retries=0;}
+   // Skip before drawing: capture neither the omitted image nor its sound.
    if(cutting&&plan[nextCut]&&tm>=plan[nextCut].start){
     const range=plan[nextCut++];
     if(Number.isFinite(duration)&&range.end>=duration-.001){stopRecorder();return}
-    transitioning=true;
-    gain.gain.value=0;video.pause();
-    try{if(recorder.state==='recording')recorder.pause()}catch(err){fail(err);return}
+    transitioning=true;report('Skipping a deleted section…');
+    try{pauseCapture()}catch(err){fail(err);return}
     (async()=>{
      await seekVideo(video,range.end,cancel.signal);
      if(cancel.signal.aborted||finished||ended)return;
      if(video.ended){stopRecorder();return}
-     draw();
-     if(recorder.state==='paused')recorder.resume();
-     gain.gain.value=1;await video.play();
-     if(cancel.signal.aborted||finished||ended)return;
-     transitioning=false;render();
+     await resumeCapture();
     })().catch(fail);
     return;
    }
-   if(!cutting){
-    const active=tm>=start&&tm<end;
-    gain.gain.value=active?0:1;toneGain.gain.value=active?.12:0;
-   }
-   if(video.ended){stopRecorder();return}
+   if(!cutting){const active=tm>=start&&tm<end;gain.gain.value=active?0:1;toneGain.gain.value=active?.12:0;}
+   // Some media/browser combinations omit the final ended event. Do not
+   // leave the last frame recording forever when the playhead is at the end.
+   if(video.ended||(!video.seeking&&Number.isFinite(duration)&&tm>=duration-.018)){stopRecorder();return}
    try{draw()}catch(err){fail(err);return}
-   if(performance.now()-lastProgress>=500){lastProgress=performance.now();progress()}
+   if(performance.now()-lastProgress>=400){lastProgress=performance.now();progress()}
    raf=requestAnimationFrame(render);
+  }
+  visibilityHandler=()=>{
+   if(aborted||finished||ended||transitioning)return;
+   if(document.hidden&&!hiddenPaused&&recorder.state==='recording'){
+    hiddenPaused=true;try{pauseCapture();report('Export paused while this tab is in the background. Return to resume.')}catch(err){fail(err)}
+   }else if(!document.hidden&&hiddenPaused){
+    hiddenPaused=false;transitioning=true;resumeCapture().catch(fail);
+   }
   };
-  video.addEventListener('ended',()=>{if(!transitioning)stopRecorder()});
-  // Seed the first retained frame and start recording before playback advances.
+  document.addEventListener('visibilitychange',visibilityHandler);
+  video.addEventListener('ended',()=>{if(!transitioning&&!hiddenPaused)stopRecorder()});
+  video.addEventListener('error',()=>fail(Error('The source video could not continue playing.')));
+  // Observe the source clock as well as animation frames. A sleeping decoder
+  // gets one restart, then an explicit recoverable error rather than a freeze.
+  watchdog=setInterval(()=>{
+   if(aborted||ended||finished||transitioning||hiddenPaused||recorder.state!=='recording')return;
+   if(document.hidden){visibilityHandler();return}
+   const tm=video.currentTime,now=performance.now();
+   if(Math.abs(tm-lastMediaTime)>.005){markMovement();retries=0;}
+   if(video.ended||(!video.seeking&&Number.isFinite(duration)&&tm>=duration-.018)){stopRecorder();return}
+   if(now-lastMovement>8000){
+    if(retries++>0){fail(Error('Video playback stalled again.'));return}
+    transitioning=true;report('Video stopped advancing. Retrying playback…');
+    try{pauseCapture();video.currentTime=tm;}catch(err){fail(err);return}
+    (async()=>{await waitForVideo(video,()=>!video.seeking&&video.readyState>=2,cancel.signal,'Resuming video');await resumeCapture()})().catch(fail);
+   }else if(now-lastFrame>500){if(raf)cancelAnimationFrame(raf);render();}
+  },500);
   if(!cutting&&start<=.001){gain.gain.value=0;toneGain.gain.value=.12}
-  recorder.start(1000);
-  await video.play();if(cancel.signal.aborted||finished||ended)return;
-  progress();render();
+  await waitVisible();if(cancel.signal.aborted)return;
+  recorder.start(1000);transitioning=true;
+  await resumeCapture();
  }catch(err){if(!aborted&&!finished)fail(err)}
 }
 $('rtrnExportEdited').addEventListener('click',()=>exportEdited());

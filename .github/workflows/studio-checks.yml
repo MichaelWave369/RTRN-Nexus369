@@ -21,4 +21,5 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: node tests/video-editor-cut.mjs
       - run: node tests/video-editor-delete.mjs
+      - run: node tests/video-editor-export-recovery.mjs
       - run: node tests/studio-smoke.mjs
