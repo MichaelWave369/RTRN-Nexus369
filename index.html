@@ -533,6 +533,7 @@ body.output-mode .rtrn-save-feedback,body.output-mode .rtrn-save-actions,body.ou
 @media(max-width:600px){.rtrn-control-map-grid{grid-template-columns:1fr}}
 .rtrn-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .rtrn-edit-grid .btn{margin-top:7px;width:100%;white-space:normal}
+#rtrnPreviewEdit[hidden],#rtrnOpenEdited[hidden]{display:none!important}
 @media(max-width:600px){.rtrn-edit-grid{grid-template-columns:1fr}.rtrn-v6-show-library{padding:12px}}
 </style><style id="rtrnV6VisibleCameraSeats">
 /* Restore actual host / second-person camera frames in the original and cozy sets. */
@@ -1348,9 +1349,9 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <p><strong>1. Open a video.</strong> Choose a saved show from the list, or use Or add a downloaded video to edit to import one from your device. The video appears in the preview player.</p>
 <p><strong>2. Mark the beginning.</strong> Play the video and pause immediately before the unwanted word or section. Tap Mark start at playhead. The Start time box shows the position in seconds.</p>
 <p><strong>3. Mark the ending.</strong> Play or seek to just after the unwanted part, pause, and tap Mark end at playhead. End time must be greater than Start time. You can type more precise times in either box.</p>
-<p><strong>4. Choose your edit.</strong> Tap Cut this section to remove both picture and sound for that interval, or Bleep this section to keep the picture and replace the sound with a censor tone. The Edit mode text confirms your choice.</p>
-<p><strong>5. Export.</strong> Tap Export edited copy. Keep the app open and the device awake until export finishes; it runs in real time. Stop export cancels the in-progress export. The original video is not overwritten.</p>
-<p><strong>6. Check and keep your copy.</strong> Play the downloaded edited video and check the change before sharing. To make another edit, import the newly exported copy and mark the next section using its new times. Keep your original backup.</p>
+<p><strong>4. Choose your edit.</strong> Tap Cut this section and press Play to preview the jump over both picture and sound. Preview original temporarily restores the uncut timeline. Bleep this section keeps the picture and replaces that interval’s sound with a censor tone. The original file is not changed.</p>
+<p><strong>5. Export.</strong> Tap Export cut video (or Export edited copy for a bleep). Keep the app open and the device awake until export finishes. Stop export cancels the in-progress export. The original video is not overwritten.</p>
+<p><strong>6. Check and keep your copy.</strong> Play the downloaded edited video and check the change before sharing. To make another edit, tap Open edited copy and mark the next section using its new times. Keep your original backup.</p>
 <p><strong>Example:</strong> To censor a word from 12.5 to 13.2 seconds, enter 12.5 for Start time and 13.2 for End time, choose Bleep this section and export. To remove a long pause instead, choose Cut this section.</p>
 <p><strong>Phone tip:</strong> Test with a short video first. Make sure there is free storage and leave the app in the foreground. If your browser cannot export, try a supported desktop browser.</p>
 </div></details>
@@ -1360,12 +1361,13 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <video controls="" id="rtrnReviewPlayer" playsinline="" preload="auto" style="width:100%;max-height:340px;border-radius:12px;background:#0d0b17;display:block;margin:10px 0"></video>
 <p class="mini">Play to find the word. Pause just before it and mark Start; pause just after it and mark End. You can adjust the seconds below.</p>
 <div class="rtrn-edit-grid">
-<div><label for="rtrnEditStart">Start time (seconds)</label><input id="rtrnEditStart" min="0" step="0.1" type="number" value="0"/><button class="btn" id="rtrnMarkStart" type="button">Mark start at playhead</button></div>
-<div><label for="rtrnEditEnd">End time (seconds)</label><input id="rtrnEditEnd" min="0" step="0.1" type="number" value="1"/><button class="btn" id="rtrnMarkEnd" type="button">Mark end at playhead</button></div>
+<div><label for="rtrnEditStart">Start time (seconds)</label><input id="rtrnEditStart" min="0" step="0.01" type="number" value="0"/><button class="btn" id="rtrnMarkStart" type="button">Mark start at playhead</button></div>
+<div><label for="rtrnEditEnd">End time (seconds)</label><input id="rtrnEditEnd" min="0" step="0.01" type="number" value="1"/><button class="btn" id="rtrnMarkEnd" type="button">Mark end at playhead</button></div>
 </div>
 <div class="rtrn-action-grid"><button class="btn" id="rtrnCutSelection" type="button">✂ Cut this section</button><button class="btn" id="rtrnBleepSelection" type="button">🔇 Bleep this section</button></div>
 <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnExportEdited" type="button">Export edited copy</button><button class="btn" disabled="" id="rtrnCancelEdit" type="button">■ Stop export</button></div>
-<p class="mini" id="rtrnEditMode">Edit mode: Bleep selected section</p>
+<p class="mini" id="rtrnEditMode" aria-live="polite">Edit mode: Bleep selected section</p>
+<div class="rtrn-action-grid"><button class="btn" id="rtrnPreviewEdit" type="button" hidden>Preview original</button><button class="btn" id="rtrnOpenEdited" type="button" hidden>Open edited copy</button></div>
 <p aria-live="polite" class="mini" id="rtrnShowLibStatus" role="status">Ready. Select or import a video to edit.</p>
 <p class="mini">Editing needs a browser that supports canvas video recording. Long shows take longer and use storage space. Guest calling remains in the hosted room rather than inside this offline studio.</p>
 </details>
@@ -8691,6 +8693,7 @@ function showVideo(blob,name,poster=''){
  const player=$('rtrnReviewPlayer');player.pause();
  if(videoURL)URL.revokeObjectURL(videoURL);
  videoURL=URL.createObjectURL(blob);player.poster=poster||'';player.src=videoURL;player.load();
+ $('rtrnEditStart').value='0';$('rtrnEditEnd').value='1';lastEdited=null;openEditedButton.hidden=true;clearCutPreview();
  message('Ready to preview: '+name);
 }
 $('rtrnSavedSelect').addEventListener('change',async e=>{
@@ -8711,40 +8714,172 @@ $('rtrnDeleteSaved').addEventListener('click',async()=>{
  if(!confirm('Delete this show from browser storage? Keep your downloaded backup.'))return;
  try{await del(id);await refresh();message('Saved show deleted. Downloaded backups are untouched.')}catch(err){message(err.message)}
 });
-$('rtrnMarkStart').addEventListener('click',()=>{$('rtrnEditStart').value=$('rtrnReviewPlayer').currentTime.toFixed(1)});
-$('rtrnMarkEnd').addEventListener('click',()=>{$('rtrnEditEnd').value=$('rtrnReviewPlayer').currentTime.toFixed(1)});
-const setMode=(next)=>{mode=next;$('rtrnEditMode').textContent='Edit mode: '+(mode==='cut'?'Cut selected section':'Bleep selected section');
+const reviewPlayer=$('rtrnReviewPlayer'),previewButton=$('rtrnPreviewEdit'),openEditedButton=$('rtrnOpenEdited');
+let previewRange=null,previewEnabled=false,previewRAF=0,lastEdited=null;
+const seconds=n=>Number(n.toFixed(2))+'s';
+function readEditRange(duration=reviewPlayer.duration,operation=mode){
+ if(!selectedBlob)throw Error('Select or import a video first.');
+ const startText=$('rtrnEditStart').value.trim(),endText=$('rtrnEditEnd').value.trim();
+ const start=Number(startText),rawEnd=Number(endText);
+ if(!startText||!endText||!Number.isFinite(start)||!Number.isFinite(rawEnd)||start<0||rawEnd<=start)throw Error('Choose an End time greater than Start time.');
+ const known=Number.isFinite(duration)&&duration>0;
+ if(known&&(start>=duration||rawEnd>duration+.1))throw Error('End time must fit inside the video ('+seconds(duration)+').');
+ const end=known?Math.min(duration,rawEnd):rawEnd;
+ if(operation==='cut'&&known&&start<=.001&&end>=duration-.001)throw Error('That selection removes the entire video. Leave at least a little footage.');
+ return {start,end};
+}
+function stopPreview(){previewEnabled=false;if(previewRAF)cancelAnimationFrame(previewRAF);previewRAF=0}
+function renderEditMode(){
  $('rtrnCutSelection').classList.toggle('btn-primary',mode==='cut');
- $('rtrnBleepSelection').classList.toggle('btn-primary',mode==='bleep');};
-$('rtrnCutSelection').addEventListener('click',()=>setMode('cut'));
-$('rtrnBleepSelection').addEventListener('click',()=>setMode('bleep'));
-setMode('bleep');
+ $('rtrnBleepSelection').classList.toggle('btn-primary',mode==='bleep');
+ $('rtrnCutSelection').setAttribute('aria-pressed',String(mode==='cut'));
+ $('rtrnBleepSelection').setAttribute('aria-pressed',String(mode==='bleep'));
+ previewButton.hidden=!(mode==='cut'&&previewRange);
+ previewButton.textContent=previewEnabled?'Preview original':'Preview cut';
+ previewButton.setAttribute('aria-pressed',String(previewEnabled));
+ $('rtrnExportEdited').textContent=mode==='cut'?'Export cut video':'Export edited copy';
+ if(mode==='cut'&&previewRange){
+  const {start,end}=previewRange,duration=reviewPlayer.duration;
+  const estimate=Number.isFinite(duration)?' · Edited length about '+seconds(Math.max(0,duration-(end-start))):'';
+  $('rtrnEditMode').textContent='Cut selected: '+seconds(start)+' – '+seconds(end)+' (remove '+seconds(end-start)+')'+estimate+'. '+(previewEnabled?'Preview skips this section on the original timeline.':'Previewing the original timeline.');
+ }else $('rtrnEditMode').textContent='Edit mode: '+(mode==='cut'?'Cut selected section':'Bleep selected section');
+}
+function clearCutPreview(){stopPreview();previewRange=null;renderEditMode()}
+function previewTick(){
+ previewRAF=0;
+ if(!previewEnabled||!previewRange||reviewPlayer.paused||reviewPlayer.ended||editing)return;
+ const {start,end}=previewRange,t=reviewPlayer.currentTime;
+ if(!reviewPlayer.seeking&&t>=start&&t<end){
+  try{
+   if(Number.isFinite(reviewPlayer.duration)&&end>=reviewPlayer.duration-.001){reviewPlayer.pause();reviewPlayer.currentTime=reviewPlayer.duration;return;}
+   reviewPlayer.currentTime=end;
+  }catch(_){stopPreview();renderEditMode();message('This video cannot preview the cut. You can still try exporting the selected range.');return;}
+ }
+ previewRAF=requestAnimationFrame(previewTick);
+}
+function schedulePreview(){if(!previewRAF&&previewEnabled&&!reviewPlayer.paused)previewRAF=requestAnimationFrame(previewTick)}
+reviewPlayer.addEventListener('play',schedulePreview);
+reviewPlayer.addEventListener('playing',schedulePreview);
+reviewPlayer.addEventListener('pause',()=>{if(previewRAF)cancelAnimationFrame(previewRAF);previewRAF=0});
+reviewPlayer.addEventListener('durationchange',renderEditMode);
+function enableCutPreview(){
+ stopPreview();previewEnabled=true;reviewPlayer.pause();
+ // Return to just before the edit so Play visibly jumps over the removed part.
+ try{reviewPlayer.currentTime=previewRange.start>0?Math.max(0,previewRange.start-1):previewRange.end}catch(_){}
+ renderEditMode();
+}
+function chooseEdit(next){
+ if(editing)return;
+ mode=next;clearCutPreview();
+ try{
+  const range=readEditRange();
+  if(next==='cut'){
+   previewRange=range;enableCutPreview();
+   message('Cut ready! Press Play to preview the jump, then Export cut video to download the shorter copy. Original stays unchanged.');
+  }else message('Bleep ready: '+seconds(range.start)+' – '+seconds(range.end)+'. Export edited copy to save it.');
+ }catch(err){message(err.message)}
+}
+function changedRange(){clearCutPreview();message('Selection updated. Choose Cut or Bleep, then export your edited copy.')}
+for(const id of ['rtrnEditStart','rtrnEditEnd'])$(id).addEventListener('input',changedRange);
+for(const [id,field] of [['rtrnMarkStart','rtrnEditStart'],['rtrnMarkEnd','rtrnEditEnd']])$(id).addEventListener('click',()=>{
+ if(!selectedBlob){message('Select or import a video first.');return;}
+ $(field).value=String(Number(reviewPlayer.currentTime.toFixed(2)));changedRange();
+});
+$('rtrnCutSelection').addEventListener('click',()=>chooseEdit('cut'));
+$('rtrnBleepSelection').addEventListener('click',()=>chooseEdit('bleep'));
+previewButton.addEventListener('click',()=>{
+ if(!previewRange||editing)return;
+ if(previewEnabled){stopPreview();renderEditMode();message('Original preview. Your cut selection is still ready to export.')}
+ else{enableCutPreview();message('Cut preview enabled. Press Play to see the cut.')}
+});
+openEditedButton.addEventListener('click',()=>{
+ if(!lastEdited||editing)return;
+ const copy=lastEdited;showVideo(copy.blob,copy.name,copy.poster);
+ message('Opened the edited copy. Mark another section to continue editing; your original is still saved.');
+});
+function setEditing(active){
+ editing=active;
+ for(const id of ['rtrnEditStart','rtrnEditEnd','rtrnMarkStart','rtrnMarkEnd','rtrnCutSelection','rtrnBleepSelection','rtrnExportEdited','rtrnPreviewEdit','rtrnOpenEdited','rtrnVideoImport','rtrnSavedSelect'])$(id).disabled=active;
+ $('rtrnCancelEdit').disabled=!active;
+}
+function waitForVideo(video,predicate,signal,description){
+ return new Promise((resolve,reject)=>{
+  const events=['loadedmetadata','loadeddata','seeked','canplay','durationchange','error'];
+  let timer=0;
+  const cleanup=()=>{clearTimeout(timer);for(const event of events)video.removeEventListener(event,check);signal.removeEventListener('abort',cancel)};
+  const done=error=>{cleanup();error?reject(error):resolve()};
+  const cancel=()=>done(new Error('Export stopped.'));
+  const check=()=>{if(signal.aborted)cancel();else if(video.error)done(new Error('Cannot read the video.'));else if(predicate())done()};
+  for(const event of events)video.addEventListener(event,check);
+  signal.addEventListener('abort',cancel,{once:true});
+  timer=setTimeout(()=>done(new Error(description+' timed out. Try a local video in Chrome or Edge.')),20000);
+  check();
+ });
+}
+async function seekVideo(video,target,signal){
+ if(signal.aborted)throw Error('Export stopped.');
+ if(Math.abs(video.currentTime-target)>.001)video.currentTime=target;
+ await waitForVideo(video,()=>!video.seeking&&video.readyState>=2,signal,'Video seek');
+}
 const mimeType=()=>['video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=h264,aac','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
 $('rtrnExportEdited').addEventListener('click',async()=>{
- if(editing){message('An export is already running.');return}
- if(!selectedBlob){message('Select or import a show first.');return}
+ if(editing)return;
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){message('This browser cannot export edited video; try Chrome or Edge on your computer.');return}
- const start=Number($('rtrnEditStart').value),end=Number($('rtrnEditEnd').value);
- if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start){message('Choose an End time greater than Start time.');return}
- const mime=mimeType();if(!mime){message('No supported video export format.');return}
- editing=true;$('rtrnExportEdited').disabled=true;$('rtrnCancelEdit').disabled=false;
- let ctx=null,src=null,gain=null,tone=null,toneGain=null,recorder=null,video=null,sourceURL=null,stream=null,raf=0,aborted=false;
- const finish=()=>{editing=false;$('rtrnExportEdited').disabled=false;$('rtrnCancelEdit').disabled=true;
+ let selection;
+ try{selection=readEditRange()}catch(err){message(err.message);return}
+ const exportMode=mode,originalBlob=selectedBlob,mime=mimeType();
+ if(!mime){message('No supported video export format.');return}
+ reviewPlayer.pause();setEditing(true);
+ message('Preparing edited copy…');
+ let ctx=null,src=null,gain=null,tone=null,toneGain=null,recorder=null,video=null,sourceURL=null,stream=null,raf=0,aborted=false,finished=false,ended=false,transitioning=false;
+ const cancel=new AbortController();
+ const finish=()=>{
+   if(finished)return;finished=true;cancel.abort();setEditing(false);
    if(raf)cancelAnimationFrame(raf);try{video?.pause()}catch(_){}
    stream?.getTracks().forEach(t=>t.stop());
    try{src?.disconnect();gain?.disconnect();tone?.disconnect();toneGain?.disconnect()}catch(_){}
    if(ctx)ctx.close().catch(()=>{});if(sourceURL)URL.revokeObjectURL(sourceURL);
    video?.remove();abortExport=null;
  };
- abortExport=()=>{aborted=true;if(!recorder||recorder.state!=='recording'){finish();return;}try{recorder.stop()}catch(_){finish()}
- message('Export stopped. Original show remains unchanged.')};
+ const stopRecorder=()=>{
+   if(ended)return;ended=true;if(raf)cancelAnimationFrame(raf);
+   try{video?.pause()}catch(_){}
+   if(gain)gain.gain.value=0;
+   $('rtrnCancelEdit').disabled=true;
+   if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch(_){finish()}
+   else finish();
+ };
+ const fail=err=>{
+   if(aborted||finished)return;
+   aborted=true;cancel.abort();stopRecorder();if(!recorder||recorder.state==='inactive')finish();
+   message('Could not export edited copy: '+(err.message||err));
+ };
+ abortExport=()=>{
+   if(finished||ended)return;
+   aborted=true;cancel.abort();stopRecorder();if(!recorder||recorder.state==='inactive')finish();
+   message('Export stopped. Original show remains unchanged.');
+ };
  try{
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  await ctx.resume();if(cancel.signal.aborted)return;
   video=document.createElement('video');video.dataset.rtrnExport='1';video.playsInline=true;video.preload='auto';video.style.display='none';
-  sourceURL=URL.createObjectURL(selectedBlob);video.src=sourceURL;document.body.appendChild(video);
-  await new Promise((ok,no)=>{if(video.readyState>=1)return ok();video.addEventListener('loadedmetadata',ok,{once:true});video.addEventListener('error',()=>no(new Error('Cannot read video')),{once:true})});
-  if(!isFinite(video.duration)||end>video.duration+0.1)throw Error('End time must fit inside the video ('+video.duration.toFixed(1)+' seconds).');
+  sourceURL=URL.createObjectURL(originalBlob);video.src=sourceURL;document.body.appendChild(video);
+  await waitForVideo(video,()=>video.readyState>=2,cancel.signal,'Video loading');
+  // WebM recordings may initially report an unknown duration. Seeking to the
+  // end once lets Chromium discover the real length without changing the source.
+  if(!Number.isFinite(video.duration)){
+   try{await seekVideo(video,1e10,cancel.signal)}catch(err){if(cancel.signal.aborted)throw err}
+   await seekVideo(video,0,cancel.signal);
+  }
+  const {start,end}=readEditRange(video.duration,exportMode);
+  const cutting=exportMode==='cut',duration=video.duration;
+  const hasTail=!Number.isFinite(duration)||end<duration-.001;
+  let skipped=cutting&&start<=.001;
+  if(skipped)await seekVideo(video,end,cancel.signal);
+  if(cancel.signal.aborted)return;
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const paint=canvas.getContext('2d',{alpha:false});
-  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  const draw=()=>{if(video.readyState>=2&&!video.seeking){paint.fillStyle='#130d22';paint.fillRect(0,0,1280,720);paint.drawImage(video,0,0,1280,720)}};
+  draw();
   const dest=ctx.createMediaStreamDestination();src=ctx.createMediaElementSource(video);gain=ctx.createGain();
   src.connect(gain);gain.connect(dest);gain.connect(ctx.destination);
   tone=ctx.createOscillator();tone.frequency.value=880;toneGain=ctx.createGain();toneGain.gain.value=0;
@@ -8752,32 +8887,68 @@ $('rtrnExportEdited').addEventListener('click',async()=>{
   const picture=canvas.captureStream(24);stream=new MediaStream([...picture.getVideoTracks(),...dest.stream.getAudioTracks()]);
   const pieces=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2300000});
   recorder.ondataavailable=e=>{if(e.data?.size)pieces.push(e.data)};
-  recorder.onstop=async()=>{try{
-    if(!aborted&&pieces.length){let blob=new Blob(pieces,{type:recorder.mimeType||mime});try{blob=await window.RTRNFinalizeShow(blob)}catch(err){console.warn('WebM finalization:',err);}
-     const ext=(recorder.mimeType||mime).includes('mp4')?'mp4':'webm';const name='RTRN-edited-'+Date.now()+'.'+ext;
-     linkDownload(blob,name);const saved=await saveRecording(blob,name,makePoster(canvas));message(saved?'Edited copy exported, downloaded, and saved. Original is unchanged.':'Edited copy downloaded, but browser library could not save it. Original is unchanged.');
-    }else if(!aborted)message('Nothing was exported.');
-   }finally{finish()}};
-  let skipped=false,ended=false;
+  recorder.onerror=e=>fail(e.error||Error('Recording failed.'));
+  recorder.onstop=async()=>{
+   try{
+    if(!aborted&&pieces.length){
+     let blob=new Blob(pieces,{type:recorder.mimeType||mime});try{blob=await window.RTRNFinalizeShow(blob)}catch(err){console.warn('WebM finalization:',err);}
+     const ext=(recorder.mimeType||mime).includes('mp4')?'mp4':'webm',name='RTRN-edited-'+Date.now()+'.'+ext,poster=makePoster(canvas);
+     lastEdited={blob,name,poster};openEditedButton.hidden=false;
+     linkDownload(blob,name);const saved=await saveRecording(blob,name,poster);
+     message(saved?'Edited copy exported, downloaded, and saved. Original is unchanged. Use Open edited copy to review the result.':'Edited copy downloaded, but browser library could not save it. Original is unchanged.');
+    }else if(!aborted)message('Nothing was exported. Try a longer retained section.');
+   }catch(err){if(!aborted)message('Could not save edited copy: '+(err.message||err))}
+   finally{finish()}
+  };
+  const progress=()=>{
+   const t=video.currentTime,kept=cutting?t-Math.max(0,Math.min(t,end)-start):t;
+   const total=Number.isFinite(duration)?duration-(cutting?end-start:0):NaN;
+   const pct=Number.isFinite(total)&&total>0?Math.max(0,Math.min(99,Math.floor(kept/total*100))):null;
+   message('● Exporting '+(cutting?'cut video':'edited copy')+(pct===null?'':' · '+pct+'%')+'. Keep this window open.');
+  };
+  let lastProgress=0;
   const render=()=>{
-   if(!editing||aborted||ended)return;
-   if(video.readyState>=2){paint.fillStyle='#130d22';paint.fillRect(0,0,1280,720);
-    try{paint.drawImage(video,0,0,1280,720)}catch(_){}}
+   if(aborted||ended||finished||transitioning)return;
    const tm=video.currentTime;
-   if(mode==='cut'&&!skipped&&tm>=start&&tm<end){skipped=true;video.currentTime=end}
-   if(mode==='bleep'){
-    const active=tm>=start&&tm<end;
-    gain.gain.value=active?0:1;toneGain.gain.value=active?0.12:0;
+   // Check the cut BEFORE drawing its picture. Suspend both the recorder and
+   // source audio during the seek; do not capture frozen frames or skipped audio.
+   if(cutting&&!skipped&&tm>=start){
+    skipped=true;
+    if(!hasTail){stopRecorder();return}
+    transitioning=true;
+    gain.gain.value=0;video.pause();
+    try{if(recorder.state==='recording')recorder.pause()}catch(err){fail(err);return}
+    (async()=>{
+     await seekVideo(video,end,cancel.signal);
+     if(cancel.signal.aborted||finished||ended)return;
+     if(video.ended){stopRecorder();return}
+     draw();
+     if(recorder.state==='paused')recorder.resume();
+     gain.gain.value=1;await video.play();
+     if(cancel.signal.aborted||finished||ended)return;
+     transitioning=false;render();
+    })().catch(fail);
+    return;
    }
-   if(tm>=video.duration-0.05 || video.ended){ended=true;try{recorder.stop()}catch(_){};return}
+   if(!cutting){
+    const active=tm>=start&&tm<end;
+    gain.gain.value=active?0:1;toneGain.gain.value=active?.12:0;
+   }
+   if(video.ended){stopRecorder();return}
+   try{draw()}catch(err){fail(err);return}
+   if(performance.now()-lastProgress>=500){lastProgress=performance.now();progress()}
    raf=requestAnimationFrame(render);
   };
-  video.addEventListener('ended',()=>{if(!ended){ended=true;try{recorder.stop()}catch(_){}}});
-  await video.play();recorder.start(1000);render();
-  message('● Exporting edited copy in real time. Keep this window open.');
- }catch(err){finish();message('Could not export edited copy: '+(err.message||err))}
+  video.addEventListener('ended',()=>{if(!transitioning)stopRecorder()});
+  // Seed the first retained frame and start recording before playback advances.
+  if(!cutting&&start<=.001){gain.gain.value=0;toneGain.gain.value=.12}
+  recorder.start(1000);
+  await video.play();if(cancel.signal.aborted||finished||ended)return;
+  progress();render();
+ }catch(err){if(!aborted&&!finished)fail(err)}
 });
 $('rtrnCancelEdit').addEventListener('click',()=>abortExport?.());
+renderEditMode();
 refresh().catch(err=>message('Local saved-show storage is unavailable: '+err.message));
 })();
 </script>
