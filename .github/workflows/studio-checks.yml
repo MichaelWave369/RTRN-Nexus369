@@ -20,4 +20,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: node tests/video-editor-cut.mjs
+      - run: node tests/video-editor-delete.mjs
       - run: node tests/studio-smoke.mjs
