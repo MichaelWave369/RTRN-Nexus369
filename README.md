@@ -25,3 +25,8 @@ Uploads, scripts, and recordings are stored locally in the browser. **Stop & sav
 Serve the repository over HTTPS (or localhost for development). Run `node tests/studio-static-audit.mjs`; for browser checks run `npm install --no-save --no-package-lock playwright@1.56.1`, `npx playwright install chromium`, then `node tests/studio-smoke.mjs`. Release only after automated checks and the relevant real-device tests. Keep the source and existing design assets intact.
 
 The root `index.html` is a self-contained static site hosted by GitHub Pages. The studio is not a public livestreaming service, and the Show Workspace does not store recordings from the studio.
+
+
+## RTRN Nexus369 — experimental fork lane
+
+This fork honors Larrina Salva's Roads to Recognition studio. The original root studio remains intact. See the [Nexus local roundtable pilot](nexus/index.html) and [development notes](nexus/README.md) for the isolated, manual simulated-agent seat. No remote agent, model, recording integration, or deployment is implied.

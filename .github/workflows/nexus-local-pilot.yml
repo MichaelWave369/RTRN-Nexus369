@@ -1,0 +1,23 @@
+name: Nexus local pilot
+on:
+  pull_request:
+    paths:
+      - 'nexus/**'
+      - 'tests/nexus-*.mjs'
+      - '.github/workflows/nexus-local-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nexus-seat-protocol.mjs tests/nexus-local-ui.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nexus-studio-smoke.mjs

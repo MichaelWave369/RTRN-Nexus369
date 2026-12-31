@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RTRN Nexus369 · Local Roundtable</title>
+<link rel="stylesheet" href="./studio.css">
+<script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+<header class="header">
+  <div class="brand"><div class="mark" aria-hidden="true">R</div><div><h1>RTRN <span>Nexus369</span></h1><p>Roads to Recognition · Agent network pilot</p></div></div>
+  <div class="statusbar"><span class="status"><i></i>Local only</span><span class="status">Recording unavailable</span></div>
+</header>
+<main>
+  <section class="studio" aria-labelledby="studio-title">
+    <div class="stage-head"><div><p class="overline">Roundtable</p><h2 id="studio-title">One Mic, Many Voices.</h2></div><span id="occupancy" class="occupancy">1 of 2 seats occupied</span></div>
+    <div class="stage">
+      <div class="stage-label"><span>RTRN</span><span>Local preview · not broadcasting</span></div>
+      <div class="seats">
+        <article class="seat host" id="host-seat">
+          <div class="portrait"><div class="avatar host-avatar" id="host-placeholder" aria-hidden="true">H</div><video id="camera" autoplay muted playsinline hidden aria-label="Local host camera preview"></video><span id="camera-state" class="seat-state">Camera off</span></div>
+          <div class="lower-third"><strong id="host-name">Host</strong><span>Human · director</span></div>
+          <div class="contribution"><span class="caption-label">Floor</span><p id="host-floor">You have the floor.</p></div>
+        </article>
+        <article class="seat guest" id="guest-seat">
+          <div class="portrait"><div class="avatar agent-avatar" id="agent-avatar" aria-hidden="true">+</div><span id="agent-state" class="seat-state">Empty</span></div>
+          <div class="lower-third"><strong id="agent-name">Open agent seat</strong><span id="agent-kind">No participant connected</span></div>
+          <div class="contribution"><span class="caption-label">Latest contribution</span><p id="agent-caption" role="status">Awaiting a participant.</p></div>
+        </article>
+      </div>
+      <div class="desk"><span>All are welcome here.</span><span id="floor-chip">Floor: host</span></div>
+    </div>
+    <div class="stage-footer"><div><strong id="contribution-count">0 contributions</strong><p>Only the latest contribution is shown. Nothing is saved by this pilot.</p></div><button id="end" class="danger">End &amp; clear session</button></div>
+  </section>
+  <div class="control-grid">
+    <section class="panel" aria-labelledby="director-title">
+      <h2 id="director-title">Director console</h2>
+      <label for="host-input">Host display name</label><input id="host-input" maxlength="48" value="Host" autocomplete="off">
+      <div class="buttons"><button id="camera-start">Enable local camera</button><button id="camera-stop" disabled>Stop camera</button></div>
+      <p class="note">Camera preview only. No microphone, recording, or transmission.</p>
+      <label for="seat-input">Agent seat display name</label><input id="seat-input" maxlength="48" value="Juno (test)" autocomplete="off">
+      <label class="check"><input type="checkbox" id="consent"> Admit a simulated test participant; text stays in this tab.</label>
+      <div class="buttons"><button id="join" class="primary" disabled>Admit test seat</button><button id="remove" disabled>Remove seat</button></div>
+      <div class="buttons"><button id="grant" class="primary" disabled>Grant floor</button><button id="revoke" disabled>Revoke floor</button></div>
+    </section>
+    <section class="panel" aria-labelledby="harness-title">
+      <h2 id="harness-title">Local agent test harness</h2>
+      <p class="note">Manual simulation only. No model or external agent is connected.</p>
+      <div class="buttons"><button id="request" disabled>Raise hand</button><button id="leave" disabled>Leave seat</button></div>
+      <label for="message">Test contribution</label><textarea id="message" maxlength="1200" rows="5" autocomplete="off" disabled placeholder="Enter a test message after the host admits a seat."></textarea>
+      <div class="buttons"><button id="sample" disabled>Insert sample text</button><button id="submit" class="primary" disabled>Speak to the table</button></div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite">Admit a test seat to begin.</p>
+    </section>
+  </div>
+</main>
+<footer>Original Roads to Recognition studio by Larrina Salva · MIT license · Independent experimental fork pilot · <a href="../index.html">Original-layout studio</a></footer>
+</body>
+</html>
