@@ -29,4 +29,4 @@ The root `index.html` is a self-contained static site hosted by GitHub Pages. Th
 
 ## RTRN Nexus369 — experimental fork lane
 
-This fork honors Larrina Salva's Roads to Recognition studio. The original root studio remains intact. See the [Nexus local roundtable pilot](nexus/index.html) and [development notes](nexus/README.md) for the isolated, manual simulated-agent seat. No remote agent, model, recording integration, or deployment is implied.
+This fork honors Larrina Salva's Roads to Recognition studio. The original root studio remains intact. See the [Nexus local roundtable pilot](nexus/index.html) and [development notes](nexus/README.md) for the isolated local roundtable: manual simulation plus an optional, explicitly launched local model companion with human-reviewed drafts. No remote agent, recording integration, or deployment is implied.

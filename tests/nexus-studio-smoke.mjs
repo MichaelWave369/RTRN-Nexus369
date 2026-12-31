@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 const root = new URL('../nexus/', import.meta.url);
-const files = new Map([['/nexus/','index.html'],['/nexus/index.html','index.html'],['/nexus/studio.css','studio.css'],['/nexus/studio.mjs','studio.mjs'],['/nexus/seat-protocol.mjs','seat-protocol.mjs']]);
+const files = new Map([['/nexus/','index.html'],['/nexus/index.html','index.html'],['/nexus/studio.css','studio.css'],['/nexus/studio.mjs','studio.mjs'],['/nexus/seat-protocol.mjs','seat-protocol.mjs'],['/nexus/seat-session.mjs','seat-session.mjs'],['/nexus/model-panel.mjs','model-panel.mjs']]);
 const mime = {html:'text/html',css:'text/css',mjs:'text/javascript'};
 const server = createServer(async(req,res)=>{
   const file = files.get(new URL(req.url,'http://localhost').pathname);
