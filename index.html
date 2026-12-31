@@ -534,6 +534,26 @@ body.output-mode .rtrn-save-feedback,body.output-mode .rtrn-save-actions,body.ou
 .rtrn-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .rtrn-edit-grid .btn{margin-top:7px;width:100%;white-space:normal}
 #rtrnPreviewEdit[hidden],#rtrnOpenEdited[hidden]{display:none!important}
+#rtrnQuickDeleteEditor{margin:10px 0 14px;padding:10px;border:1px solid #8469ad;background:#20162e;border-radius:11px;min-width:0}
+#rtrnQuickDeleteEditor h4{margin:0 0 5px;color:#f4e7ff;font-size:15px}
+#rtrnQuickDeleteEditor .mini{margin:5px 0;overflow-wrap:anywhere}
+#rtrnDeleteTrack{position:relative;height:48px;border:1px solid #9274b9;border-radius:7px;background:repeating-linear-gradient(90deg,#433153 0,#433153 calc(10% - 1px),#6b557e calc(10% - 1px),#6b557e 10%);overflow:hidden;touch-action:none;cursor:crosshair;user-select:none}
+#rtrnDeleteTrack[aria-disabled="true"]{opacity:.5;cursor:default}
+#rtrnDeletedRanges{position:absolute;inset:0;pointer-events:none}
+#rtrnDeletedRanges span{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#48222a 0,#48222a 6px,#8b3546 6px,#8b3546 12px);border-inline:1px solid #ff8e9a}
+#rtrnDeleteSelection{position:absolute;top:2px;bottom:2px;background:#e6bd5b66;border:2px solid #ffe099;border-radius:4px;pointer-events:none;min-width:2px}
+#rtrnDeleteSelection[hidden],#rtrnDeleteOpenEdited[hidden]{display:none!important}
+#rtrnDeletePlayhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 3px #111;pointer-events:none;transform:translateX(-1px)}
+.rtrn-delete-time{display:flex;justify-content:space-between;gap:5px;font-size:11px;font-variant-numeric:tabular-nums;color:#e9d6f5}
+.rtrn-delete-range-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.rtrn-delete-range-grid label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px;font-size:12px;margin:0;color:#f1e3ff}
+.rtrn-delete-range-grid output{font-variant-numeric:tabular-nums;font-weight:700;color:#ffe099}
+.rtrn-delete-range-grid input[type=range]{width:100%;height:34px;min-width:0;margin:0;accent-color:#e6bd5b}
+.rtrn-delete-range-grid .btn{width:100%;min-height:44px;padding:4px}
+#rtrnQuickDeleteEditor .rtrn-action-grid{gap:5px;margin:6px 0}
+#rtrnQuickDeleteEditor .btn{min-height:44px;white-space:normal}
+#rtrnDeleteSection:not(:disabled){background:#9c324c;border-color:#f18c9d;color:#fff}
+#rtrnDeleteSummary{color:#ffe099;font-weight:700}
 @media(max-width:600px){.rtrn-edit-grid{grid-template-columns:1fr}.rtrn-v6-show-library{padding:12px}}
 </style><style id="rtrnV6VisibleCameraSeats">
 /* Restore actual host / second-person camera frames in the original and cozy sets. */
@@ -1359,6 +1379,27 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <label for="rtrnVideoImport">Or add a downloaded video to edit</label>
 <input accept="video/*,.webm,.mp4,.mov" id="rtrnVideoImport" type="file"/>
 <video controls="" id="rtrnReviewPlayer" playsinline="" preload="auto" style="width:100%;max-height:340px;border-radius:12px;background:#0d0b17;display:block;margin:10px 0"></video>
+<section id="rtrnQuickDeleteEditor" aria-label="Quick delete video sections">
+  <h4>✂ Quick delete section</h4>
+  <p class="mini">Drag across the timeline to select a part, or play the video and use Start here / End here. Delete removes that section from your edited preview, not your original file.</p>
+  <div id="rtrnDeleteTrack" role="group" aria-label="Drag to select a video section">
+    <div id="rtrnDeletedRanges" aria-hidden="true"></div>
+    <span id="rtrnDeleteSelection" aria-hidden="true" hidden></span>
+    <span id="rtrnDeletePlayhead" aria-hidden="true"></span>
+  </div>
+  <div class="rtrn-delete-time"><span>0:00</span><span id="rtrnDeleteCurrent">Playhead 0:00</span><span id="rtrnDeleteDuration">0:00</span></div>
+  <div class="rtrn-delete-range-grid">
+    <div><label for="rtrnDeleteStart">Selection start <output id="rtrnDeleteStartTime">0:00</output></label><input type="range" id="rtrnDeleteStart" min="0" max="0" step="any" value="0" disabled><button type="button" class="btn" id="rtrnDeleteMarkStart" disabled>Start here</button></div>
+    <div><label for="rtrnDeleteEnd">Selection end <output id="rtrnDeleteEndTime">0:00</output></label><input type="range" id="rtrnDeleteEnd" min="0" max="0" step="any" value="0" disabled><button type="button" class="btn" id="rtrnDeleteMarkEnd" disabled>End here</button></div>
+  </div>
+  <p class="mini">Yellow: selected · Stripes: deleted. Press Play to preview the remaining footage.</p>
+  <p class="mini" id="rtrnDeleteSummary" aria-live="polite">No video loaded.</p>
+  <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnDeleteSection" type="button" disabled>🗑 Delete selected section</button><button class="btn" id="rtrnDeleteUndo" type="button" disabled>↶ Undo delete</button></div>
+  <div class="rtrn-action-grid"><button class="btn" id="rtrnDeletePreview" type="button" disabled>Preview original</button><button class="btn" id="rtrnDeleteRestore" type="button" disabled>Restore all sections</button></div>
+  <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnDeleteExport" type="button" disabled>Save shortened video</button><button class="btn" id="rtrnDeleteCancel" type="button" disabled>■ Stop export</button></div>
+  <button class="btn" id="rtrnDeleteOpenEdited" type="button" hidden>Open shortened copy</button>
+  <p class="mini" id="rtrnDeleteStatus" role="status" aria-live="polite">Open a video to get started.</p>
+</section>
 <p class="mini">Play to find the word. Pause just before it and mark Start; pause just after it and mark End. You can adjust the seconds below.</p>
 <div class="rtrn-edit-grid">
 <div><label for="rtrnEditStart">Start time (seconds)</label><input id="rtrnEditStart" min="0" step="0.01" type="number" value="0"/><button class="btn" id="rtrnMarkStart" type="button">Mark start at playhead</button></div>
@@ -8693,7 +8734,7 @@ function showVideo(blob,name,poster=''){
  const player=$('rtrnReviewPlayer');player.pause();
  if(videoURL)URL.revokeObjectURL(videoURL);
  videoURL=URL.createObjectURL(blob);player.poster=poster||'';player.src=videoURL;player.load();
- $('rtrnEditStart').value='0';$('rtrnEditEnd').value='1';lastEdited=null;openEditedButton.hidden=true;clearCutPreview();
+ $('rtrnEditStart').value='0';$('rtrnEditEnd').value='1';lastEdited=null;openEditedButton.hidden=true;clearCutPreview();resetDeleteEditor();
  message('Ready to preview: '+name);
 }
 $('rtrnSavedSelect').addEventListener('change',async e=>{
@@ -8717,6 +8758,148 @@ $('rtrnDeleteSaved').addEventListener('click',async()=>{
 const reviewPlayer=$('rtrnReviewPlayer'),previewButton=$('rtrnPreviewEdit'),openEditedButton=$('rtrnOpenEdited');
 let previewRange=null,previewEnabled=false,previewRAF=0,lastEdited=null;
 const seconds=n=>Number(n.toFixed(2))+'s';
+let deleteDuration=0,deleteStart=0,deleteEnd=0,deletedRanges=[],deleteHistory=[],deletePreviewEnabled=false,deleteDrag=null,durationProbe=null;
+const deleteTrack=$('rtrnDeleteTrack'),deleteStartInput=$('rtrnDeleteStart'),deleteEndInput=$('rtrnDeleteEnd');
+const timelineTime=value=>{
+ const n=Math.max(0,Math.round((Number(value)||0)*100)),minutes=Math.floor(n/6000),secs=Math.floor(n%6000/100),fraction=n%100;
+ return minutes+':'+String(secs).padStart(2,'0')+(fraction?'.'+String(fraction).padStart(2,'0'):'');
+};
+const deleteStatus=txt=>{$('rtrnDeleteStatus').textContent=txt};
+function mergeDeleteRanges(ranges,duration=Infinity){
+ const sorted=ranges.map(({start,end})=>({start:Math.max(0,Math.min(duration,start)),end:Math.max(0,Math.min(duration,end))})).filter(r=>Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.end-r.start>.001).sort((a,b)=>a.start-b.start);
+ const combined=[];
+ for(const r of sorted){const previous=combined.at(-1);if(previous&&r.start<=previous.end+.001)previous.end=Math.max(previous.end,r.end);else combined.push({...r})}
+ return combined;
+}
+const removedSeconds=ranges=>ranges.reduce((sum,r)=>sum+r.end-r.start,0);
+function updateDeletePlayhead(){
+ const current=Math.min(deleteDuration,Math.max(0,reviewPlayer.currentTime||0));
+ $('rtrnDeleteCurrent').textContent='Playhead '+timelineTime(current);
+ $('rtrnDeletePlayhead').style.left=(deleteDuration?current/deleteDuration*100:0)+'%';
+}
+function renderDeleteEditor(){
+ const ready=!!selectedBlob&&deleteDuration>0,enabled=ready&&!editing,selection=Math.max(0,deleteEnd-deleteStart),removed=removedSeconds(deletedRanges);
+ deleteTrack.setAttribute('aria-disabled',String(!enabled));
+ for(const [input,value] of [[deleteStartInput,deleteStart],[deleteEndInput,deleteEnd]]){input.max=String(deleteDuration);input.value=String(value);input.disabled=!enabled;}
+ $('rtrnDeleteStartTime').textContent=timelineTime(deleteStart);$('rtrnDeleteEndTime').textContent=timelineTime(deleteEnd);
+ $('rtrnDeleteDuration').textContent=timelineTime(deleteDuration);
+ const selectionNode=$('rtrnDeleteSelection');
+ selectionNode.hidden=!ready||selection<=.001;selectionNode.style.left=(ready?deleteStart/deleteDuration*100:0)+'%';selectionNode.style.width=(ready?selection/deleteDuration*100:0)+'%';
+ $('rtrnDeletedRanges').replaceChildren(...deletedRanges.map(r=>{
+  const mark=document.createElement('span');mark.style.left=(r.start/deleteDuration*100)+'%';mark.style.width=((r.end-r.start)/deleteDuration*100)+'%';return mark;
+ }));
+ $('rtrnDeleteMarkStart').disabled=$('rtrnDeleteMarkEnd').disabled=!enabled;
+ $('rtrnDeleteSection').disabled=!enabled||selection<=.001;
+ $('rtrnDeleteUndo').disabled=!enabled||!deleteHistory.length;
+ for(const id of ['rtrnDeleteRestore','rtrnDeletePreview','rtrnDeleteExport'])$(id).disabled=!enabled||!deletedRanges.length;
+ $('rtrnDeletePreview').textContent=deletePreviewEnabled?'Preview original':'Preview with deletions';
+ $('rtrnDeletePreview').setAttribute('aria-pressed',String(deletePreviewEnabled));
+ $('rtrnDeleteOpenEdited').disabled=editing;
+ $('rtrnDeleteCancel').disabled=!editing;
+ $('rtrnDeleteSummary').textContent=!ready?'No video length available yet.':'Selected '+timelineTime(selection)+' · '+deletedRanges.length+' deleted '+(deletedRanges.length===1?'section':'sections')+' ('+timelineTime(removed)+') · New length '+timelineTime(Math.max(0,deleteDuration-removed));
+ updateDeletePlayhead();
+}
+function syncDeleteDuration(){
+ const d=reviewPlayer.duration;
+ if(!selectedBlob)return;
+ if(Number.isFinite(d)&&d>0){
+  const firstLoad=deleteDuration===0;
+  deleteDuration=d;deleteStart=Math.min(deleteStart,d);deleteEnd=Math.min(deleteEnd,d);
+  deletedRanges=mergeDeleteRanges(deletedRanges,d);
+  if(firstLoad)deleteStatus('Drag across the timeline to select a section, then tap Delete selected section.');
+  renderDeleteEditor();
+ }else if(d===Infinity&&!deleteDuration&&!durationProbe){
+  // Some downloaded WebMs do not have a duration header. Probe a separate,
+  // paused video so the visible preview and original file are never moved.
+  const controller=new AbortController(),source=selectedBlob,probe=document.createElement('video'),url=URL.createObjectURL(source);
+  durationProbe=controller;probe.preload='auto';probe.playsInline=true;probe.style.display='none';probe.src=url;document.body.appendChild(probe);
+  deleteStatus('Finding the video length…');
+  (async()=>{
+   try{
+    await waitForVideo(probe,()=>probe.readyState>=2,controller.signal,'Video length');
+    if(!Number.isFinite(probe.duration))await seekVideo(probe,1e10,controller.signal);
+    if(controller.signal.aborted||selectedBlob!==source)return;
+    if(!Number.isFinite(probe.duration)||probe.duration<=0)throw Error('Unknown duration');
+    if(!deleteDuration){deleteDuration=probe.duration;deleteStatus('Drag across the timeline to select a section, then tap Delete selected section.');renderDeleteEditor();}
+   }catch(_){if(!controller.signal.aborted&&selectedBlob===source&&!deleteDuration)deleteStatus('This video does not report its length. Try a saved RTRN recording or use the original Cut controls below.')}
+   finally{probe.remove();URL.revokeObjectURL(url);if(durationProbe===controller)durationProbe=null;}
+  })();
+ }
+}
+function resetDeleteEditor(){
+ durationProbe?.abort();durationProbe=null;deleteDuration=0;deleteStart=deleteEnd=0;deletedRanges=[];deleteHistory=[];deletePreviewEnabled=false;deleteDrag=null;
+ $('rtrnDeleteOpenEdited').hidden=true;deleteStatus('Loading video…');renderDeleteEditor();syncDeleteDuration();
+}
+function setDeleteSelection(start,end){
+ deleteStart=Math.max(0,Math.min(deleteDuration,start));deleteEnd=Math.max(deleteStart,Math.min(deleteDuration,end));renderDeleteEditor();
+}
+function showDeletePosition(time){
+ if(editing||!deleteDuration)return;
+ reviewPlayer.pause();stopPreview();renderEditMode();renderDeleteEditor();
+ try{reviewPlayer.currentTime=Math.max(0,Math.min(deleteDuration,time))}catch(_){}
+}
+function markDeleteEdge(which,value,seek){
+ if(editing||!deleteDuration)return;
+ const t=Math.max(0,Math.min(deleteDuration,Number(value)||0));
+ if(which==='start')setDeleteSelection(t,Math.max(t,deleteEnd));else setDeleteSelection(Math.min(deleteStart,t),t);
+ if(seek)showDeletePosition(t);
+ deleteStatus('Selection '+timelineTime(deleteStart)+' – '+timelineTime(deleteEnd)+'. Tap Delete selected section when ready.');
+}
+deleteStartInput.addEventListener('input',()=>markDeleteEdge('start',deleteStartInput.value,true));
+deleteEndInput.addEventListener('input',()=>markDeleteEdge('end',deleteEndInput.value,true));
+$('rtrnDeleteMarkStart').addEventListener('click',()=>markDeleteEdge('start',reviewPlayer.currentTime,false));
+$('rtrnDeleteMarkEnd').addEventListener('click',()=>markDeleteEdge('end',reviewPlayer.currentTime,false));
+const timelinePointerTime=e=>{const r=deleteTrack.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)))*deleteDuration};
+deleteTrack.addEventListener('pointerdown',e=>{
+ if(editing||!deleteDuration||e.button!==0)return;
+ deleteDrag={id:e.pointerId,x:e.clientX,anchor:timelinePointerTime(e),moved:false};
+ deleteTrack.setPointerCapture?.(e.pointerId);reviewPlayer.pause();e.preventDefault();
+});
+deleteTrack.addEventListener('pointermove',e=>{
+ if(!deleteDrag||deleteDrag.id!==e.pointerId)return;
+ if(Math.abs(e.clientX-deleteDrag.x)>3)deleteDrag.moved=true;
+ if(deleteDrag.moved){const time=timelinePointerTime(e);setDeleteSelection(Math.min(time,deleteDrag.anchor),Math.max(time,deleteDrag.anchor));}
+});
+deleteTrack.addEventListener('pointerup',e=>{
+ if(!deleteDrag||deleteDrag.id!==e.pointerId)return;
+ const drag=deleteDrag;deleteDrag=null;
+ if(drag.moved){const time=timelinePointerTime(e);setDeleteSelection(Math.min(time,drag.anchor),Math.max(time,drag.anchor));showDeletePosition(deleteStart);deleteStatus('Selection '+timelineTime(deleteStart)+' – '+timelineTime(deleteEnd)+'. Tap Delete selected section when ready.')}
+ else showDeletePosition(timelinePointerTime(e));
+});
+deleteTrack.addEventListener('pointercancel',()=>{deleteDrag=null});
+function enableDeletePreview(start=0){
+ stopPreview();deletePreviewEnabled=deletedRanges.length>0;reviewPlayer.pause();
+ try{reviewPlayer.currentTime=Math.max(0,start-1)}catch(_){}
+ renderEditMode();renderDeleteEditor();
+}
+$('rtrnDeleteSection').addEventListener('click',()=>{
+ if(editing||deleteEnd-deleteStart<=.001||!deleteDuration)return;
+ const next=mergeDeleteRanges([...deletedRanges,{start:deleteStart,end:deleteEnd}],deleteDuration);
+ if(deleteDuration-removedSeconds(next)<.04){deleteStatus('That would remove the entire video. Leave a little footage.');return;}
+ if(Math.abs(removedSeconds(next)-removedSeconds(deletedRanges))<.001){deleteStatus('This section is already deleted. Select another part.');return;}
+ deleteHistory.push(deletedRanges.map(r=>({...r})));deletedRanges=next;
+ const start=deleteStart;
+ // Keep removed sections visible on the source timeline; clear only the yellow selection.
+ deleteStart=deleteEnd;enableDeletePreview(start);
+ deleteStatus('Section deleted from the edited preview. Select another part, Undo delete, or Save shortened video.');
+});
+$('rtrnDeleteUndo').addEventListener('click',()=>{
+ if(editing||!deleteHistory.length)return;
+ deletedRanges=deleteHistory.pop();enableDeletePreview(reviewPlayer.currentTime);
+ deleteStatus('Last deletion undone. Original video is unchanged.');
+});
+$('rtrnDeleteRestore').addEventListener('click',()=>{
+ if(editing)return;deletedRanges=[];deleteHistory=[];stopPreview();renderEditMode();renderDeleteEditor();deleteStatus('All removed sections restored.');
+});
+$('rtrnDeletePreview').addEventListener('click',()=>{
+ if(editing||!deletedRanges.length)return;
+ if(deletePreviewEnabled){stopPreview();renderEditMode();renderDeleteEditor();deleteStatus('Previewing original footage. Deletions are still saved in this editing session.')}
+ else{enableDeletePreview(deletedRanges[0].start);deleteStatus('Preview with deletions enabled. Press Play to watch the video skip the removed sections.')}
+});
+reviewPlayer.addEventListener('loadedmetadata',syncDeleteDuration);
+reviewPlayer.addEventListener('durationchange',syncDeleteDuration);
+reviewPlayer.addEventListener('timeupdate',updateDeletePlayhead);
+reviewPlayer.addEventListener('seeked',updateDeletePlayhead);
 function readEditRange(duration=reviewPlayer.duration,operation=mode){
  if(!selectedBlob)throw Error('Select or import a video first.');
  const startText=$('rtrnEditStart').value.trim(),endText=$('rtrnEditEnd').value.trim();
@@ -8728,7 +8911,7 @@ function readEditRange(duration=reviewPlayer.duration,operation=mode){
  if(operation==='cut'&&known&&start<=.001&&end>=duration-.001)throw Error('That selection removes the entire video. Leave at least a little footage.');
  return {start,end};
 }
-function stopPreview(){previewEnabled=false;if(previewRAF)cancelAnimationFrame(previewRAF);previewRAF=0}
+function stopPreview(){previewEnabled=false;deletePreviewEnabled=false;if(previewRAF)cancelAnimationFrame(previewRAF);previewRAF=0}
 function renderEditMode(){
  $('rtrnCutSelection').classList.toggle('btn-primary',mode==='cut');
  $('rtrnBleepSelection').classList.toggle('btn-primary',mode==='bleep');
@@ -8744,20 +8927,22 @@ function renderEditMode(){
   $('rtrnEditMode').textContent='Cut selected: '+seconds(start)+' – '+seconds(end)+' (remove '+seconds(end-start)+')'+estimate+'. '+(previewEnabled?'Preview skips this section on the original timeline.':'Previewing the original timeline.');
  }else $('rtrnEditMode').textContent='Edit mode: '+(mode==='cut'?'Cut selected section':'Bleep selected section');
 }
-function clearCutPreview(){stopPreview();previewRange=null;renderEditMode()}
+function clearCutPreview(){stopPreview();previewRange=null;renderEditMode();renderDeleteEditor()}
 function previewTick(){
  previewRAF=0;
- if(!previewEnabled||!previewRange||reviewPlayer.paused||reviewPlayer.ended||editing)return;
- const {start,end}=previewRange,t=reviewPlayer.currentTime;
- if(!reviewPlayer.seeking&&t>=start&&t<end){
+ if((!previewEnabled&&!deletePreviewEnabled)||reviewPlayer.paused||reviewPlayer.ended||editing)return;
+ const t=reviewPlayer.currentTime,ranges=deletePreviewEnabled?deletedRanges:previewRange?[previewRange]:[];
+ const range=ranges.find(r=>t>=r.start&&t<r.end);
+ if(!reviewPlayer.seeking&&range){
+  const {end}=range;
   try{
    if(Number.isFinite(reviewPlayer.duration)&&end>=reviewPlayer.duration-.001){reviewPlayer.pause();reviewPlayer.currentTime=reviewPlayer.duration;return;}
    reviewPlayer.currentTime=end;
-  }catch(_){stopPreview();renderEditMode();message('This video cannot preview the cut. You can still try exporting the selected range.');return;}
+  }catch(_){stopPreview();renderEditMode();renderDeleteEditor();message('This video cannot preview the cut. You can still try exporting the selected range.');deleteStatus('Preview unavailable. You can still save a shortened copy.');return;}
  }
  previewRAF=requestAnimationFrame(previewTick);
 }
-function schedulePreview(){if(!previewRAF&&previewEnabled&&!reviewPlayer.paused)previewRAF=requestAnimationFrame(previewTick)}
+function schedulePreview(){if(!previewRAF&&(previewEnabled||deletePreviewEnabled)&&!reviewPlayer.paused)previewRAF=requestAnimationFrame(previewTick)}
 reviewPlayer.addEventListener('play',schedulePreview);
 reviewPlayer.addEventListener('playing',schedulePreview);
 reviewPlayer.addEventListener('pause',()=>{if(previewRAF)cancelAnimationFrame(previewRAF);previewRAF=0});
@@ -8766,7 +8951,7 @@ function enableCutPreview(){
  stopPreview();previewEnabled=true;reviewPlayer.pause();
  // Return to just before the edit so Play visibly jumps over the removed part.
  try{reviewPlayer.currentTime=previewRange.start>0?Math.max(0,previewRange.start-1):previewRange.end}catch(_){}
- renderEditMode();
+ renderEditMode();renderDeleteEditor();
 }
 function chooseEdit(next){
  if(editing)return;
@@ -8789,7 +8974,7 @@ $('rtrnCutSelection').addEventListener('click',()=>chooseEdit('cut'));
 $('rtrnBleepSelection').addEventListener('click',()=>chooseEdit('bleep'));
 previewButton.addEventListener('click',()=>{
  if(!previewRange||editing)return;
- if(previewEnabled){stopPreview();renderEditMode();message('Original preview. Your cut selection is still ready to export.')}
+ if(previewEnabled){stopPreview();renderEditMode();renderDeleteEditor();message('Original preview. Your cut selection is still ready to export.')}
  else{enableCutPreview();message('Cut preview enabled. Press Play to see the cut.')}
 });
 openEditedButton.addEventListener('click',()=>{
@@ -8800,7 +8985,7 @@ openEditedButton.addEventListener('click',()=>{
 function setEditing(active){
  editing=active;
  for(const id of ['rtrnEditStart','rtrnEditEnd','rtrnMarkStart','rtrnMarkEnd','rtrnCutSelection','rtrnBleepSelection','rtrnExportEdited','rtrnPreviewEdit','rtrnOpenEdited','rtrnVideoImport','rtrnSavedSelect'])$(id).disabled=active;
- $('rtrnCancelEdit').disabled=!active;
+ $('rtrnCancelEdit').disabled=!active;renderDeleteEditor();
 }
 function waitForVideo(video,predicate,signal,description){
  return new Promise((resolve,reject)=>{
@@ -8822,15 +9007,24 @@ async function seekVideo(video,target,signal){
  await waitForVideo(video,()=>!video.seeking&&video.readyState>=2,signal,'Video seek');
 }
 const mimeType=()=>['video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=h264,aac','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-$('rtrnExportEdited').addEventListener('click',async()=>{
+async function exportEdited(exportMode=mode,requestedDeletes=[]){
+ const quick=exportMode==='delete',report=txt=>{message(txt);if(quick)deleteStatus(txt)};
  if(editing)return;
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){message('This browser cannot export edited video; try Chrome or Edge on your computer.');return}
- let selection;
- try{selection=readEditRange()}catch(err){message(err.message);return}
- const exportMode=mode,originalBlob=selectedBlob,mime=mimeType();
- if(!mime){message('No supported video export format.');return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){report('This browser cannot export edited video; try Chrome or Edge on your computer.');return}
+ const originalBlob=selectedBlob,mime=mimeType();
+ const requested=quick?requestedDeletes.map(r=>({...r})):null;
+ const makePlan=duration=>{
+  if(!quick)return [readEditRange(duration,exportMode)];
+  if(!originalBlob||!requested?.length)throw Error('Select and delete a section before saving.');
+  const ranges=mergeDeleteRanges(requested,Number.isFinite(duration)?duration:Infinity);
+  if(!ranges.length)throw Error('No valid deleted sections to export.');
+  if(Number.isFinite(duration)&&duration-removedSeconds(ranges)<.04)throw Error('Leave a little footage in the video.');
+  return ranges;
+ };
+ try{makePlan(quick?deleteDuration:reviewPlayer.duration)}catch(err){report(err.message);return}
+ if(!mime){report('No supported video export format.');return}
  reviewPlayer.pause();setEditing(true);
- message('Preparing edited copy…');
+ report('Preparing edited copy…');
  let ctx=null,src=null,gain=null,tone=null,toneGain=null,recorder=null,video=null,sourceURL=null,stream=null,raf=0,aborted=false,finished=false,ended=false,transitioning=false;
  const cancel=new AbortController();
  const finish=()=>{
@@ -8845,19 +9039,19 @@ $('rtrnExportEdited').addEventListener('click',async()=>{
    if(ended)return;ended=true;if(raf)cancelAnimationFrame(raf);
    try{video?.pause()}catch(_){}
    if(gain)gain.gain.value=0;
-   $('rtrnCancelEdit').disabled=true;
+   $('rtrnCancelEdit').disabled=true;$('rtrnDeleteCancel').disabled=true;
    if(recorder&&recorder.state!=='inactive')try{recorder.stop()}catch(_){finish()}
    else finish();
  };
  const fail=err=>{
    if(aborted||finished)return;
    aborted=true;cancel.abort();stopRecorder();if(!recorder||recorder.state==='inactive')finish();
-   message('Could not export edited copy: '+(err.message||err));
+   report('Could not export edited copy: '+(err.message||err));
  };
  abortExport=()=>{
    if(finished||ended)return;
    aborted=true;cancel.abort();stopRecorder();if(!recorder||recorder.state==='inactive')finish();
-   message('Export stopped. Original show remains unchanged.');
+   report('Export stopped. Original show remains unchanged.');
  };
  try{
   ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -8871,11 +9065,10 @@ $('rtrnExportEdited').addEventListener('click',async()=>{
    try{await seekVideo(video,1e10,cancel.signal)}catch(err){if(cancel.signal.aborted)throw err}
    await seekVideo(video,0,cancel.signal);
   }
-  const {start,end}=readEditRange(video.duration,exportMode);
-  const cutting=exportMode==='cut',duration=video.duration;
-  const hasTail=!Number.isFinite(duration)||end<duration-.001;
-  let skipped=cutting&&start<=.001;
-  if(skipped)await seekVideo(video,end,cancel.signal);
+  const plan=makePlan(video.duration),{start,end}=plan[0];
+  const cutting=exportMode!=='bleep',duration=video.duration;
+  let nextCut=0;
+  if(cutting&&start<=.001){nextCut=1;await seekVideo(video,end,cancel.signal);}
   if(cancel.signal.aborted)return;
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const paint=canvas.getContext('2d',{alpha:false});
   const draw=()=>{if(video.readyState>=2&&!video.seeking){paint.fillStyle='#130d22';paint.fillRect(0,0,1280,720);paint.drawImage(video,0,0,1280,720)}};
@@ -8893,18 +9086,18 @@ $('rtrnExportEdited').addEventListener('click',async()=>{
     if(!aborted&&pieces.length){
      let blob=new Blob(pieces,{type:recorder.mimeType||mime});try{blob=await window.RTRNFinalizeShow(blob)}catch(err){console.warn('WebM finalization:',err);}
      const ext=(recorder.mimeType||mime).includes('mp4')?'mp4':'webm',name='RTRN-edited-'+Date.now()+'.'+ext,poster=makePoster(canvas);
-     lastEdited={blob,name,poster};openEditedButton.hidden=false;
+     lastEdited={blob,name,poster};openEditedButton.hidden=false;$('rtrnDeleteOpenEdited').hidden=!quick;
      linkDownload(blob,name);const saved=await saveRecording(blob,name,poster);
-     message(saved?'Edited copy exported, downloaded, and saved. Original is unchanged. Use Open edited copy to review the result.':'Edited copy downloaded, but browser library could not save it. Original is unchanged.');
-    }else if(!aborted)message('Nothing was exported. Try a longer retained section.');
-   }catch(err){if(!aborted)message('Could not save edited copy: '+(err.message||err))}
+     report(saved?'Edited copy exported, downloaded, and saved. Original is unchanged. Use Open edited copy to review the result.':'Edited copy downloaded, but browser library could not save it. Original is unchanged.');
+    }else if(!aborted)report('Nothing was exported. Try a longer retained section.');
+   }catch(err){if(!aborted)report('Could not save edited copy: '+(err.message||err))}
    finally{finish()}
   };
   const progress=()=>{
-   const t=video.currentTime,kept=cutting?t-Math.max(0,Math.min(t,end)-start):t;
-   const total=Number.isFinite(duration)?duration-(cutting?end-start:0):NaN;
+   const t=video.currentTime,kept=cutting?t-plan.reduce((n,r)=>n+Math.max(0,Math.min(t,r.end)-r.start),0):t;
+   const total=Number.isFinite(duration)?duration-(cutting?removedSeconds(plan):0):NaN;
    const pct=Number.isFinite(total)&&total>0?Math.max(0,Math.min(99,Math.floor(kept/total*100))):null;
-   message('● Exporting '+(cutting?'cut video':'edited copy')+(pct===null?'':' · '+pct+'%')+'. Keep this window open.');
+   report('● Exporting '+(cutting?'cut video':'edited copy')+(pct===null?'':' · '+pct+'%')+'. Keep this window open.');
   };
   let lastProgress=0;
   const render=()=>{
@@ -8912,14 +9105,14 @@ $('rtrnExportEdited').addEventListener('click',async()=>{
    const tm=video.currentTime;
    // Check the cut BEFORE drawing its picture. Suspend both the recorder and
    // source audio during the seek; do not capture frozen frames or skipped audio.
-   if(cutting&&!skipped&&tm>=start){
-    skipped=true;
-    if(!hasTail){stopRecorder();return}
+   if(cutting&&plan[nextCut]&&tm>=plan[nextCut].start){
+    const range=plan[nextCut++];
+    if(Number.isFinite(duration)&&range.end>=duration-.001){stopRecorder();return}
     transitioning=true;
     gain.gain.value=0;video.pause();
     try{if(recorder.state==='recording')recorder.pause()}catch(err){fail(err);return}
     (async()=>{
-     await seekVideo(video,end,cancel.signal);
+     await seekVideo(video,range.end,cancel.signal);
      if(cancel.signal.aborted||finished||ended)return;
      if(video.ended){stopRecorder();return}
      draw();
@@ -8946,9 +9139,13 @@ $('rtrnExportEdited').addEventListener('click',async()=>{
   await video.play();if(cancel.signal.aborted||finished||ended)return;
   progress();render();
  }catch(err){if(!aborted&&!finished)fail(err)}
-});
+}
+$('rtrnExportEdited').addEventListener('click',()=>exportEdited());
+$('rtrnDeleteExport').addEventListener('click',()=>exportEdited('delete',deletedRanges));
+$('rtrnDeleteCancel').addEventListener('click',()=>abortExport?.());
+$('rtrnDeleteOpenEdited').addEventListener('click',()=>openEditedButton.click());
 $('rtrnCancelEdit').addEventListener('click',()=>abortExport?.());
-renderEditMode();
+renderEditMode();renderDeleteEditor();
 refresh().catch(err=>message('Local saved-show storage is unavailable: '+err.message));
 })();
 </script>
