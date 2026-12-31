@@ -3,6 +3,7 @@ export const LIMITS = Object.freeze({ name: 48, message: 1200 });
 export const initialState = () => ({ seat: null, phase: 'empty', latest: '', count: 0 });
 const events = Object.freeze({
   'seat.join': ['host', ['name']],
+  'seat.join.model': ['host', ['name','model']],
   'floor.request': ['agent', []],
   'floor.grant': ['host', []],
   'floor.revoke': ['host', []],
@@ -23,11 +24,15 @@ export function applyEvent(state, actor, event) {
   const keys = Object.keys(event);
   if (keys.length !== fields.length + 1 || !fields.every(field => Object.hasOwn(event, field))) return reject('Unexpected event fields.');
   switch (event.type) {
-    case 'seat.join': {
+    case 'seat.join':
+    case 'seat.join.model': {
       if (state.phase !== 'empty') return reject('Seat is already occupied.');
       const name = clean(event.name, LIMITS.name);
       if (!name) return reject('Enter a name of 1–48 characters.');
-      return accept({ seat: { name, kind: 'simulated-agent' }, phase: 'seated', latest: '', count: 0 }, 'Local test seat occupied.');
+      const modelSeat=event.type==='seat.join.model';
+      const model=modelSeat?clean(event.model,128):null;
+      if(modelSeat&&!model)return reject('A checked model identifier is required.');
+      return accept({ seat: modelSeat ? {name,kind:'local-model',model} : {name,kind:'simulated-agent'}, phase: 'seated', latest: '', count: 0 }, 'Local test seat occupied.');
     }
     case 'floor.request':
       return state.phase === 'seated' ? accept({ ...state, phase: 'requested' }, 'Request waiting for host.') : reject('Seat must be seated to request the floor.');

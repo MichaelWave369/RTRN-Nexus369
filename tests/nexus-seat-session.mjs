@@ -1,0 +1,14 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {createSession,VERSION} from '../nexus/seat-session.mjs';
+const create=()=>{let id=0;return createSession({makeId:()=>String(++id)});};
+const join=s=>s.dispatch('host',{type:'seat.join',name:'Sim'});
+const floor=s=>{assert.equal(s.dispatch('agent',{type:'floor.request'}).ok,true);assert.equal(s.dispatch('host',{type:'floor.grant'}).ok,true);};
+test('session, seat and grant each bind an envelope',()=>{const s=create(),initial=s.snapshot();join(s);floor(s);const e=s.envelope('agent',{type:'message.submit',text:'ok'});assert.equal(e.version,VERSION);assert.equal(e.sessionId,initial.sessionId);assert.ok(e.seatId);assert.ok(e.grantId);assert.equal(s.receive('agent',e).ok,true);assert.equal(s.receive('agent',e).ok,false);});
+test('unknown version and forged actor fields denied',()=>{const s=create(),e=s.envelope('host',{type:'seat.join',name:'X'});assert.equal(s.receive('host',{...e,version:999}).ok,false);assert.equal(s.receive('host',{...e,actor:'host'}).ok,false);assert.equal(s.receive('agent',e).ok,false);assert.equal(s.receive('host',e).ok,true);});
+test('wrong sequence not consumed',()=>{const s=create(),e=s.envelope('host',{type:'seat.join',name:'X'});assert.equal(s.receive('host',{...e,seq:3}).ok,false);assert.equal(s.receive('host',e).ok,true);});
+test('old grant rejected after revoke and regrant',()=>{const s=create();join(s);floor(s);const e=s.envelope('agent',{type:'message.submit',text:'stale'});s.dispatch('host',{type:'floor.revoke'});floor(s);assert.equal(s.receive('agent',{...e,seq:s.snapshot().seq.agent+1}).ok,false);assert.equal(s.dispatch('agent',{type:'message.submit',text:'current'}).ok,true);});
+test('old seat rejected across remove/rejoin',()=>{const s=create();join(s);const e=s.envelope('agent',{type:'floor.request'});s.dispatch('host',{type:'seat.remove'});join(s);assert.equal(s.receive('agent',e).ok,false);});
+test('session reset rotates identity and sequence',()=>{const s=create();join(s);const e=s.envelope('host',{type:'seat.remove'});s.dispatch('host',{type:'session.end'});assert.notEqual(e.sessionId,s.snapshot().sessionId);assert.equal(s.snapshot().seq.host,0);assert.equal(s.receive('host',e).ok,false);});
+test('snapshots cannot mutate internal state',()=>{const s=create();join(s);const a=s.snapshot();a.state.seat.name='altered';a.seq.host=99;assert.equal(s.snapshot().state.seat.name,'Sim');assert.equal(s.snapshot().seq.host,1);});
+test('model seat needs host admission and model attribution',()=>{const s=create();assert.equal(s.dispatch('agent',{type:'seat.join.model',name:'L',model:'qwen:4b'}).ok,false);assert.equal(s.dispatch('host',{type:'seat.join.model',name:'L'}).ok,false);assert.equal(s.dispatch('host',{type:'seat.join.model',name:'L',model:'qwen:4b'}).ok,true);assert.deepEqual(s.snapshot().state.seat,{name:'L',kind:'local-model',model:'qwen:4b'});});
